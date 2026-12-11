@@ -7,8 +7,8 @@
 :root {
   --serif: 'Bodoni Moda', 'Didot', 'Bodoni 72', 'Times New Roman', serif;
   --sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;
-  --margem: clamp(18px, 3.2vw, 48px);
-  --larg: 1440px;
+  --margem: clamp(16px, 1.8vw, 32px);
+  --larg: 100vw; /* sem limite: o site ocupa a tela toda */
   --topo: 64px;
   --ease: cubic-bezier(.16, 1, .3, 1);
   --ease-suave: cubic-bezier(.22, .61, .36, 1);
