@@ -83,27 +83,39 @@
       "blocks": {
         "foto-1": {
           "type": "foto",
-          "settings": {}
+          "settings": {
+            "imagem": "shopify://shop_images/b04d81c6-4a85-47bc-94cd-802208ff1689.png"
+          }
         },
         "foto-2": {
           "type": "foto",
-          "settings": {}
+          "settings": {
+            "imagem": "shopify://shop_images/photo_4963032635965902526_w.jpg"
+          }
         },
         "foto-3": {
           "type": "foto",
-          "settings": {}
+          "settings": {
+            "imagem": "shopify://shop_images/7f939783-6ae3-4aa1-b249-fbbce675a355.png"
+          }
         },
         "foto-4": {
           "type": "foto",
-          "settings": {}
+          "settings": {
+            "imagem": "shopify://shop_images/photo_4961257199564950695_w.jpg"
+          }
         },
         "foto-5": {
           "type": "foto",
-          "settings": {}
+          "settings": {
+            "imagem": "shopify://shop_images/photo_4961257199564950676_y.jpg"
+          }
         },
         "foto-6": {
           "type": "foto",
-          "settings": {}
+          "settings": {
+            "imagem": "shopify://shop_images/photo_4963032635965902525_w.jpg"
+          }
         }
       },
       "block_order": [
