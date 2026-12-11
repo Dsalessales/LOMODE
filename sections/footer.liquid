@@ -1,0 +1,52 @@
+<footer class="rodape">
+  <div class="recipiente">
+    <div class="rodape__marca">{%- render 'logo' -%}</div>
+
+    <div class="rodape__grade">
+      <div class="rodape__coluna">
+        <p class="rotulo rotulo--suave">{{ section.settings.titulo_marca }}</p>
+        {%- if section.settings.texto != blank -%}<div class="texto">{{ section.settings.texto }}</div>{%- endif -%}
+      </div>
+
+      <div class="rodape__coluna">
+        <p class="rotulo rotulo--suave">Contato</p>
+        {%- if settings.instagram_usuario != blank -%}
+          <a href="https://instagram.com/{{ settings.instagram_usuario }}" target="_blank" rel="noopener">Instagram @{{ settings.instagram_usuario }}</a>
+        {%- endif -%}
+        {%- if settings.whatsapp_numero != blank -%}
+          <a href="https://wa.me/55{{ settings.whatsapp_numero | remove: ' ' | remove: '-' | remove: '(' | remove: ')' }}" target="_blank" rel="noopener">WhatsApp</a>
+        {%- endif -%}
+        {%- if settings.email_contato != blank -%}
+          <a href="mailto:{{ settings.email_contato }}">{{ settings.email_contato }}</a>
+        {%- endif -%}
+      </div>
+
+      <div class="rodape__coluna">
+        <p class="rotulo rotulo--suave">Informações</p>
+        {%- for link in section.settings.menu.links -%}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {%- else -%}
+          {%- for pol in shop.policies -%}
+            <a href="{{ pol.url }}">{{ pol.title }}</a>
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <div class="rodape__base">
+      <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</span>
+      <span>Edição {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — {{ settings.edicao_titulo }}{% endif %}</span>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Rodapé",
+  "settings": [
+    { "type": "text", "id": "titulo_marca", "label": "Título", "default": "LOMODE" },
+    { "type": "richtext", "id": "texto", "label": "Texto curto", "default": "<p>Roupa autoral em edições limitadas. Cada peça, uma página.</p>" },
+    { "type": "link_list", "id": "menu", "label": "Menu de informações", "info": "Trocas, privacidade, termos. Sem menu, mostra as políticas da loja." }
+  ]
+}
+{% endschema %}

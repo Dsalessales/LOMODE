@@ -1,0 +1,22 @@
+<section class="proxima" id="proxima-edicao">
+  <div class="recipiente proxima__grade">
+    <div>
+      <p class="rotulo rotulo--suave">{{ section.settings.rotulo }}</p>
+      <h2 class="titulo-serif titulo-1" style="margin-top: 14px;">{{ section.settings.titulo }}</h2>
+      {%- if section.settings.texto != blank -%}<div class="texto" style="margin-top: 18px; max-width: 42ch;">{{ section.settings.texto }}</div>{%- endif -%}
+    </div>
+    {%- render 'form-proxima-edicao', id: section.id -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Receba a próxima edição",
+  "settings": [
+    { "type": "text", "id": "rotulo", "label": "Rótulo", "default": "Lista da próxima edição" },
+    { "type": "text", "id": "titulo", "label": "Título", "default": "Receba a próxima edição" },
+    { "type": "richtext", "id": "texto", "label": "Texto", "default": "<p>Avisamos quando a próxima edição abrir. Escolha por onde prefere receber.</p>" }
+  ],
+  "presets": [{ "name": "Receba a próxima edição" }]
+}
+{% endschema %}

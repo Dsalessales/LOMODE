@@ -1,0 +1,66 @@
+{
+  "sections": {
+    "capa": {
+      "type": "capa-proxima-edicao",
+      "settings": {
+        "numero": "02",
+        "data": "15 . 02 . 2027",
+        "chamada": "A próxima edição chega com hora marcada."
+      }
+    },
+    "drop": {
+      "type": "drop-acordeao",
+      "settings": { "limite": 5, "mostrar_completa": true }
+    },
+    "sobre": {
+      "type": "sobre-nos",
+      "blocks": {
+        "passo-1": { "type": "passo", "settings": { "titulo": "A edição abre", "texto": "As peças entram no ar com tiragem limitada." } },
+        "passo-2": { "type": "passo", "settings": { "titulo": "Esgota e fecha", "texto": "Quando acaba, acabou. A peça vai para o arquivo em cinza." } },
+        "passo-3": { "type": "passo", "settings": { "titulo": "Próxima edição", "texto": "Quem está na lista recebe o aviso antes de todo mundo." } }
+      },
+      "block_order": ["passo-1", "passo-2", "passo-3"],
+      "settings": {
+        "rotulo": "Sobre a LOMODE",
+        "frase": "Roupa social para quem não pede licença.",
+        "texto": "<p>A LOMODE nasceu no Instagram como uma marca conceitual. Cada coleção é pensada como uma edição de revista: poucas peças, feitas com tempo, numeradas como páginas.</p>",
+        "texto_2": "<p>Quando uma edição esgota, ela não volta. Fica guardada nas edições anteriores, e a próxima começa do zero.</p>"
+      }
+    },
+    "videos": {
+      "type": "videos-loop",
+      "blocks": {
+        "video-1": { "type": "video", "settings": { "titulo": "A costureira", "legenda": "Ponto por ponto" } },
+        "video-2": { "type": "video", "settings": { "titulo": "Em movimento", "legenda": "A peça pronta, no corpo" } }
+      },
+      "block_order": ["video-1", "video-2"],
+      "settings": {}
+    },
+    "instagram": {
+      "type": "instagram-grade",
+      "blocks": {
+        "foto-1": { "type": "foto", "settings": {} },
+        "foto-2": { "type": "foto", "settings": {} },
+        "foto-3": { "type": "foto", "settings": {} },
+        "foto-4": { "type": "foto", "settings": {} },
+        "foto-5": { "type": "foto", "settings": {} },
+        "foto-6": { "type": "foto", "settings": {} }
+      },
+      "block_order": ["foto-1", "foto-2", "foto-3", "foto-4", "foto-5", "foto-6"],
+      "settings": { "rotulo": "No Instagram" }
+    },
+    "anteriores": {
+      "type": "edicoes-anteriores",
+      "settings": { "rotulo": "Arquivo", "titulo": "Edições anteriores" }
+    },
+    "proxima": {
+      "type": "proxima-edicao",
+      "settings": {
+        "rotulo": "Lista da próxima edição",
+        "titulo": "Receba a próxima edição",
+        "texto": "<p>Avisamos quando a próxima edição abrir. Escolha por onde prefere receber.</p>"
+      }
+    }
+  },
+  "order": ["capa", "drop", "sobre", "videos", "instagram", "anteriores", "proxima"]
+}

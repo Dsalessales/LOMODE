@@ -1,0 +1,57 @@
+{%- comment -%} Sobre nós: frase-manifesto que acende ao rolar, texto da marca e como funciona a edição {%- endcomment -%}
+<section class="manifesto" id="sobre">
+  <div class="recipiente">
+    <p class="rotulo rotulo--suave" style="margin-bottom: 28px;">{{ section.settings.rotulo }}</p>
+    <h2 class="manifesto__frase" data-manifesto>{{ section.settings.frase }}</h2>
+
+    <div class="manifesto__corpo">
+      <div class="texto surge">{{ section.settings.texto }}</div>
+      {%- if section.settings.texto_2 != blank -%}<div class="texto surge">{{ section.settings.texto_2 }}</div>{%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <ol class="manifesto__passos surge">
+          {%- for block in section.blocks -%}
+            <li class="manifesto__passo" {{ block.shopify_attributes }}>
+              <span class="manifesto__passo-num">{%- render 'numero-pagina', n: forloop.index -%}</span>
+              <span class="rotulo">{{ block.settings.titulo }}</span>
+              <span class="texto" style="font-size: 14.5px;">{{ block.settings.texto }}</span>
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Sobre nós",
+  "settings": [
+    { "type": "text", "id": "rotulo", "label": "Rótulo", "default": "Sobre a LOMODE" },
+    { "type": "textarea", "id": "frase", "label": "Frase-manifesto", "default": "Roupa social para quem não pede licença." },
+    { "type": "richtext", "id": "texto", "label": "Texto", "default": "<p>A LOMODE nasceu no Instagram como uma marca conceitual. Cada coleção é pensada como uma edição de revista: poucas peças, feitas com tempo, numeradas como páginas.</p>" },
+    { "type": "richtext", "id": "texto_2", "label": "Texto (segunda coluna)", "default": "<p>Quando uma edição esgota, ela não volta. Fica guardada nas edições anteriores, e a próxima começa do zero.</p>" }
+  ],
+  "blocks": [
+    {
+      "type": "passo",
+      "name": "Passo",
+      "settings": [
+        { "type": "text", "id": "titulo", "label": "Título", "default": "A edição abre" },
+        { "type": "textarea", "id": "texto", "label": "Texto", "default": "As peças entram no ar com tiragem limitada." }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Sobre nós",
+      "blocks": [
+        { "type": "passo", "settings": { "titulo": "A edição abre", "texto": "As peças entram no ar com tiragem limitada." } },
+        { "type": "passo", "settings": { "titulo": "Esgota e fecha", "texto": "Quando acaba, acabou. A peça vai para o arquivo em cinza." } },
+        { "type": "passo", "settings": { "titulo": "Próxima edição", "texto": "Quem está na lista recebe o aviso antes de todo mundo." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

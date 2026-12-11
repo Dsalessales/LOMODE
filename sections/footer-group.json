@@ -1,0 +1,14 @@
+{
+  "type": "footer",
+  "name": "Rodapé",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "titulo_marca": "LOMODE",
+        "texto": "<p>Roupa autoral em edições limitadas. Cada peça, uma página.</p>"
+      }
+    }
+  },
+  "order": ["footer"]
+}

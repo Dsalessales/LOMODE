@@ -1,0 +1,194 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "LOMODE Revista",
+    "theme_version": "1.0.0",
+    "theme_author": "Studio Digi",
+    "theme_documentation_url": "https://github.com/Dsalessales/LOMODE",
+    "theme_support_url": "https://github.com/Dsalessales/LOMODE"
+  },
+  {
+    "name": "Edição em cartaz",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Cada drop é uma edição. As peças da edição vêm desta coleção, na ordem da coleção: a primeira vira a Pág. 01, a segunda a Pág. 02 e assim por diante."
+      },
+      {
+        "type": "checkbox",
+        "id": "loja_fechada",
+        "label": "Loja fechada (entre um drop e outro)",
+        "info": "Esconde o acordeão e mostra a capa da próxima edição na home. Configure a capa na seção \"Capa da próxima edição\".",
+        "default": false
+      },
+      {
+        "type": "collection",
+        "id": "colecao_edicao",
+        "label": "Coleção da edição"
+      },
+      {
+        "type": "text",
+        "id": "edicao_numero",
+        "label": "Número da edição",
+        "default": "01"
+      },
+      {
+        "type": "text",
+        "id": "edicao_titulo",
+        "label": "Título da edição",
+        "default": "Alfaiataria"
+      },
+      {
+        "type": "text",
+        "id": "edicao_mes",
+        "label": "Mês da edição",
+        "default": "Dezembro 2026"
+      },
+      {
+        "type": "checkbox",
+        "id": "mostrar_restantes",
+        "label": "Mostrar unidades restantes",
+        "info": "Usa o estoque da Shopify. Para mostrar \"12 de 30\", preencha o metacampo custom.tiragem da peça.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "mostrar_entrada",
+        "label": "Mostrar tela de carregamento (L → LOMODE → página virando)",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Cores",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Troque pelas cores da paleta da marca."
+      },
+      {
+        "type": "color",
+        "id": "cor_fundo",
+        "label": "Fundo",
+        "default": "#F7F4EF"
+      },
+      {
+        "type": "color",
+        "id": "cor_fundo_2",
+        "label": "Fundo secundário",
+        "default": "#EFEAE2"
+      },
+      {
+        "type": "color",
+        "id": "cor_texto",
+        "label": "Texto",
+        "default": "#1B1714"
+      },
+      {
+        "type": "color",
+        "id": "cor_texto_2",
+        "label": "Texto secundário",
+        "default": "#6F5C4D"
+      },
+      {
+        "type": "color",
+        "id": "cor_linha",
+        "label": "Linhas",
+        "default": "#E3DCD2"
+      },
+      {
+        "type": "color",
+        "id": "cor_destaque",
+        "label": "Destaque (botão adicionado, erros)",
+        "default": "#3A2E26"
+      },
+      {
+        "type": "header",
+        "content": "Cores das faixas do acordeão"
+      },
+      {
+        "type": "paragraph",
+        "content": "Usadas quando a peça não tem o metacampo custom.cor_faixa."
+      },
+      {
+        "type": "color",
+        "id": "cor_faixa_1",
+        "label": "Faixa 1",
+        "default": "#D9CDB9"
+      },
+      {
+        "type": "color",
+        "id": "cor_faixa_2",
+        "label": "Faixa 2",
+        "default": "#CDB5A7"
+      },
+      {
+        "type": "color",
+        "id": "cor_faixa_3",
+        "label": "Faixa 3",
+        "default": "#EDE6DA"
+      },
+      {
+        "type": "color",
+        "id": "cor_faixa_4",
+        "label": "Faixa 4",
+        "default": "#3B2E27"
+      },
+      {
+        "type": "color",
+        "id": "cor_faixa_5",
+        "label": "Faixa 5",
+        "default": "#A89884"
+      }
+    ]
+  },
+  {
+    "name": "Peça",
+    "settings": [
+      {
+        "type": "page",
+        "id": "pagina_medidas",
+        "label": "Página do guia de medidas",
+        "info": "Crie uma página em Loja virtual → Páginas com a tabela de medidas."
+      },
+      {
+        "type": "richtext",
+        "id": "texto_entrega",
+        "label": "Texto de entrega e trocas",
+        "default": "<p>Enviamos para todo o Brasil. Trocas em até 7 dias após o recebimento.</p>"
+      }
+    ]
+  },
+  {
+    "name": "Redes e contato",
+    "settings": [
+      {
+        "type": "text",
+        "id": "instagram_usuario",
+        "label": "Usuário do Instagram (sem @)",
+        "default": "lomode.ofc"
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_numero",
+        "label": "WhatsApp da marca (só números, com DDD)"
+      },
+      {
+        "type": "text",
+        "id": "email_contato",
+        "label": "E-mail de contato"
+      }
+    ]
+  },
+  {
+    "name": "Favicon",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Ícone da aba",
+        "info": "32 × 32 px"
+      }
+    ]
+  }
+]

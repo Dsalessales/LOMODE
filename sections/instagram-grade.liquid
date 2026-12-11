@@ -1,0 +1,50 @@
+{%- comment -%} Grade do Instagram com fotos escolhidas pela marca (sem puxar o feed, para não pesar o site) {%- endcomment -%}
+{%- assign usuario = settings.instagram_usuario | remove: '@' -%}
+<section class="insta">
+  <div class="recipiente">
+    <div class="insta__topo">
+      <div>
+        <p class="rotulo rotulo--suave">{{ section.settings.rotulo }}</p>
+        <h2 class="titulo-serif titulo-2" style="margin-top: 8px;">@{{ usuario }}</h2>
+      </div>
+      <a class="link-linha" href="https://instagram.com/{{ usuario }}" target="_blank" rel="noopener">Siga @{{ usuario }} <span class="seta" aria-hidden="true">→</span></a>
+    </div>
+    <div class="insta__grade">
+      {%- for block in section.blocks -%}
+        <a class="insta__item surge" href="{{ block.settings.link | default: 'https://instagram.com/' | append: '' }}{% if block.settings.link == blank %}{{ usuario }}{% endif %}" target="_blank" rel="noopener" {{ block.shopify_attributes }}>
+          {%- if block.settings.imagem != blank -%}
+            {{ block.settings.imagem | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300, 450, 600', sizes: '(min-width: 990px) 16vw, 33vw', alt: block.settings.imagem.alt | default: 'Post da LOMODE no Instagram' }}
+          {%- else -%}
+            {{ 'lifestyle-2' | placeholder_svg_tag }}
+          {%- endif -%}
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Grade do Instagram",
+  "settings": [
+    { "type": "text", "id": "rotulo", "label": "Rótulo", "default": "No Instagram" }
+  ],
+  "blocks": [
+    {
+      "type": "foto",
+      "name": "Foto",
+      "settings": [
+        { "type": "image_picker", "id": "imagem", "label": "Foto (4:5)" },
+        { "type": "url", "id": "link", "label": "Link do post (opcional)" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Grade do Instagram",
+      "blocks": [ { "type": "foto" }, { "type": "foto" }, { "type": "foto" }, { "type": "foto" }, { "type": "foto" }, { "type": "foto" } ]
+    }
+  ]
+}
+{% endschema %}

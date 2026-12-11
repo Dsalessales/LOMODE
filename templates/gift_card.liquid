@@ -1,0 +1,22 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vale-presente {{ shop.name }}</title>
+    {%- render 'estilos-base' -%}
+    {{ 'lomode.css' | asset_url | stylesheet_tag }}
+  </head>
+  <body>
+    <main class="pagina recipiente" style="display: grid; gap: 18px; justify-items: start;">
+      <div style="width: 160px;">{%- render 'logo' -%}</div>
+      <p class="rotulo rotulo--suave">Vale-presente</p>
+      <h1 class="titulo-serif titulo-1">{{ gift_card.initial_value | money }}</h1>
+      {%- if gift_card.balance != gift_card.initial_value -%}<p class="texto">Saldo: {{ gift_card.balance | money }}</p>{%- endif -%}
+      <p class="texto">Código: <strong>{{ gift_card.code | format_code }}</strong></p>
+      {%- if gift_card.expired -%}<p class="texto">Este vale expirou em {{ gift_card.expires_on | date: '%d/%m/%Y' }}.</p>{%- endif -%}
+      <a class="link-linha" href="{{ shop.url }}">Ir para a loja →</a>
+    </main>
+  </body>
+</html>

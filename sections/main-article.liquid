@@ -1,0 +1,14 @@
+<article class="pagina">
+  <div class="recipiente">
+    <p class="rotulo rotulo--suave">{{ article.published_at | date: '%d.%m.%Y' }}</p>
+    <h1 class="titulo-serif titulo-1" style="margin-top: 10px;">{{ article.title }}</h1>
+    {%- if article.image -%}
+      <div style="margin-top: 32px;">{{ article.image | image_url: width: 1800 | image_tag: loading: 'eager', sizes: '100vw', widths: '750, 1100, 1500, 1800' }}</div>
+    {%- endif -%}
+    <div class="pagina__conteudo texto">{{ article.content }}</div>
+  </div>
+</article>
+
+{% schema %}
+{ "name": "Artigo", "settings": [] }
+{% endschema %}

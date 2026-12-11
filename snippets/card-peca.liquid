@@ -1,0 +1,29 @@
+{%- comment -%}
+  Card de uma peça (grade da edição completa e "outras páginas").
+  Uso: render 'card-peca', product: product, pagina: forloop.index
+{%- endcomment -%}
+{%- capture num -%}{%- render 'numero-pagina', n: pagina -%}{%- endcapture -%}
+<article class="card{% unless product.available %} esgotada{% endunless %} surge">
+  <a class="card__foto" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_media -%}
+      {{ product.featured_media | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '(min-width: 990px) 30vw, 50vw', alt: product.featured_media.alt | default: product.title }}
+      {%- if product.media[1] and product.media[1].media_type == 'image' -%}
+        {{ product.media[1] | image_url: width: 900 | image_tag: loading: 'lazy', class: 'card__foto-2', widths: '360, 540, 720, 900', sizes: '(min-width: 990px) 30vw, 50vw', alt: '' }}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'product-apparel-1' | placeholder_svg_tag }}
+    {%- endif -%}
+  </a>
+  <div class="card__info">
+    <p class="rotulo rotulo--suave">Pág. {{ num }}{% if product.type != blank %} — {{ product.type }}{% endif %}</p>
+    <h3 class="card__nome"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+    <p class="card__linha">
+      {%- if product.available -%}
+        <span>{{ product.price | money }}</span>
+        <span>{%- render 'unidades', product: product -%}</span>
+      {%- else -%}
+        <span class="rotulo" style="color: var(--tinta);">Esgotado</span>
+      {%- endif -%}
+    </p>
+  </div>
+</article>

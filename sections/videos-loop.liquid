@@ -1,0 +1,57 @@
+{%- comment -%}
+  Dois vídeos curtos em loop, sem som e sem clique: só clima.
+  Envie os vídeos (uns 10 s, mp4) em Conteúdo → Arquivos ou direto no editor.
+  Sem vídeo, mostra a imagem com um movimento lento.
+{%- endcomment -%}
+<section class="videos">
+  <div class="recipiente">
+    <div class="videos__grade">
+      {%- for block in section.blocks -%}
+        {%- assign video = block.settings.video -%}
+        <figure class="video{% if video == blank %} video--imagem{% endif %} surge" {{ block.shopify_attributes }}>
+          {%- if video != blank -%}
+            {{ video | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'none', image_size: '1200x', class: 'video__arquivo' }}
+          {%- elsif block.settings.imagem != blank -%}
+            {{ block.settings.imagem | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '600, 900, 1200', sizes: '(min-width: 750px) 50vw, 100vw' }}
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag }}
+          {%- endif -%}
+          {%- if block.settings.titulo != blank or block.settings.legenda != blank -%}
+            <figcaption class="video__legenda">
+              <span class="rotulo">{{ block.settings.titulo }}</span>
+              <span class="rotulo" style="font-weight: 400;">{{ block.settings.legenda }}</span>
+            </figcaption>
+          {%- endif -%}
+        </figure>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Vídeos em loop",
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Vídeo",
+      "settings": [
+        { "type": "video", "id": "video", "label": "Vídeo (uns 10 segundos)" },
+        { "type": "image_picker", "id": "imagem", "label": "Imagem enquanto não há vídeo" },
+        { "type": "text", "id": "titulo", "label": "Título", "default": "A costureira" },
+        { "type": "text", "id": "legenda", "label": "Legenda curta", "default": "Pág. 01, ponto por ponto" }
+      ]
+    }
+  ],
+  "max_blocks": 2,
+  "presets": [
+    {
+      "name": "Vídeos em loop",
+      "blocks": [
+        { "type": "video", "settings": { "titulo": "A costureira", "legenda": "Ponto por ponto" } },
+        { "type": "video", "settings": { "titulo": "Em movimento", "legenda": "A peça pronta, no corpo" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

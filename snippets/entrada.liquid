@@ -1,0 +1,20 @@
+{%- comment -%}
+  Tela de carregamento: o L aparece sozinho, o nome LOMODE sai de dentro dele
+  e, quando o site termina de carregar, a capa vira como uma página de revista.
+  Aparece só na primeira página da visita (controle em layout/theme.liquid e lomode.js).
+{%- endcomment -%}
+{%- if settings.mostrar_entrada -%}
+  <div class="entrada" data-entrada aria-hidden="true">
+    <div class="entrada__folha">
+      <div class="entrada__frente">
+        <div class="entrada__logo">{%- render 'logo', classe: 'entrada__svg' -%}</div>
+        <p class="entrada__linha">
+          Edição {{ settings.edicao_numero }}
+          {%- if settings.edicao_titulo != blank %} — {{ settings.edicao_titulo }}{% endif -%}
+        </p>
+      </div>
+      <div class="entrada__verso"></div>
+    </div>
+    <div class="entrada__sombra"></div>
+  </div>
+{%- endif -%}

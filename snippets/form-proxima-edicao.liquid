@@ -1,0 +1,50 @@
+{%- comment -%}
+  "Receba a próxima edição": a pessoa escolhe e-mail ou WhatsApp.
+  E-mail → vira cliente da loja com a tag "proxima-edicao" e aceite de marketing
+           (Clientes → filtrar pela tag, ou exportar para a ferramenta de e-mail).
+  WhatsApp → chega como mensagem de contato no e-mail da loja, com o número.
+  Uso: render 'form-proxima-edicao', id: 'algo-unico'
+{%- endcomment -%}
+{%- assign form_id_email = 'proxima-email-' | append: id -%}
+{%- assign form_id_zap = 'proxima-zap-' | append: id -%}
+<div class="form-edicao" data-form-edicao>
+  <div class="form-edicao__opcoes" role="group" aria-label="Como prefere receber">
+    <button type="button" class="form-edicao__opcao" data-opcao="email" aria-pressed="true">E-mail</button>
+    <button type="button" class="form-edicao__opcao" data-opcao="whatsapp" aria-pressed="false">WhatsApp</button>
+  </div>
+
+  {%- form 'customer', id: form_id_email, data-canal: 'email' -%}
+    <input type="hidden" name="contact[tags]" value="newsletter,proxima-edicao">
+    <input type="hidden" name="contact[accepts_marketing]" value="true">
+    {%- if form.posted_successfully? -%}
+      {%- render 'carta-editor' -%}
+    {%- else -%}
+      <label class="sr-only" for="{{ form_id_email }}-campo">Seu e-mail</label>
+      <div class="form-edicao__campo">
+        <input id="{{ form_id_email }}-campo" type="email" name="contact[email]" placeholder="seu@email.com" autocomplete="email" required>
+        <button type="submit">Receber</button>
+      </div>
+      {%- if form.errors -%}
+        <p class="form-edicao__erro" role="alert">
+          {%- if form.errors.messages['email'] contains 'taken' or form.errors contains 'email' -%}Esse e-mail já está na lista.{%- else -%}Confira o e-mail e tente de novo.{%- endif -%}
+        </p>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endform -%}
+
+  {%- form 'contact', id: form_id_zap, data-canal: 'whatsapp', hidden: true -%}
+    {%- if form.posted_successfully? -%}
+      {%- render 'carta-editor' -%}
+    {%- else -%}
+      <input type="hidden" name="contact[email]" value="{{ shop.email }}">
+      <input type="hidden" name="contact[assunto]" value="Receba a próxima edição — WhatsApp">
+      <input type="hidden" name="contact[body]" value="" data-corpo>
+      <label class="sr-only" for="{{ form_id_zap }}-campo">Seu WhatsApp com DDD</label>
+      <div class="form-edicao__campo">
+        <input id="{{ form_id_zap }}-campo" type="tel" name="contact[whatsapp]" placeholder="(11) 90000-0000" autocomplete="tel-national" inputmode="numeric" required>
+        <button type="submit">Receber</button>
+      </div>
+      <p class="form-edicao__erro" data-erro role="alert" hidden>Digite o número com DDD.</p>
+    {%- endif -%}
+  {%- endform -%}
+</div>

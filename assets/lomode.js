@@ -1,0 +1,253 @@
+/* =========================================================
+   LOMODE — comportamentos do tema
+   ========================================================= */
+(() => {
+  const doc = document.documentElement;
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const celular = () => window.matchMedia('(max-width: 749px)').matches;
+
+  /* ---------- tela de carregamento: L → LOMODE → página vira ---------- */
+  const entrada = document.querySelector('[data-entrada]');
+  if (entrada && !doc.classList.contains('sem-entrada')) {
+    const inicio = performance.now();
+    const minimo = reduzir ? 600 : 2100; // tempo para o L e o nome aparecerem
+    let foi = false;
+    const virar = () => {
+      if (foi) return;
+      foi = true;
+      const espera = Math.max(0, minimo - (performance.now() - inicio));
+      setTimeout(() => {
+        entrada.classList.add('virar');
+        try { sessionStorage.setItem('lomode-entrada', '1'); } catch (e) {}
+        setTimeout(() => entrada.remove(), reduzir ? 450 : 1150);
+      }, espera);
+    };
+    if (document.readyState === 'complete') virar();
+    else window.addEventListener('load', virar, { once: true });
+    setTimeout(virar, 5000); // nunca segura o site mais que isso
+  } else if (entrada) {
+    entrada.remove();
+  }
+
+  /* ---------- cabeçalho ganha uma linha ao rolar ---------- */
+  const cabecalho = document.querySelector('[data-cabecalho]');
+  if (cabecalho) {
+    const marcar = () => cabecalho.classList.toggle('rolou', window.scrollY > 8);
+    marcar();
+    window.addEventListener('scroll', marcar, { passive: true });
+  }
+
+  /* ---------- acordeão das peças ---------- */
+  document.querySelectorAll('[data-acordeao]').forEach((acordeao) => {
+    const faixas = [...acordeao.querySelectorAll('.faixa')];
+    const abrir = (alvo) => {
+      faixas.forEach((f) => {
+        const aberta = f === alvo;
+        f.classList.toggle('aberta', aberta);
+        const aba = f.querySelector('.faixa__aba');
+        if (aba) aba.setAttribute('aria-expanded', aberta);
+        const conteudo = f.querySelector('.faixa__conteudo');
+        if (conteudo) conteudo.toggleAttribute('inert', !aberta);
+      });
+    };
+    let espera;
+    faixas.forEach((f) => {
+      const aba = f.querySelector('.faixa__aba');
+      aba && aba.addEventListener('click', () => {
+        abrir(f);
+        if (celular()) setTimeout(() => f.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'nearest' }), 380);
+      });
+      f.addEventListener('mouseenter', () => {
+        if (celular() || !window.matchMedia('(hover: hover)').matches) return;
+        clearTimeout(espera);
+        espera = setTimeout(() => abrir(f), 110);
+      });
+      f.addEventListener('mouseleave', () => clearTimeout(espera));
+    });
+    abrir(faixas.find((f) => f.classList.contains('aberta')) || faixas[0]);
+  });
+
+  /* ---------- manifesto: as palavras acendem ao rolar ---------- */
+  document.querySelectorAll('[data-manifesto]').forEach((el) => {
+    const palavras = el.textContent.trim().split(/\s+/);
+    el.innerHTML = palavras.map((p) => `<span class="palavra">${p}</span>`).join(' ');
+    const spans = [...el.querySelectorAll('.palavra')];
+    if (reduzir || !('IntersectionObserver' in window)) { spans.forEach((s) => s.classList.add('vista')); return; }
+    const io = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => {
+        if (!e.isIntersecting) return;
+        spans.forEach((s, i) => setTimeout(() => s.classList.add('vista'), i * 70));
+        io.disconnect();
+      });
+    }, { threshold: .4 });
+    io.observe(el);
+  });
+
+  /* ---------- elementos que surgem ao rolar ---------- */
+  const surgir = document.querySelectorAll('.surge, .revelar');
+  if ('IntersectionObserver' in window && !reduzir) {
+    const io = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    surgir.forEach((el) => io.observe(el));
+  } else surgir.forEach((el) => el.classList.add('visto'));
+
+  /* ---------- Receba a próxima edição: e-mail ou WhatsApp ---------- */
+  document.querySelectorAll('[data-form-edicao]').forEach((bloco) => {
+    const botoes = bloco.querySelectorAll('[data-opcao]');
+    const forms = bloco.querySelectorAll('[data-canal]');
+    botoes.forEach((b) => b.addEventListener('click', () => {
+      botoes.forEach((x) => x.setAttribute('aria-pressed', x === b));
+      forms.forEach((f) => { f.hidden = f.dataset.canal !== b.dataset.opcao; });
+      const campo = bloco.querySelector(`[data-canal="${b.dataset.opcao}"] input:not([type=hidden])`);
+      campo && campo.focus({ preventScroll: true });
+    }));
+    // depois do envio, mostra a carta do editor no canal que foi usado
+    const enviado = [...forms].find((f) => f.querySelector('.carta-editor'));
+    if (enviado) {
+      botoes.forEach((x) => x.setAttribute('aria-pressed', x.dataset.opcao === enviado.dataset.canal));
+      forms.forEach((f) => { f.hidden = f !== enviado; });
+    }
+    const zap = bloco.querySelector('[data-canal="whatsapp"]');
+    if (zap && zap.querySelector('input[type=tel]')) {
+      const numero = zap.querySelector('input[type=tel]');
+      const corpo = zap.querySelector('[data-corpo]');
+      const erro = zap.querySelector('[data-erro]');
+      numero.addEventListener('input', () => {
+        const d = numero.value.replace(/\D/g, '').slice(0, 11);
+        numero.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`
+          : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+        erro.hidden = true;
+      });
+      zap.addEventListener('submit', (ev) => {
+        const d = numero.value.replace(/\D/g, '');
+        if (d.length < 10) { ev.preventDefault(); erro.hidden = false; numero.focus(); return; }
+        corpo.value = `Receba a próxima edição — WhatsApp: ${numero.value}`;
+      });
+    }
+  });
+
+  /* ---------- contagem da sacola ---------- */
+  const atualizarSacola = (quantidade) => {
+    document.querySelectorAll('[data-contagem-sacola]').forEach((c) => { c.textContent = quantidade; });
+    const link = document.querySelector('.cabecalho__sacola');
+    if (link) { link.classList.remove('pulsa'); void link.offsetWidth; link.classList.add('pulsa'); }
+  };
+  const aviso = document.querySelector('[data-aviso-sacola]');
+  let avisoTempo;
+  const mostrarAviso = (texto) => {
+    if (!aviso) return;
+    aviso.querySelector('[data-aviso-texto]').textContent = texto;
+    aviso.hidden = false;
+    clearTimeout(avisoTempo);
+    avisoTempo = setTimeout(() => { aviso.hidden = true; }, 4200);
+  };
+
+  /* ---------- página da peça: tamanho, preço e adicionar ---------- */
+  const moeda = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: window.LOMODE_MOEDA || 'BRL' });
+  document.querySelectorAll('[data-peca]').forEach((peca) => {
+    const dados = peca.querySelector('[data-variantes]');
+    if (!dados) return;
+    const form = peca.querySelector('[data-form-peca]');
+    if (!form) return;
+    const variantes = JSON.parse(dados.textContent);
+    const idInput = form.querySelector('input[name="id"]');
+    const botoes = peca.querySelectorAll('[data-adicionar]');
+    const preco = peca.querySelector('[data-preco]');
+    const restantes = peca.querySelector('[data-restantes]');
+
+    const selecionadas = () => [...peca.querySelectorAll('[data-opcao-grupo]')].map((g) => {
+      const marcado = g.querySelector('input:checked');
+      return marcado ? marcado.value : null;
+    });
+    const atual = () => {
+      const opcoes = selecionadas();
+      if (opcoes.includes(null)) return null;
+      return variantes.find((v) => v.options.every((o, i) => o === opcoes[i])) || null;
+    };
+    const marcarIndisponiveis = () => {
+      // risca os tamanhos esgotados considerando as outras opções já escolhidas
+      const grupos = [...peca.querySelectorAll('[data-opcao-grupo]')];
+      const opcoes = selecionadas();
+      grupos.forEach((g, gi) => {
+        g.querySelectorAll('.tamanho').forEach((t) => {
+          const valor = t.querySelector('input').value;
+          const existe = variantes.some((v) => v.available && v.options[gi] === valor &&
+            v.options.every((o, i) => i === gi || opcoes[i] === null || o === opcoes[i]));
+          t.classList.toggle('indisponivel', !existe);
+        });
+      });
+    };
+    const atualizar = () => {
+      marcarIndisponiveis();
+      const v = atual();
+      botoes.forEach((b) => {
+        b.classList.remove('adicionado');
+        if (!v) { b.disabled = true; b.textContent = b.dataset.textoEscolher; }
+        else if (!v.available) { b.disabled = true; b.textContent = 'Tamanho esgotado'; }
+        else { b.disabled = false; b.textContent = b.dataset.textoAdicionar; }
+      });
+      if (!v) return;
+      idInput.value = v.id;
+      if (preco) preco.innerHTML = (v.compare_at_price > v.price ? `<s>${moeda(v.compare_at_price)}</s>` : '') + moeda(v.price);
+      if (restantes && v.inventory_management === 'shopify') {
+        restantes.textContent = v.available ? `${v.inventory_quantity > 0 ? v.inventory_quantity : ''} ${v.inventory_quantity === 1 ? 'unidade' : 'unidades'} neste tamanho`.trim() : 'Esgotado neste tamanho';
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('variant', v.id);
+      window.history.replaceState({}, '', url);
+    };
+    peca.querySelectorAll('[data-opcao-grupo] input').forEach((i) => i.addEventListener('change', atualizar));
+    atualizar();
+
+    const adicionar = async (botao) => {
+      const v = atual();
+      if (!v || !v.available) return;
+      botoes.forEach((b) => { b.disabled = true; });
+      try {
+        const r = await fetch(`${window.Shopify && Shopify.routes ? Shopify.routes.root : '/'}cart/add.js`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ items: [{ id: v.id, quantity: 1 }] })
+        });
+        const resposta = await r.json();
+        if (!r.ok) throw new Error(resposta.description || 'Não foi possível adicionar.');
+        const sacola = await fetch(`${window.Shopify && Shopify.routes ? Shopify.routes.root : '/'}cart.js`).then((x) => x.json());
+        atualizarSacola(sacola.item_count);
+        botoes.forEach((b) => { b.classList.add('adicionado'); b.textContent = 'Adicionado ✓'; });
+        mostrarAviso(`${peca.dataset.nome} adicionado à sacola`);
+        setTimeout(atualizar, 2600);
+      } catch (e) {
+        mostrarAviso(e.message);
+        atualizar();
+      }
+    };
+    form.addEventListener('submit', (ev) => { ev.preventDefault(); adicionar(); });
+    const botaoCelular = peca.querySelector('.peca__barra-celular [data-adicionar]');
+    botaoCelular && botaoCelular.addEventListener('click', () => adicionar());
+
+    // barra fixa no celular aparece quando o botão principal sai da tela
+    const barra = peca.querySelector('.peca__barra-celular');
+    const principal = form.querySelector('[data-adicionar]');
+    if (barra && principal && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => barra.classList.toggle('visivel', !e.isIntersecting && e.boundingClientRect.top < 0))
+        .observe(principal);
+    }
+  });
+
+  /* ---------- guia de medidas ---------- */
+  document.querySelectorAll('[data-abre-janela]').forEach((b) => {
+    const janela = document.getElementById(b.dataset.abreJanela);
+    if (!janela) return;
+    b.addEventListener('click', () => janela.showModal());
+    janela.addEventListener('click', (ev) => { if (ev.target === janela) janela.close(); });
+  });
+
+  /* ---------- sacola: botões de quantidade ---------- */
+  document.querySelectorAll('[data-qtd]').forEach((box) => {
+    const input = box.querySelector('input');
+    box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      input.value = Math.max(0, Number(input.value) + Number(b.dataset.passo));
+      input.form.requestSubmit ? input.form.requestSubmit() : input.form.submit();
+    }));
+  });
+})();

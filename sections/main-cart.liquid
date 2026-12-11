@@ -1,0 +1,59 @@
+{%- comment -%} Sacola: simples, e o pagamento segue para o checkout da Shopify (Mercado Pago) {%- endcomment -%}
+<section class="sacola">
+  <div class="recipiente">
+    <p class="rotulo rotulo--suave">Edição {{ settings.edicao_numero }}</p>
+    <h1 class="titulo-serif titulo-1" style="margin-top: 10px;">Sacola</h1>
+
+    {%- if cart.item_count > 0 -%}
+      <form action="{{ routes.cart_url }}" method="post" class="sacola__grade" novalidate>
+        <div>
+          {%- for item in cart.items -%}
+            <div class="sacola__item">
+              <a href="{{ item.url }}">
+                {%- if item.image -%}
+                  {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', alt: item.product.title }}
+                {%- else -%}
+                  {{ 'product-apparel-1' | placeholder_svg_tag }}
+                {%- endif -%}
+              </a>
+              <div>
+                <p class="card__nome"><a href="{{ item.url }}">{{ item.product.title }}</a></p>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p class="peca__restantes" style="margin-top: 4px;">
+                    {%- for o in item.options_with_values -%}{{ o.name }}: {{ o.value }}{% unless forloop.last %} · {% endunless %}{%- endfor -%}
+                  </p>
+                {%- endunless -%}
+                <div class="sacola__qtd" data-qtd>
+                  <button type="button" data-passo="-1" aria-label="Diminuir quantidade">−</button>
+                  <input type="number" name="updates[]" id="qtd-{{ item.index }}" value="{{ item.quantity }}" min="0" aria-label="Quantidade de {{ item.product.title | escape }}">
+                  <button type="button" data-passo="1" aria-label="Aumentar quantidade">+</button>
+                </div>
+                <div><a class="sacola__remover" href="{{ item.url_to_remove }}">Remover</a></div>
+              </div>
+              <p>{{ item.final_line_price | money }}</p>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="sacola__resumo">
+          <div class="sacola__total">
+            <span>Subtotal</span>
+            <span>{{ cart.total_price | money }}</span>
+          </div>
+          <p class="sacola__nota">Frete calculado na próxima etapa. Pagamento por Pix ou cartão.</p>
+          <button type="submit" name="checkout" class="botao">Finalizar compra</button>
+          <a class="link-linha" href="{% if settings.colecao_edicao != blank %}{{ settings.colecao_edicao.url }}{% else %}{{ routes.root_url }}{% endif %}" style="justify-self: center;">Continuar na edição</a>
+        </div>
+      </form>
+    {%- else -%}
+      <div class="sacola__vazia">
+        <p class="texto">Sua sacola está vazia.</p>
+        <a class="link-linha" href="{{ routes.root_url }}">Ver a edição <span class="seta" aria-hidden="true">→</span></a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Sacola", "settings": [] }
+{% endschema %}

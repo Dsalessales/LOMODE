@@ -1,0 +1,168 @@
+{%- comment -%}
+  Abertura do drop: as peças da edição num acordeão.
+  Computador: colunas lado a lado, a aberta mostra foto, nome, preço e "Ver peça".
+  Celular: a aberta fica em cima e as outras viram faixas empilhadas.
+  Peça esgotada fica em cinza. Edição inteira esgotada: tudo cinza, um a um.
+{%- endcomment -%}
+{%- liquid
+  assign edicao = section.settings.colecao | default: settings.colecao_edicao
+  assign limite = section.settings.limite
+  assign total = 0
+  assign disponiveis = 0
+  if edicao != blank
+    assign total = edicao.products_count
+    if total > limite
+      assign total = limite
+    endif
+    assign disponiveis = edicao.products | where: 'available' | size
+  endif
+  assign fechadas = total | minus: 1
+  if fechadas < 0
+    assign fechadas = 4
+  endif
+  assign paleta = 'var(--faixa-1),var(--faixa-2),var(--faixa-3),var(--faixa-4),var(--faixa-5)' | split: ','
+-%}
+
+{%- unless settings.loja_fechada -%}
+<section class="drop" id="edicao-{{ section.id }}">
+  <div class="recipiente">
+    <div class="drop__topo">
+      <h1 class="drop__titulo">
+        Edição {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <em>{{ settings.edicao_titulo }}</em>{% endif %}
+      </h1>
+      <p class="rotulo rotulo--suave">
+        {%- if edicao != blank and total > 0 and disponiveis == 0 -%}
+          Edição esgotada
+        {%- elsif total > 0 -%}
+          {{ total }} {% if total == 1 %}página{% else %}páginas{% endif %}{% if settings.edicao_mes != blank %} · {{ settings.edicao_mes }}{% endif %}
+        {%- else -%}
+          {{ settings.edicao_mes }}
+        {%- endif -%}
+      </p>
+    </div>
+
+    {%- if edicao != blank and total > 0 and disponiveis == 0 -%}
+      <div class="aviso-edicao">
+        <p class="titulo-serif titulo-3">Edição {{ settings.edicao_numero }} — Esgotada</p>
+        {%- render 'form-proxima-edicao', id: 'drop' -%}
+      </div>
+    {%- endif -%}
+
+    <div class="acordeao" data-acordeao style="--fechadas: {{ fechadas }};">
+      {%- if edicao != blank and total > 0 -%}
+        {%- for product in edicao.products limit: limite -%}
+          {%- liquid
+            assign i = forloop.index0 | modulo: 5
+            assign cor = product.metafields.custom.cor_faixa.value
+            assign escura = false
+            if cor != blank
+              assign cor_css = cor
+              assign brilho = cor | color_brightness
+              if brilho < 125
+                assign escura = true
+              endif
+            else
+              assign cor_css = paleta[i]
+              if i == 3
+                assign escura = true
+              endif
+            endif
+            capture pagina
+              render 'numero-pagina', n: forloop.index
+            endcapture
+          -%}
+          <article
+            class="faixa{% if forloop.first %} aberta{% endif %}{% unless product.available %} esgotada{% endunless %}{% if escura %} escura{% endif %}"
+            style="--cor: {{ cor_css }}; --i: {{ forloop.index0 }};"
+          >
+            <button class="faixa__aba" type="button" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="faixa-{{ section.id }}-{{ forloop.index }}">
+              <span class="faixa__aba-texto">
+                <span class="rotulo">Pág. {{ pagina }}{% if product.type != blank %} — {{ product.type }}{% endif %}</span>
+              </span>
+              <span class="faixa__aba-pe">
+                {%- unless product.available -%}<span class="rotulo faixa__aba-esgotado">Esgotado</span>{%- endunless -%}
+                <span class="faixa__pag-num">{{ pagina }}</span>
+              </span>
+            </button>
+
+            <div class="faixa__conteudo" id="faixa-{{ section.id }}-{{ forloop.index }}" {% unless forloop.first %}inert{% endunless %}>
+              <div class="faixa__dobra">
+                <div class="faixa__info">
+                  <div>
+                    <p class="rotulo">Pág. {{ pagina }}{% if product.type != blank %} — {{ product.type }}{% endif %}</p>
+                    <h2 class="faixa__nome"><a href="{{ product.url }}">{{ product.title }}</a></h2>
+                    {%- assign linha = product.metafields.custom.linha.value | default: product.description | strip_html | truncatewords: 16 -%}
+                    {%- if linha != blank -%}<p class="faixa__linha">{{ linha }}</p>{%- endif -%}
+                  </div>
+                  <div class="faixa__dados">
+                    {%- if product.available -%}
+                      <p class="faixa__preco">{{ product.price | money }}</p>
+                      {%- capture restantes -%}{%- render 'unidades', product: product -%}{%- endcapture -%}
+                      {%- if restantes != blank -%}<p class="faixa__restantes">{{ restantes }}</p>{%- endif -%}
+                      <a class="link-linha" href="{{ product.url }}">Ver peça <span class="seta" aria-hidden="true">→</span></a>
+                    {%- else -%}
+                      <p class="rotulo">Esgotado</p>
+                      <a class="link-linha" href="#proxima-edicao">Receba a próxima edição <span class="seta" aria-hidden="true">→</span></a>
+                    {%- endif -%}
+                  </div>
+                </div>
+                <a class="faixa__foto" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if product.featured_media -%}
+                    {{ product.featured_media | image_url: width: 1600 | image_tag: loading: 'eager', widths: '600, 900, 1200, 1600', sizes: '(min-width: 750px) 60vw, 100vw', alt: product.featured_media.alt | default: product.title }}
+                  {%- else -%}
+                    {{ 'product-apparel-1' | placeholder_svg_tag }}
+                  {%- endif -%}
+                </a>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- else -%}
+        {%- comment -%} Sem coleção escolhida: faixas de exemplo para o editor {%- endcomment -%}
+        {%- for n in (1..5) -%}
+          {%- assign i = forloop.index0 -%}
+          {%- capture pagina -%}{%- render 'numero-pagina', n: n -%}{%- endcapture -%}
+          <article class="faixa{% if forloop.first %} aberta{% endif %}{% if i == 3 %} escura{% endif %}" style="--cor: {{ paleta[i] }}; --i: {{ i }};">
+            <button class="faixa__aba" type="button" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+              <span class="faixa__aba-texto"><span class="rotulo">Pág. {{ pagina }}</span></span>
+              <span class="faixa__aba-pe"><span class="faixa__pag-num">{{ pagina }}</span></span>
+            </button>
+            <div class="faixa__conteudo">
+              <div class="faixa__dobra">
+                <div class="faixa__info">
+                  <div>
+                    <p class="rotulo">Pág. {{ pagina }}</p>
+                    <h2 class="faixa__nome">Nome da peça</h2>
+                    <p class="faixa__linha">Escolha a coleção da edição em Configurações do tema → Edição em cartaz.</p>
+                  </div>
+                  <div class="faixa__dados"><p class="faixa__preco">R$ 0,00</p></div>
+                </div>
+                <div class="faixa__foto">{{ 'product-apparel-1' | placeholder_svg_tag }}</div>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.mostrar_completa and edicao != blank -%}
+      <div class="drop__rodape">
+        <a class="link-linha" href="{{ edicao.url }}">Ver a edição completa <span class="seta" aria-hidden="true">→</span></a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Abertura do drop",
+  "tag": "div",
+  "settings": [
+    { "type": "collection", "id": "colecao", "label": "Coleção", "info": "Vazio = usa a coleção da edição em Configurações do tema." },
+    { "type": "range", "id": "limite", "label": "Máximo de peças", "min": 2, "max": 8, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "mostrar_completa", "label": "Mostrar \"Ver a edição completa\"", "default": true }
+  ],
+  "presets": [{ "name": "Abertura do drop" }]
+}
+{% endschema %}

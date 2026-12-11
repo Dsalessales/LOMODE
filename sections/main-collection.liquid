@@ -1,0 +1,48 @@
+{%- comment -%} "Ver a edição completa": todas as peças em grade, com as fotos grandes {%- endcomment -%}
+{%- liquid
+  assign e_edicao = false
+  if settings.colecao_edicao != blank and settings.colecao_edicao.id == collection.id
+    assign e_edicao = true
+  endif
+-%}
+<section class="edicao">
+  <div class="recipiente">
+    <div class="edicao__topo">
+      <p class="rotulo rotulo--suave">
+        {%- if e_edicao -%}Edição completa{%- else -%}Coleção{%- endif -%}
+        · {{ collection.products_count }} {% if collection.products_count == 1 %}página{% else %}páginas{% endif %}
+      </p>
+      <h1 class="titulo-serif titulo-1">
+        {%- if e_edicao -%}Edição {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <em>{{ settings.edicao_titulo }}</em>{% endif %}{%- else -%}{{ collection.title }}{%- endif -%}
+      </h1>
+      {%- if collection.description != blank -%}<div class="texto" style="max-width: 56ch;">{{ collection.description }}</div>{%- endif -%}
+    </div>
+
+    {%- paginate collection.products by 24 -%}
+      <div class="edicao__grade" style="--colunas: {{ section.settings.colunas }};">
+        {%- for product in collection.products -%}
+          {%- assign n = paginate.current_offset | plus: forloop.index -%}
+          {%- render 'card-peca', product: product, pagina: n -%}
+        {%- else -%}
+          <p class="texto">Nenhuma peça nesta edição ainda.</p>
+        {%- endfor -%}
+      </div>
+      {%- if paginate.pages > 1 -%}
+        <nav class="drop__rodape" aria-label="Páginas">{{ paginate | default_pagination: next: 'Próxima →', previous: '← Anterior' }}</nav>
+      {%- endif -%}
+    {%- endpaginate -%}
+
+    <div class="drop__rodape">
+      <a class="link-linha" href="{{ routes.root_url }}"><span class="seta" aria-hidden="true">←</span> Voltar para a capa</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Edição completa",
+  "settings": [
+    { "type": "range", "id": "colunas", "label": "Colunas no computador", "min": 2, "max": 5, "step": 1, "default": 3 }
+  ]
+}
+{% endschema %}

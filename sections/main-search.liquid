@@ -1,0 +1,26 @@
+<section class="pagina">
+  <div class="recipiente">
+    <h1 class="titulo-serif titulo-1">Busca</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="busca__form">
+      <label class="sr-only" for="busca-campo">Buscar</label>
+      <input id="busca-campo" type="search" name="q" value="{{ search.terms | escape }}" placeholder="O que você procura?">
+      <input type="hidden" name="type" value="product">
+      <button type="submit" class="rotulo">Buscar</button>
+    </form>
+
+    {%- if search.performed -%}
+      <p class="rotulo rotulo--suave" style="margin: 28px 0 22px;">{{ search.results_count }} {% if search.results_count == 1 %}resultado{% else %}resultados{% endif %}</p>
+      <div class="edicao__grade">
+        {%- for item in search.results -%}
+          {%- if item.object_type == 'product' -%}
+            {%- render 'card-peca', product: item, pagina: forloop.index -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Busca", "settings": [] }
+{% endschema %}

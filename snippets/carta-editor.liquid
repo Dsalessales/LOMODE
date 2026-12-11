@@ -1,0 +1,6 @@
+{%- comment -%} Mensagem depois do cadastro em "Receba a próxima edição" {%- endcomment -%}
+<div class="carta-editor" role="status">
+  <p class="rotulo">Carta do editor</p>
+  <p class="carta-editor__texto">Seu nome está na lista. Quando a Edição {{ settings.edicao_numero | plus: 1 | prepend: '0' | slice: -2, 2 }} chegar, você fica sabendo antes de todo mundo.</p>
+  <p class="form-edicao__nota">— LOMODE</p>
+</div>

@@ -1,0 +1,25 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "edicao_numero": "01",
+      "edicao_titulo": "Alfaiataria",
+      "edicao_mes": "Dezembro 2026",
+      "mostrar_restantes": true,
+      "mostrar_entrada": true,
+      "cor_fundo": "#F7F4EF",
+      "cor_fundo_2": "#EFEAE2",
+      "cor_texto": "#1B1714",
+      "cor_texto_2": "#6F5C4D",
+      "cor_linha": "#E3DCD2",
+      "cor_destaque": "#3A2E26",
+      "cor_faixa_1": "#D9CDB9",
+      "cor_faixa_2": "#CDB5A7",
+      "cor_faixa_3": "#EDE6DA",
+      "cor_faixa_4": "#3B2E27",
+      "cor_faixa_5": "#A89884",
+      "instagram_usuario": "lomode.ofc",
+      "loja_fechada": false
+    }
+  }
+}

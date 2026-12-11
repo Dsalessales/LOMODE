@@ -1,0 +1,2 @@
+{%- comment -%} Número da página da revista com dois dígitos: 1 → 01. Uso: render 'numero-pagina', n: forloop.index {%- endcomment -%}
+{%- if n < 10 -%}0{%- endif -%}{{- n -}}

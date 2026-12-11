@@ -1,0 +1,21 @@
+{%- comment -%}
+  Unidades restantes da peça, somando o estoque de todos os tamanhos.
+  Com o metacampo custom.tiragem (número inteiro), mostra "12 de 30 restantes".
+  Uso: render 'unidades', product: product
+{%- endcomment -%}
+{%- liquid
+  assign total = 0
+  assign rastreia = false
+  for v in product.variants
+    if v.inventory_management == 'shopify'
+      assign rastreia = true
+      if v.inventory_quantity > 0
+        assign total = total | plus: v.inventory_quantity
+      endif
+    endif
+  endfor
+  assign tiragem = product.metafields.custom.tiragem.value
+-%}
+{%- if rastreia and settings.mostrar_restantes and product.available -%}
+  {{- total }}{% if tiragem %} de {{ tiragem }}{% endif %} {% if total == 1 and tiragem == blank %}restante{% else %}restantes{% endif -%}
+{%- endif -%}

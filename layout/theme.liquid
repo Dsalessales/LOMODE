@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" class="no-js">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="{{ settings.cor_fundo }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- endif -%}
+
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} &ndash; {{ current_tags | join: ', ' }}{% endif -%}
+      {%- if current_page != 1 %} &ndash; Página {{ current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {%- render 'meta-tags' -%}
+
+    {{ 'bodoni-moda-latin-400-normal.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ 'jost-latin-400-normal.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {%- render 'estilos-base' -%}
+    {{ 'lomode.css' | asset_url | stylesheet_tag }}
+
+    {%- comment -%}
+      A tela de carregamento aparece só na primeira página da visita.
+      Este script roda antes da pintura para não piscar nas páginas seguintes.
+    {%- endcomment -%}
+    <script>
+      document.documentElement.classList.replace('no-js', 'js');
+      try {
+        if (sessionStorage.getItem('lomode-entrada') || {{ settings.mostrar_entrada | json }} === false) {
+          document.documentElement.classList.add('sem-entrada');
+        }
+      } catch (e) {}
+    </script>
+    <script>window.LOMODE_MOEDA = {{ cart.currency.iso_code | json }};</script>
+    <script src="{{ 'lomode.js' | asset_url }}" defer="defer"></script>
+
+    {{ content_for_header }}
+  </head>
+
+  {%- liquid
+    assign edicao = settings.colecao_edicao
+    assign edicao_esgotada = false
+    if edicao != blank and edicao.products_count > 0
+      assign disponiveis = edicao.products | where: 'available' | size
+      if disponiveis == 0
+        assign edicao_esgotada = true
+      endif
+    endif
+  -%}
+  <body class="template-{{ template.name }}{% if edicao_esgotada %} edicao-esgotada{% endif %}">
+    <a class="pular-link" href="#conteudo">Ir para o conteúdo</a>
+
+    {%- render 'entrada' -%}
+
+    {% sections 'header-group' %}
+
+    <main id="conteudo" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    <div class="aviso-sacola" data-aviso-sacola role="status" aria-live="polite" hidden>
+      <span data-aviso-texto>Adicionado à sacola</span>
+      <a href="{{ routes.cart_url }}">Ver sacola</a>
+    </div>
+  </body>
+</html>

@@ -1,4 +1,7 @@
-node_modules/
+# Shopify CLI
+.shopify/
+config.yml
+# sistema
 .DS_Store
+node_modules/
 *.log
-.wrangler/

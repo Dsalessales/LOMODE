@@ -1,65 +1,64 @@
-# Lomode: protótipo visual da loja
+# LOMODE — tema Shopify "Revista"
 
-Protótipo navegável para apresentar o design da loja virtual da Lomode ao cliente. É **só uma demonstração visual**: não tem checkout, pagamento, banco de dados, login nem estoque. Produtos, preços e textos são ilustrativos.
+Tema próprio da LOMODE para a Shopify. O site funciona como uma revista: cada drop é uma **edição**, cada peça é uma **página** e a loja fechada é a **capa da próxima edição**. Regra única do site: cor quer dizer disponível, cinza quer dizer esgotado.
 
-Site estático em HTML, CSS e JavaScript puro, sem dependências nem etapa de build.
+## O que tem no tema
 
-## Rodar no computador
-
-Os arquivos do site ficam em `public/`. Qualquer servidor estático serve:
-
-```bash
-python3 -m http.server 8080 -d public
-# ou
-npx serve public
-```
-
-Depois é só abrir http://localhost:8080.
-
-## O que tem no protótipo
-
-| Página | Arquivo | Destaques |
+| Parte | Arquivo | Como funciona |
 | --- | --- | --- |
-| Início | `index.html` | Barra de avisos, cabeçalho com mega menu, banner com 3 slides, benefícios, categorias, vitrine de lançamentos, guia "Guarda-roupa inteligente", "Compre o look" com pontos clicáveis na foto, acessórios com abas, banners de campanha, Instagram, newsletter e rodapé completo |
-| Coleção | `colecao.html?c=roupas` | Filtros de categoria, tamanho e cor, ordenação e atalhos por categoria. Também funciona com `novidades`, `acessorios`, `sale`, `alfaiataria`, `tricos`, `camisaria`, `calcas`, `casacos`, `bolsas`, `sapatos`, `joias`, `oculos` e `inverno` |
-| Produto | `produto.html?id=…` | Galeria com zoom, cores, tamanhos (com tamanho esgotado), guia de medidas, cálculo de frete demonstrativo, abas de descrição e "Complete o look" |
+| Tela de carregamento | `snippets/entrada.liquid` | O L aparece sozinho, o nome LOMODE sai de dentro dele e a capa vira como página de revista. Só na primeira página da visita. |
+| Abertura do drop | `sections/drop-acordeao.liquid` | Acordeão com as peças da edição. Computador: colunas lado a lado. Celular: faixas empilhadas. Peça esgotada em cinza; edição inteira esgotada fica toda cinza, uma faixa por vez. |
+| Ver a edição completa | `sections/main-collection.liquid` | Grade com fotos grandes (2 por linha no celular). |
+| Página da peça | `sections/main-product.liquid` | Fotos grandes, "Edição 01 / Pág. 03", preço, unidades restantes, tamanho, guia de medidas e botão fixo no celular. Esgotada: cinza e "Receba a próxima edição". |
+| Sobre nós | `sections/sobre-nos.liquid` | Frase-manifesto que acende ao rolar, texto e os 3 passos da edição. |
+| Vídeos em loop | `sections/videos-loop.liquid` | Dois vídeos curtos, sem som, sem clique. Sem vídeo, mostra a foto com movimento lento. |
+| Grade do Instagram | `sections/instagram-grade.liquid` | 6 fotos escolhidas pela marca + "Siga @lomode.ofc". |
+| Edições anteriores | `sections/edicoes-anteriores.liquid` | Capas em cinza. Só aparece quando houver edição cadastrada. |
+| Receba a próxima edição | `snippets/form-proxima-edicao.liquid` | A pessoa escolhe e-mail ou WhatsApp. |
+| Loja fechada | `sections/capa-proxima-edicao.liquid` | Capa da próxima edição com data e formulário. |
+| Sacola | `sections/main-cart.liquid` | Simples; o pagamento segue para o checkout da Shopify (Mercado Pago). |
 
-Interações demonstrativas: menu do celular, busca ao vivo, sacola lateral com quantidade e barra de frete grátis, favoritos, compra rápida no card e newsletter. Sacola e favoritos ficam salvos só no navegador de quem está vendo, para a navegação entre páginas parecer real.
+## Conectar à Shopify
 
-Os produtos ficam em `assets/js/data.js`. Para trocar nome, preço ou foto, basta editar esse arquivo.
+1. Na Shopify: **Loja virtual → Temas → Adicionar tema → Conectar do GitHub**.
+2. Escolha o repositório `Dsalessales/LOMODE` e a branch deste tema.
+3. Cada commit nessa branch atualiza o tema na loja. Edições feitas no editor da Shopify voltam para o GitHub como commits.
 
-## Publicar no Cloudflare
+Pela linha de comando também funciona: `shopify theme dev --store sualoja.myshopify.com` para ver ao vivo e `shopify theme push` para enviar.
 
-O repositório já tem o `wrangler.jsonc`, que manda publicar só a pasta `public/`.
+## Configurar a loja
 
-### Workers (fluxo padrão do painel: Workers e Pages → Criar → Importar repositório)
+1. **Coleção da edição:** crie a coleção "Edição 01" com as peças, em **ordem manual**. A ordem da coleção é a numeração: a primeira vira a Pág. 01.
+2. **Configurações do tema → Edição em cartaz:** escolha a coleção, o número, o título e o mês da edição.
+3. **Tipo do produto:** preencha com Blazer, Calça, Camisa… É o que aparece em "Pág. 01 — Blazer".
+4. **Estoque:** ative "Rastrear quantidade" nas variantes. As unidades restantes vêm daí.
+5. **Metacampos de produto** (Configurações → Dados personalizados → Produtos), todos opcionais:
 
-Em **Configurações → Build** do projeto:
+   | Metacampo | Tipo | Para quê |
+   | --- | --- | --- |
+   | `custom.tiragem` | Número inteiro | Mostra "12 de 30 restantes" |
+   | `custom.linha` | Texto de uma linha | Frase curta no acordeão e na página da peça |
+   | `custom.tecido` | Texto de várias linhas | Aba "Tecido" |
+   | `custom.cuidados` | Texto de várias linhas | Aba "Cuidados" |
+   | `custom.cor_faixa` | Cor | Cor da faixa da peça no acordeão (sem ele, usa as cores do tema) |
 
-| Campo | Valor |
-| --- | --- |
-| Branch | `main` |
-| Comando de build | deixe em branco |
-| Comando de deploy | `npx wrangler deploy` |
-| Diretório raiz | deixe em branco |
+6. **Guia de medidas:** crie uma página com a tabela e escolha em **Configurações do tema → Peça**.
+7. **Cores:** troque pela paleta da marca em **Configurações do tema → Cores**.
+8. **Vídeos e fotos do Instagram:** envie no editor da home, nas seções "Vídeos em loop" e "Grade do Instagram".
+9. **Pagamento:** configure o Mercado Pago em **Configurações → Pagamentos** (Pix e cartão).
 
-Salve e clique em **Tentar novamente** (ou faça um novo commit). O endereço sai no formato `https://<nome-do-projeto>.<sua-conta>.workers.dev`. Cada commit no `main` atualiza o site sozinho. O nome do projeto no painel não precisa ser igual ao do `wrangler.jsonc`, porque o Cloudflare ajusta isso automaticamente.
+## Entre um drop e outro (a partir da Edição 02)
 
-### Pages (alternativa)
+- **Loja fechada:** ligue **Configurações do tema → Edição em cartaz → Loja fechada**. A home esconde o acordeão e mostra a capa da próxima edição. A capa é editada na seção "Capa da próxima edição".
+- **Fechar tudo de verdade:** ative a senha da loja (**Preferências → Senha**). A página de senha usa a mesma capa, com o formulário.
+- **Arquivo:** adicione a edição que esgotou na seção "Edições anteriores".
 
-Se preferir Pages: comando de build em branco e **diretório de saída** `public`.
+## Lista "Receba a próxima edição"
 
-### Pela linha de comando
+- **E-mail:** a pessoa vira cliente da loja com a tag `proxima-edicao` e aceite de marketing. Para ver: **Clientes → filtrar pela tag**.
+- **WhatsApp:** chega como mensagem de contato no e-mail da loja, com o número. Para disparar no WhatsApp, dá para trocar depois por um app de WhatsApp da Shopify.
 
-```bash
-npx wrangler login
-npx wrangler deploy
-```
+## Fica para uma segunda fase
 
-O arquivo `public/_headers` configura o cache de fontes e imagens. Junto com o `robots.txt`, ele também pede aos buscadores que não indexem o protótipo.
-
-## Antes de virar loja de verdade
-
-- **Fotos**: as imagens de produtos e editoriais são de bancos de demonstração e servem só para a apresentação. As exceções são as fotos enviadas no briefing: os dois looks do banner e os posts do Instagram. Na versão final, troque tudo pelas fotos próprias da marca.
-- **Contatos**: WhatsApp, e-mail e CNPJ do rodapé são fictícios.
-- **Fontes**: títulos em Bodoni Moda, que combina com o contraste do logo, e textos em Jost. As duas são de licença livre (SIL Open Font License) e ficam hospedadas no próprio site.
+- Peça ficando cinza ao vivo, sem recarregar a página, quando esgota.
+- Capa virando como página no dia em que a edição abre.

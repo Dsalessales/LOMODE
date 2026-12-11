@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "settings": {
+        "colunas": 3
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,26 @@
+{%- comment -%}
+  Fontes hospedadas no tema e cores vindas das configurações do tema
+  (Personalizar → Configurações do tema → Cores). Troque ali pela paleta da marca.
+{%- endcomment -%}
+<style>
+  @font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 400; font-display: swap; src: url({{ 'bodoni-moda-latin-400-normal.woff2' | asset_url }}) format('woff2'); }
+  @font-face { font-family: 'Bodoni Moda'; font-style: italic; font-weight: 400; font-display: swap; src: url({{ 'bodoni-moda-latin-400-italic.woff2' | asset_url }}) format('woff2'); }
+  @font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 500; font-display: swap; src: url({{ 'bodoni-moda-latin-500-normal.woff2' | asset_url }}) format('woff2'); }
+  @font-face { font-family: 'Jost'; font-style: normal; font-weight: 300; font-display: swap; src: url({{ 'jost-latin-300-normal.woff2' | asset_url }}) format('woff2'); }
+  @font-face { font-family: 'Jost'; font-style: normal; font-weight: 400; font-display: swap; src: url({{ 'jost-latin-400-normal.woff2' | asset_url }}) format('woff2'); }
+  @font-face { font-family: 'Jost'; font-style: normal; font-weight: 500; font-display: swap; src: url({{ 'jost-latin-500-normal.woff2' | asset_url }}) format('woff2'); }
+
+  :root {
+    --fundo: {{ settings.cor_fundo }};
+    --fundo-2: {{ settings.cor_fundo_2 }};
+    --tinta: {{ settings.cor_texto }};
+    --tinta-2: {{ settings.cor_texto_2 }};
+    --linha: {{ settings.cor_linha }};
+    --destaque: {{ settings.cor_destaque }};
+    --faixa-1: {{ settings.cor_faixa_1 }};
+    --faixa-2: {{ settings.cor_faixa_2 }};
+    --faixa-3: {{ settings.cor_faixa_3 }};
+    --faixa-4: {{ settings.cor_faixa_4 }};
+    --faixa-5: {{ settings.cor_faixa_5 }};
+  }
+</style>

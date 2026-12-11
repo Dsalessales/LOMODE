@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "mostrar_outras": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
