@@ -1,7 +1,7 @@
 {%- comment -%} Sacola: simples, e o pagamento segue para o checkout da Shopify (Mercado Pago) {%- endcomment -%}
 <section class="sacola">
   <div class="recipiente">
-    <p class="rotulo rotulo--suave">Edição {{ settings.edicao_numero }}</p>
+    <p class="rotulo rotulo--suave">Coleção {{ settings.edicao_numero }}</p>
     <h1 class="titulo-serif titulo-1" style="margin-top: 10px;">Sacola</h1>
 
     {%- if cart.item_count > 0 -%}
@@ -42,13 +42,13 @@
           </div>
           <p class="sacola__nota">Frete calculado na próxima etapa. Pagamento por Pix ou cartão.</p>
           <button type="submit" name="checkout" class="botao">Finalizar compra</button>
-          <a class="link-linha" href="{% if settings.colecao_edicao != blank %}{{ settings.colecao_edicao.url }}{% else %}{{ routes.root_url }}{% endif %}" style="justify-self: center;">Continuar na edição</a>
+          <a class="link-linha" href="{% if settings.colecao_edicao != blank %}{{ settings.colecao_edicao.url }}{% else %}{{ routes.root_url }}{% endif %}" style="justify-self: center;">Continuar na coleção</a>
         </div>
       </form>
     {%- else -%}
       <div class="sacola__vazia">
         <p class="texto">Sua sacola está vazia.</p>
-        <a class="link-linha" href="{{ routes.root_url }}">Ver a edição <span class="seta" aria-hidden="true">→</span></a>
+        <a class="link-linha" href="{{ routes.root_url }}">Ver a coleção <span class="seta" aria-hidden="true">→</span></a>
       </div>
     {%- endif -%}
   </div>

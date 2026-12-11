@@ -1,6 +1,6 @@
 {%- comment -%}
-  Edições anteriores: cada drop esgotado guardado como uma capa de revista em cinza.
-  Some sozinha enquanto não houver nenhuma edição cadastrada (Edição 01).
+  Coleções anteriores: cada drop esgotado guardado como uma capa de revista em cinza.
+  Some sozinha enquanto não houver nenhuma coleção cadastrada (Coleção 01).
 {%- endcomment -%}
 {%- if section.blocks.size > 0 -%}
   <section class="anteriores">
@@ -25,7 +25,7 @@
               <span class="revista__num">{{ block.settings.numero }}</span>
             </div>
             <div>
-              <p class="rotulo">Edição {{ block.settings.numero }}{% if block.settings.titulo != blank %} — {{ block.settings.titulo }}{% endif %}</p>
+              <p class="rotulo">Coleção {{ block.settings.numero }}{% if block.settings.titulo != blank %} — {{ block.settings.titulo }}{% endif %}</p>
               <p class="rotulo rotulo--suave" style="font-weight: 400;">{{ block.settings.mes }} · Esgotada</p>
             </div>
           </{% if destino != blank %}a{% else %}div{% endif %}>
@@ -37,25 +37,25 @@
 
 {% schema %}
 {
-  "name": "Edições anteriores",
+  "name": "Coleções anteriores",
   "settings": [
     { "type": "text", "id": "rotulo", "label": "Rótulo", "default": "Arquivo" },
-    { "type": "text", "id": "titulo", "label": "Título", "default": "Edições anteriores" }
+    { "type": "text", "id": "titulo", "label": "Título", "default": "Coleções anteriores" }
   ],
   "blocks": [
     {
       "type": "edicao",
-      "name": "Edição",
+      "name": "Coleção",
       "settings": [
         { "type": "text", "id": "numero", "label": "Número", "default": "01" },
         { "type": "text", "id": "titulo", "label": "Título", "default": "Alfaiataria" },
         { "type": "text", "id": "mes", "label": "Mês", "default": "Dezembro 2026" },
         { "type": "image_picker", "id": "capa", "label": "Capa" },
-        { "type": "collection", "id": "colecao", "label": "Coleção da edição (opcional)" },
+        { "type": "collection", "id": "colecao", "label": "Coleção na Shopify (opcional)" },
         { "type": "url", "id": "link", "label": "Link (se não houver coleção)" }
       ]
     }
   ],
-  "presets": [{ "name": "Edições anteriores" }]
+  "presets": [{ "name": "Coleções anteriores" }]
 }
 {% endschema %}

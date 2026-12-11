@@ -35,7 +35,7 @@
 
     <div class="rodape__base">
       <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</span>
-      <span>Edição {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — {{ settings.edicao_titulo }}{% endif %}</span>
+      <span>Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — {{ settings.edicao_titulo }}{% endif %}</span>
     </div>
   </div>
 </footer>
@@ -45,7 +45,7 @@
   "name": "Rodapé",
   "settings": [
     { "type": "text", "id": "titulo_marca", "label": "Título", "default": "LOMODE" },
-    { "type": "richtext", "id": "texto", "label": "Texto curto", "default": "<p>Roupa autoral em edições limitadas. Cada peça, uma página.</p>" },
+    { "type": "richtext", "id": "texto", "label": "Texto curto", "default": "<p>Roupa autoral em coleções limitadas. Cada peça, uma página.</p>" },
     { "type": "link_list", "id": "menu", "label": "Menu de informações", "info": "Trocas, privacidade, termos. Sem menu, mostra as políticas da loja." }
   ]
 }

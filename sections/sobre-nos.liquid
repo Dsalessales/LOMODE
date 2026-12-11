@@ -1,4 +1,4 @@
-{%- comment -%} Sobre nós: frase-manifesto que acende ao rolar, texto da marca e como funciona a edição {%- endcomment -%}
+{%- comment -%} Sobre nós: frase-manifesto que acende ao rolar, texto da marca e como funciona a coleção {%- endcomment -%}
 <section class="manifesto" id="sobre">
   <div class="recipiente">
     <p class="rotulo rotulo--suave" style="margin-bottom: 28px;">{{ section.settings.rotulo }}</p>
@@ -29,15 +29,15 @@
   "settings": [
     { "type": "text", "id": "rotulo", "label": "Rótulo", "default": "Sobre a LOMODE" },
     { "type": "textarea", "id": "frase", "label": "Frase-manifesto", "default": "Roupa social para quem não pede licença." },
-    { "type": "richtext", "id": "texto", "label": "Texto", "default": "<p>A LOMODE nasceu no Instagram como uma marca conceitual. Cada coleção é pensada como uma edição de revista: poucas peças, feitas com tempo, numeradas como páginas.</p>" },
-    { "type": "richtext", "id": "texto_2", "label": "Texto (segunda coluna)", "default": "<p>Quando uma edição esgota, ela não volta. Fica guardada nas edições anteriores, e a próxima começa do zero.</p>" }
+    { "type": "richtext", "id": "texto", "label": "Texto", "default": "<p>A LOMODE nasceu no Instagram como uma marca conceitual. Cada coleção é pensada como uma revista: poucas peças, feitas com tempo, numeradas como páginas.</p>" },
+    { "type": "richtext", "id": "texto_2", "label": "Texto (segunda coluna)", "default": "<p>Quando uma coleção esgota, ela não volta. Fica guardada nas coleções anteriores, e a próxima começa do zero.</p>" }
   ],
   "blocks": [
     {
       "type": "passo",
       "name": "Passo",
       "settings": [
-        { "type": "text", "id": "titulo", "label": "Título", "default": "A edição abre" },
+        { "type": "text", "id": "titulo", "label": "Título", "default": "A coleção abre" },
         { "type": "textarea", "id": "texto", "label": "Texto", "default": "As peças entram no ar com tiragem limitada." }
       ]
     }
@@ -47,9 +47,9 @@
     {
       "name": "Sobre nós",
       "blocks": [
-        { "type": "passo", "settings": { "titulo": "A edição abre", "texto": "As peças entram no ar com tiragem limitada." } },
+        { "type": "passo", "settings": { "titulo": "A coleção abre", "texto": "As peças entram no ar com tiragem limitada." } },
         { "type": "passo", "settings": { "titulo": "Esgota e fecha", "texto": "Quando acaba, acabou. A peça vai para o arquivo em cinza." } },
-        { "type": "passo", "settings": { "titulo": "Próxima edição", "texto": "Quem está na lista recebe o aviso antes de todo mundo." } }
+        { "type": "passo", "settings": { "titulo": "Próxima coleção", "texto": "Quem está na lista recebe o aviso antes de todo mundo." } }
       ]
     }
   ]

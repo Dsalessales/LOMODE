@@ -92,7 +92,7 @@
     surgir.forEach((el) => io.observe(el));
   } else surgir.forEach((el) => el.classList.add('visto'));
 
-  /* ---------- Receba a próxima edição: e-mail ou WhatsApp ---------- */
+  /* ---------- Receba a próxima coleção: e-mail ou WhatsApp ---------- */
   document.querySelectorAll('[data-form-edicao]').forEach((bloco) => {
     const botoes = bloco.querySelectorAll('[data-opcao]');
     const forms = bloco.querySelectorAll('[data-canal]');
@@ -122,7 +122,7 @@
       zap.addEventListener('submit', (ev) => {
         const d = numero.value.replace(/\D/g, '');
         if (d.length < 10) { ev.preventDefault(); erro.hidden = false; numero.focus(); return; }
-        corpo.value = `Receba a próxima edição — WhatsApp: ${numero.value}`;
+        corpo.value = `Receba a próxima coleção — WhatsApp: ${numero.value}`;
       });
     }
   });

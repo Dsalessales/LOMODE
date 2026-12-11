@@ -1,8 +1,8 @@
 {%- comment -%}
-  Abertura do drop: as peças da edição num acordeão.
+  Abertura do drop: as peças da coleção num acordeão.
   Computador: colunas lado a lado, a aberta mostra foto, nome, preço e "Ver peça".
   Celular: a aberta fica em cima e as outras viram faixas empilhadas.
-  Peça esgotada fica em cinza. Edição inteira esgotada: tudo cinza, um a um.
+  Peça esgotada fica em cinza. Coleção inteira esgotada: tudo cinza, um a um.
 {%- endcomment -%}
 {%- liquid
   assign edicao = section.settings.colecao | default: settings.colecao_edicao
@@ -28,11 +28,11 @@
   <div class="recipiente">
     <div class="drop__topo">
       <h1 class="drop__titulo">
-        Edição {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <em>{{ settings.edicao_titulo }}</em>{% endif %}
+        Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <em>{{ settings.edicao_titulo }}</em>{% endif %}
       </h1>
       <p class="rotulo rotulo--suave">
         {%- if edicao != blank and total > 0 and disponiveis == 0 -%}
-          Edição esgotada
+          Coleção esgotada
         {%- elsif total > 0 -%}
           {{ total }} {% if total == 1 %}página{% else %}páginas{% endif %}{% if settings.edicao_mes != blank %} · {{ settings.edicao_mes }}{% endif %}
         {%- else -%}
@@ -43,7 +43,7 @@
 
     {%- if edicao != blank and total > 0 and disponiveis == 0 -%}
       <div class="aviso-edicao">
-        <p class="titulo-serif titulo-3">Edição {{ settings.edicao_numero }} — Esgotada</p>
+        <p class="titulo-serif titulo-3">Coleção {{ settings.edicao_numero }} — Esgotada</p>
         {%- render 'form-proxima-edicao', id: 'drop' -%}
       </div>
     {%- endif -%}
@@ -102,7 +102,7 @@
                       <a class="link-linha" href="{{ product.url }}">Ver peça <span class="seta" aria-hidden="true">→</span></a>
                     {%- else -%}
                       <p class="rotulo">Esgotado</p>
-                      <a class="link-linha" href="#proxima-edicao">Receba a próxima edição <span class="seta" aria-hidden="true">→</span></a>
+                      <a class="link-linha" href="#proxima-edicao">Receba a próxima coleção <span class="seta" aria-hidden="true">→</span></a>
                     {%- endif -%}
                   </div>
                 </div>
@@ -133,7 +133,7 @@
                   <div>
                     <p class="rotulo">Pág. {{ pagina }}</p>
                     <h2 class="faixa__nome">Nome da peça</h2>
-                    <p class="faixa__linha">Escolha a coleção da edição em Configurações do tema → Edição em cartaz.</p>
+                    <p class="faixa__linha">Escolha a coleção em Configurações do tema → Coleção em cartaz.</p>
                   </div>
                   <div class="faixa__dados"><p class="faixa__preco">R$ 0,00</p></div>
                 </div>
@@ -147,7 +147,7 @@
 
     {%- if section.settings.mostrar_completa and edicao != blank -%}
       <div class="drop__rodape">
-        <a class="link-linha" href="{{ edicao.url }}">Ver a edição completa <span class="seta" aria-hidden="true">→</span></a>
+        <a class="link-linha" href="{{ edicao.url }}">Ver a coleção completa <span class="seta" aria-hidden="true">→</span></a>
       </div>
     {%- endif -%}
   </div>
@@ -159,9 +159,9 @@
   "name": "Abertura do drop",
   "tag": "div",
   "settings": [
-    { "type": "collection", "id": "colecao", "label": "Coleção", "info": "Vazio = usa a coleção da edição em Configurações do tema." },
+    { "type": "collection", "id": "colecao", "label": "Coleção", "info": "Vazio = usa a coleção escolhida em Configurações do tema." },
     { "type": "range", "id": "limite", "label": "Máximo de peças", "min": 2, "max": 8, "step": 1, "default": 5 },
-    { "type": "checkbox", "id": "mostrar_completa", "label": "Mostrar \"Ver a edição completa\"", "default": true }
+    { "type": "checkbox", "id": "mostrar_completa", "label": "Mostrar \"Ver a coleção completa\"", "default": true }
   ],
   "presets": [{ "name": "Abertura do drop" }]
 }

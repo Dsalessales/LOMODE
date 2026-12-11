@@ -1,5 +1,5 @@
 {%- comment -%}
-  "Receba a próxima edição": a pessoa escolhe e-mail ou WhatsApp.
+  "Receba a próxima coleção": a pessoa escolhe e-mail ou WhatsApp.
   E-mail → vira cliente da loja com a tag "proxima-edicao" e aceite de marketing
            (Clientes → filtrar pela tag, ou exportar para a ferramenta de e-mail).
   WhatsApp → chega como mensagem de contato no e-mail da loja, com o número.
@@ -37,7 +37,7 @@
       {%- render 'carta-editor' -%}
     {%- else -%}
       <input type="hidden" name="contact[email]" value="{{ shop.email }}">
-      <input type="hidden" name="contact[assunto]" value="Receba a próxima edição — WhatsApp">
+      <input type="hidden" name="contact[assunto]" value="Receba a próxima coleção — WhatsApp">
       <input type="hidden" name="contact[body]" value="" data-corpo>
       <label class="sr-only" for="{{ form_id_zap }}-campo">Seu WhatsApp com DDD</label>
       <div class="form-edicao__campo">

@@ -1,6 +1,6 @@
 {%- comment -%}
-  Loja fechada: a home (ou a página de senha) vira a capa da próxima edição.
-  Use a partir da Edição 02. Ligue "Loja fechada" em Configurações do tema entre um drop e outro;
+  Loja fechada: a home (ou a página de senha) vira a capa da próxima coleção.
+  Use a partir da Coleção 02. Ligue "Loja fechada" em Configurações do tema entre um drop e outro;
   ou ative a senha da loja (Preferências → Senha) e esta capa aparece para todos.
 {%- endcomment -%}
 {%- if settings.loja_fechada or template.name == 'password' -%}
@@ -14,7 +14,7 @@
     </div>
     <div class="capa__conteudo">
       <div class="capa__mancheteira">
-        <span class="rotulo">Edição {{ section.settings.numero }}</span>
+        <span class="rotulo">Coleção {{ section.settings.numero }}</span>
         <span class="rotulo">{{ section.settings.data }}</span>
       </div>
       <div class="capa__marca">{%- render 'logo' -%}</div>
@@ -24,7 +24,7 @@
           {%- if section.settings.chamada != blank -%}<p class="capa__chamada" style="margin-top: 14px;">{{ section.settings.chamada }}</p>{%- endif -%}
         </div>
         <div style="display: grid; gap: 14px;">
-          <p class="rotulo">Receba a próxima edição</p>
+          <p class="rotulo">Receba a próxima coleção</p>
           {%- render 'form-proxima-edicao', id: section.id -%}
         </div>
       </div>
@@ -34,14 +34,14 @@
 
 {% schema %}
 {
-  "name": "Capa da próxima edição",
+  "name": "Capa da próxima coleção",
   "settings": [
-    { "type": "paragraph", "content": "Aparece quando \"Loja fechada\" está ligado em Configurações do tema → Edição em cartaz, ou na página de senha da loja." },
+    { "type": "paragraph", "content": "Aparece quando \"Loja fechada\" está ligado em Configurações do tema → Coleção em cartaz, ou na página de senha da loja." },
     { "type": "image_picker", "id": "imagem", "label": "Foto da campanha" },
-    { "type": "text", "id": "numero", "label": "Número da edição", "default": "02" },
+    { "type": "text", "id": "numero", "label": "Número da coleção", "default": "02" },
     { "type": "text", "id": "data", "label": "Data do drop", "default": "15 . 02 . 2027" },
-    { "type": "text", "id": "chamada", "label": "Chamada", "default": "A próxima edição chega com hora marcada." }
+    { "type": "text", "id": "chamada", "label": "Chamada", "default": "A próxima coleção chega com hora marcada." }
   ],
-  "presets": [{ "name": "Capa da próxima edição" }]
+  "presets": [{ "name": "Capa da próxima coleção" }]
 }
 {% endschema %}

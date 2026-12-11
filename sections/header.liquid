@@ -1,7 +1,7 @@
 <header class="cabecalho" data-cabecalho>
   <div class="recipiente cabecalho__barra">
     <a class="cabecalho__edicao rotulo" href="{% if settings.colecao_edicao != blank %}{{ settings.colecao_edicao.url }}{% else %}{{ routes.all_products_collection_url }}{% endif %}">
-      <span class="longo">Edição {{ settings.edicao_numero }}{% if settings.edicao_mes != blank %} · {{ settings.edicao_mes }}{% endif %}</span>
+      <span class="longo">Coleção {{ settings.edicao_numero }}{% if settings.edicao_mes != blank %} · {{ settings.edicao_mes }}{% endif %}</span>
       <span class="curto">Ed. {{ settings.edicao_numero }}</span>
     </a>
     <a class="cabecalho__marca" href="{{ routes.root_url }}">
@@ -18,7 +18,7 @@
   "name": "Cabeçalho",
   "class": "secao-cabecalho",
   "settings": [
-    { "type": "paragraph", "content": "Edição e mês vêm de Configurações do tema → Edição em cartaz." }
+    { "type": "paragraph", "content": "Coleção e mês vêm de Configurações do tema → Coleção em cartaz." }
   ]
 }
 {% endschema %}

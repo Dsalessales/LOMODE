@@ -1,6 +1,6 @@
 {%- comment -%}
   Página da peça: propositalmente simples. Fotos grandes, uma embaixo da outra;
-  ao lado, fixo: edição e página, nome, preço, unidades, tamanho e o botão.
+  ao lado, fixo: coleção e página, nome, preço, unidades, tamanho e o botão.
   Metacampos opcionais da peça: custom.linha (texto curto), custom.tecido,
   custom.cuidados, custom.tiragem (número), custom.cor_faixa (cor).
 {%- endcomment -%}
@@ -44,7 +44,7 @@
 
     <div class="peca__info">
       <p class="rotulo rotulo--suave">
-        LOMODE — Edição {{ settings.edicao_numero }}{% if pagina != blank %} / Pág. {{ pagina }}{% endif %}
+        LOMODE — Coleção {{ settings.edicao_numero }}{% if pagina != blank %} / Pág. {{ pagina }}{% endif %}
       </p>
 
       <div style="display: grid; gap: 14px;">
@@ -104,7 +104,7 @@
       {%- else -%}
         <div class="peca__acoes">
           <p class="rotulo">Esta página esgotou</p>
-          <p class="peca__resumo" style="font-size: 14.5px;">Receba a próxima edição antes de todo mundo.</p>
+          <p class="peca__resumo" style="font-size: 14.5px;">Receba a próxima coleção antes de todo mundo.</p>
           {%- render 'form-proxima-edicao', id: 'peca' -%}
         </div>
       {%- endif -%}
@@ -171,13 +171,13 @@
   </script>
 </section>
 
-{%- comment -%} Outras páginas desta edição {%- endcomment -%}
+{%- comment -%} Outras páginas desta coleção {%- endcomment -%}
 {%- if section.settings.mostrar_outras and edicao != blank and edicao.products_count > 1 -%}
   <section class="outras">
     <div class="recipiente">
       <div class="outras__topo">
-        <p class="rotulo">Outras páginas desta edição</p>
-        <a class="link-linha" href="{{ edicao.url }}">Ver a edição completa <span class="seta" aria-hidden="true">→</span></a>
+        <p class="rotulo">Outras páginas desta coleção</p>
+        <a class="link-linha" href="{{ edicao.url }}">Ver a coleção completa <span class="seta" aria-hidden="true">→</span></a>
       </div>
       <div class="outras__lista">
         {%- for p in edicao.products limit: 8 -%}
@@ -199,7 +199,7 @@
   "name": "Peça",
   "tag": "div",
   "settings": [
-    { "type": "checkbox", "id": "mostrar_outras", "label": "Mostrar outras páginas desta edição", "default": true }
+    { "type": "checkbox", "id": "mostrar_outras", "label": "Mostrar outras páginas desta coleção", "default": true }
   ]
 }
 {% endschema %}

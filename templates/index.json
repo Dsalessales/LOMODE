@@ -5,7 +5,7 @@
       "settings": {
         "numero": "02",
         "data": "15 . 02 . 2027",
-        "chamada": "A próxima edição chega com hora marcada."
+        "chamada": "A próxima coleção chega com hora marcada."
       }
     },
     "drop": {
@@ -21,7 +21,7 @@
         "passo-1": {
           "type": "passo",
           "settings": {
-            "titulo": "A edição abre",
+            "titulo": "A coleção abre",
             "texto": "As peças entram no ar com tiragem limitada."
           }
         },
@@ -35,7 +35,7 @@
         "passo-3": {
           "type": "passo",
           "settings": {
-            "titulo": "Próxima edição",
+            "titulo": "Próxima coleção",
             "texto": "Quem está na lista recebe o aviso antes de todo mundo."
           }
         }
@@ -48,8 +48,8 @@
       "settings": {
         "rotulo": "Sobre a LOMODE",
         "frase": "Roupa social para quem não pede licença.",
-        "texto": "<p>A LOMODE nasceu no Instagram como uma marca conceitual. Cada coleção é pensada como uma edição de revista: poucas peças, feitas com tempo, numeradas como páginas.</p>",
-        "texto_2": "<p>Quando uma edição esgota, ela não volta. Fica guardada nas edições anteriores, e a próxima começa do zero.</p>"
+        "texto": "<p>A LOMODE nasceu no Instagram como uma marca conceitual. Cada coleção é pensada como uma revista: poucas peças, feitas com tempo, numeradas como páginas.</p>",
+        "texto_2": "<p>Quando uma coleção esgota, ela não volta. Fica guardada nas coleções anteriores, e a próxima começa do zero.</p>"
       }
     },
     "videos": {
@@ -134,15 +134,15 @@
       "type": "edicoes-anteriores",
       "settings": {
         "rotulo": "Arquivo",
-        "titulo": "Edições anteriores"
+        "titulo": "Coleções anteriores"
       }
     },
     "proxima": {
       "type": "proxima-edicao",
       "settings": {
-        "rotulo": "Lista da próxima edição",
-        "titulo": "Receba a próxima edição",
-        "texto": "<p>Avisamos quando a próxima edição abrir. Escolha por onde prefere receber.</p>"
+        "rotulo": "Lista da próxima coleção",
+        "titulo": "Receba a próxima coleção",
+        "texto": "<p>Avisamos quando a próxima coleção abrir. Escolha por onde prefere receber.</p>"
       }
     }
   },

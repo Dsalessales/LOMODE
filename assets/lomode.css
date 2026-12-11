@@ -1,6 +1,6 @@
 /* =========================================================
    LOMODE — tema da revista
-   Cada drop é uma edição, cada peça é uma página.
+   Cada drop é uma coleção, cada peça é uma página.
    Regra única do site: cor = disponível, cinza = esgotado.
    ========================================================= */
 
@@ -254,7 +254,7 @@ main:focus { outline: none; }
 }
 
 /* =========================================================
-   EDIÇÃO ESGOTADA / LOJA FECHADA (capa da próxima edição)
+   COLEÇÃO ESGOTADA / LOJA FECHADA (capa da próxima coleção)
    ========================================================= */
 .aviso-edicao { padding: 28px 0 8px; display: grid; gap: 18px; max-width: 560px; }
 .capa {
@@ -336,7 +336,7 @@ main:focus { outline: none; }
 @media (min-width: 990px) { .insta__grade { grid-template-columns: repeat(6, 1fr); } }
 
 /* =========================================================
-   EDIÇÕES ANTERIORES — estante de revistas em cinza
+   COLEÇÕES ANTERIORES — estante de revistas em cinza
    ========================================================= */
 .anteriores { padding: 0 0 clamp(72px, 10vw, 140px); }
 .anteriores__topo { margin-bottom: 22px; display: grid; gap: 8px; }
@@ -350,7 +350,7 @@ main:focus { outline: none; }
 @media (min-width: 750px) { .anteriores__estante { grid-template-columns: repeat(4, 1fr); } }
 
 /* =========================================================
-   RECEBA A PRÓXIMA EDIÇÃO
+   RECEBA A PRÓXIMA COLEÇÃO
    ========================================================= */
 .proxima { padding: clamp(72px, 10vw, 140px) 0; background: var(--fundo-2); }
 .proxima__grade { display: grid; gap: 32px; }
@@ -375,7 +375,7 @@ main:focus { outline: none; }
 .carta-editor__texto { font-family: var(--serif); font-style: italic; font-size: 1.35rem; line-height: 1.35; }
 
 /* =========================================================
-   GRADE DA EDIÇÃO COMPLETA (coleção) e cards
+   GRADE DA COLEÇÃO COMPLETA (coleção) e cards
    ========================================================= */
 .edicao { padding: 28px 0 clamp(72px, 10vw, 140px); }
 .edicao__topo { display: grid; gap: 10px; margin-bottom: clamp(28px, 4vw, 48px); }
@@ -465,7 +465,7 @@ main:focus { outline: none; }
 .janela__corpo table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .janela__corpo th, .janela__corpo td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--linha); }
 
-/* outras páginas desta edição */
+/* outras páginas desta coleção */
 .outras { padding: 0 0 clamp(72px, 10vw, 120px); }
 .outras__topo { display: flex; justify-content: space-between; align-items: end; margin-bottom: 18px; gap: 12px; }
 .outras__topo .link-linha { white-space: nowrap; }
