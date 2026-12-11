@@ -11,7 +11,7 @@
     "drop": {
       "type": "drop-acordeao",
       "settings": {
-        "limite": 5,
+        "limite": 8,
         "mostrar_completa": true
       }
     },
