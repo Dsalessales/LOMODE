@@ -67,7 +67,8 @@
           "type": "video",
           "settings": {
             "titulo": "Em movimento",
-            "legenda": "A peça pronta, no corpo"
+            "legenda": "A peça pronta, no corpo",
+            "video": "shopify://files/videos/lomode-corpo.mp4"
           }
         }
       },
