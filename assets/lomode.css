@@ -313,7 +313,15 @@ main:focus { outline: none; }
   color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.35); pointer-events: none;
 }
 .edicao-esgotada .video video, .edicao-esgotada .video img { filter: var(--cinza); }
-@media (min-width: 750px) { .videos__grade { grid-template-columns: 1fr 1fr; } }
+/* Desktop: os vídeos vêm em pé (9:16). Mostra o quadro inteiro, da cabeça aos pés,
+   com a altura limitada à tela (menos o cabeçalho) e o par centralizado, como duas páginas. */
+@media (min-width: 750px) {
+  .videos__grade {
+    grid-template-columns: repeat(2, minmax(0, calc((100svh - 140px) * 9 / 16)));
+    justify-content: center;
+  }
+  .video { aspect-ratio: 9 / 16; }
+}
 @media (prefers-reduced-motion: reduce) { .video--imagem img { animation: none; } }
 
 /* =========================================================
