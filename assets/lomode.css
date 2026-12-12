@@ -93,7 +93,9 @@ main:focus { outline: none; }
   position: fixed; inset: 0; z-index: 100; perspective: 2200px;
   pointer-events: auto; /* a capa recebe o toque (que adianta a virada) e nada abre por baixo dela */
 }
-.entrada.virando { pointer-events: none; } /* durante a virada, o site já responde */
+.entrada.virando { pointer-events: none; }
+/* durante a virada, uma película transparente segura toques e cliques (a folha ainda cobre a tela) */
+.entrada__pelicula { position: fixed; inset: 0; z-index: 102; background: transparent; }
 .sem-entrada .entrada, .no-js .entrada { display: none; }
 .entrada__folha {
   position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d;

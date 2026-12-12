@@ -25,6 +25,15 @@
       clearTimeout(relogio);
       await pronta();
       entrada.classList.add('virando');
+      // película (item 4): durante a virada a folha ainda cobre a tela, então toques e cliques
+      // não podem atingir os links que estão atrás dela. Sai assim que a virada termina.
+      const pelicula = document.createElement('div');
+      pelicula.className = 'entrada__pelicula';
+      pelicula.setAttribute('aria-hidden', 'true');
+      pelicula.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); });
+      document.body.appendChild(pelicula);
+      const tirarPelicula = () => pelicula.remove();
+      setTimeout(tirarPelicula, 4000); // segurança: em nenhum caso ela fica além disso
       // Etapa 3 · item 3: a coleção chega enquanto a folha vira (sem reduzir movimento)
       if (!reduzir) {
         doc.classList.add('chegada');
@@ -39,11 +48,11 @@
       const simples = () => {
         entrada.style.visibility = '';
         entrada.classList.add('virar');
-        setTimeout(() => entrada.remove(), reduzir ? 450 : 1150);
+        setTimeout(() => { entrada.remove(); tirarPelicula(); }, reduzir ? 450 : 1150);
       };
       if (!reduzir && window.LomodeFolha) {
         window.LomodeFolha.virar(entrada)
-          .then(() => entrada.remove())
+          .then(() => { entrada.remove(); tirarPelicula(); })
           .catch((erro) => { console.warn('[LOMODE] folha 3D indisponível, usando a virada simples:', erro && erro.message); simples(); });
       } else {
         simples();
