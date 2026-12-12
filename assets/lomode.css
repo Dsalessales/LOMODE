@@ -463,8 +463,11 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .insta__topo { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
 .insta__grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } /* mesma calha do acordeão */
 .insta__item { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--fundo-2); }
-.insta__item img, .insta__item svg { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease), opacity .4s; }
-.insta__item:hover img { transform: scale(1.04); opacity: .9; }
+.insta__item img, .insta__item svg { width: 100%; height: 100%; object-fit: cover; }
+/* ao passar o mouse, a foto só escurece de leve (4%), sem zoom; nada muda no toque */
+.insta__item::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+@media (hover: hover) { .insta__item:hover::after { opacity: .04; } }
+@media (prefers-reduced-motion: reduce) { .insta__item::after { transition: none; } }
 @media (min-width: 990px) { .insta__grade { grid-template-columns: repeat(6, 1fr); } }
 
 /* =========================================================
