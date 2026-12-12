@@ -101,6 +101,7 @@
     let ultimoY = window.scrollY;
     const rolarCelular = () => {
       const y = window.scrollY;
+      if (doc.classList.contains('ancorando')) { ultimoY = y; return; } // rolagem feita pelo acordeão, não pela pessoa
       cabecalho.classList.toggle('rolou', !noTopo());
       if (noTopo()) { clearTimeout(relogio); cabecalho.classList.remove('escondido'); ultimoY = y; return; }
       if (y + window.innerHeight >= document.documentElement.scrollHeight - 2) { ultimoY = y; return; }
@@ -131,16 +132,49 @@
       });
     };
     let espera;
+    /* celular: a faixa tocada fica embaixo do dedo enquanto a de cima fecha e ela abre (sem puxão).
+       Só se ela estiver no terço de baixo da tela é que desliza até o topo, junto com a abertura e na mesma curva. */
+    const TOPO_LIVRE = 72;
+    // mesma curva e duração da abertura da faixa no celular (0,55 s, cubic-bezier(.65, 0, .35, 1))
+    const deslocar = (x) => {
+      const cx = 1.95, bx = -2.85, ax = 1.9; // x da curva com pontos (.65, 0) e (.35, 1)
+      let t = x;
+      for (let i = 0; i < 6; i++) {
+        const fx = ((ax * t + bx) * t + cx) * t - x, d = (3 * ax * t + 2 * bx) * t + cx;
+        if (Math.abs(d) < 1e-6) break; t -= fx / d;
+      }
+      return t * t * (3 - 2 * t); // y da curva simétrica (0, 0, 1, 1)
+    };
+    let acompanhamento = 0;
+    const acompanhar = (f, y0) => {
+      const vh = window.innerHeight;
+      const destino = y0 < TOPO_LIVRE || y0 > vh * 0.65 ? TOPO_LIVRE : y0;
+      const dur = reduzir ? 0 : 550;
+      const id = ++acompanhamento; // um toque novo cancela o acompanhamento anterior
+      const t0 = performance.now();
+      doc.classList.add('ancorando');
+      doc.style.scrollBehavior = 'auto';
+      const passo = (agora) => {
+        if (id !== acompanhamento) return;
+        const p = dur ? Math.min(1, (agora - t0) / dur) : 1;
+        const d = f.getBoundingClientRect().top - (y0 + (destino - y0) * deslocar(p));
+        if (Math.abs(d) > 0.5) window.scrollBy(0, d);
+        if (p < 1) requestAnimationFrame(passo);
+        else { doc.style.scrollBehavior = ''; setTimeout(() => { if (id === acompanhamento) doc.classList.remove('ancorando'); }, 60); }
+      };
+      requestAnimationFrame(passo);
+    };
     faixas.forEach((f) => {
       const aba = f.querySelector('.faixa__aba');
       aba && aba.addEventListener('click', () => {
+        const y0 = f.getBoundingClientRect().top;
         abrir(f);
-        if (celular()) setTimeout(() => f.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'nearest' }), 380);
+        if (celular()) acompanhar(f, y0);
       });
       f.addEventListener('mouseenter', () => {
         if (celular() || !window.matchMedia('(hover: hover)').matches) return;
         clearTimeout(espera);
-        espera = setTimeout(() => abrir(f), 60);
+        espera = setTimeout(() => abrir(f), 150); // intenção: passar o mouse de passagem não abre a faixa
       });
       f.addEventListener('mouseleave', () => clearTimeout(espera));
     });
