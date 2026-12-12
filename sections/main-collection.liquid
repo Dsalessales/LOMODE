@@ -13,7 +13,7 @@
         · {{ collection.products_count }} {% if collection.products_count == 1 %}página{% else %}páginas{% endif %}
       </p>
       <h1 class="titulo-serif titulo-1">
-        {%- if e_edicao -%}Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <em>{{ settings.edicao_titulo }}</em>{% endif %}{%- else -%}{{ collection.title }}{%- endif -%}
+        {%- if e_edicao -%}Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <span class="nome-colecao">{{ settings.edicao_titulo }}</span>{% endif %}{%- else -%}{{ collection.title }}{%- endif -%}
       </h1>
       {%- if collection.description != blank -%}<div class="texto" style="max-width: 56ch;">{{ collection.description }}</div>{%- endif -%}
     </div>

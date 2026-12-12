@@ -180,7 +180,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   padding-bottom: 16px;
 }
 .drop__titulo { font-family: var(--serif); font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.1; }
-.drop__titulo em { font-style: italic; }
+/* nome da coleção ("Alfaiataria") na Garamond, no estilo da serifada da Dior */
+.nome-colecao { font-family: 'EB Garamond', 'Garamond', 'Times New Roman', serif; font-weight: 400; font-style: normal; font-size: 1.08em; letter-spacing: 0; }
 .drop__rodape { display: flex; justify-content: center; padding-top: 28px; }
 
 .acordeao { display: flex; gap: 6px; height: clamp(540px, calc(100vh - var(--topo) - 150px), 860px); }

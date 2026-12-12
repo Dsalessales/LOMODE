@@ -28,7 +28,7 @@
   <div class="recipiente">
     <div class="drop__topo">
       <h1 class="drop__titulo">
-        Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <em>{{ settings.edicao_titulo }}</em>{% endif %}
+        Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <span class="nome-colecao">{{ settings.edicao_titulo }}</span>{% endif %}
       </h1>
       <p class="rotulo rotulo--suave">
         {%- if edicao != blank and total > 0 and disponiveis == 0 -%}
