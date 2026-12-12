@@ -95,6 +95,25 @@ main:focus { outline: none; }
   .link-linha:hover .seta { transform: translateX(3px); transition-duration: .4s; }
 }
 
+/* áreas de toque (item 7.11): em telas de toque, os links pequenos ganham uma área invisível de ~44 px
+   em volta do texto, sem mudar o desenho e sem invadir a área do vizinho */
+@media (pointer: coarse) {
+  .cabecalho__marca, .link-linha, .form-edicao__opcao, .rodape__links a, .rodape__redes a, .rodape__credito a, .rodape__marca { position: relative; }
+  .cabecalho__edicao::before, .cabecalho__sacola::before, .cabecalho__marca::before, .link-linha::before, .video__legenda--link::before,
+  .form-edicao__opcao::before, .rodape__links a::before, .rodape__redes a::before, .rodape__credito a::before, .rodape__marca::before {
+    content: ""; position: absolute;
+  }
+  .cabecalho__edicao::before, .cabecalho__sacola::before { inset: -14px -8px; }
+  .cabecalho__marca::before { inset: -11px 0; }
+  .link-linha::before { inset: -12px -6px; }
+  .video__legenda--link::before { inset: -12px 0; }
+  .form-edicao__opcao::before { inset: -11px -6px; }
+  .rodape__links a::before { inset: -8px -4px; }
+  .rodape__links li:first-child a::before { top: -2px; } /* não invade a linha do título da sanfona logo acima */
+  .rodape__redes a::before, .rodape__credito a::before { inset: -12px -6px; }
+  .rodape__marca::before { inset: -8px 0; }
+}
+
 /* =========================================================
    TELA DE CARREGAMENTO — o L, o nome e a folha virando
    ========================================================= */
