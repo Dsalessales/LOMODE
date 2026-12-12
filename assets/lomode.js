@@ -5,6 +5,9 @@
   const doc = document.documentElement;
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const celular = () => window.matchMedia('(max-width: 749px)').matches;
+  /* acordeão empilhado: celular, e tablet em pé (750–1023 px em retrato, item 7.3). Mesmo critério do CSS. */
+  const EMPILHADO = '(max-width: 749px), (min-width: 750px) and (max-width: 1023px) and (orientation: portrait)';
+  const empilhado = () => window.matchMedia(EMPILHADO).matches;
 
   /* ---------- tela de carregamento: L → LOMODE → página vira ---------- */
   const entrada = document.querySelector('[data-entrada]');
@@ -186,7 +189,7 @@
     const DURACAO_PAGINA = 600;
     let larguras = 0;
     const trocar = (f) => {
-      if (celular() || reduzir) { abrir(f); return; }
+      if (empilhado() || reduzir) { abrir(f); return; }
       const inicio = faixas.map((x) => x.getBoundingClientRect().width);
       acordeao.classList.add('js-larguras');
       faixas.forEach((x, i) => { x.style.flex = `0 0 ${inicio[i]}px`; });
@@ -231,18 +234,25 @@
         const y0 = f.getBoundingClientRect().top;
         const teclado = aba.matches(':focus-visible'); // aberta pelo teclado (Enter/Espaço)
         trocar(f);
-        if (celular()) acompanhar(f, y0);
+        if (empilhado()) acompanhar(f, y0);
         // a aba some ao abrir: o foco do teclado passa para o nome da peça, sem rolar a página
         if (teclado) { const alvo = f.querySelector('.faixa__conteudo a[href]'); alvo && alvo.focus({ preventScroll: true }); }
       });
       f.addEventListener('mouseenter', () => {
-        if (celular() || !window.matchMedia('(hover: hover)').matches) return;
+        if (empilhado() || !window.matchMedia('(hover: hover)').matches) return;
         clearTimeout(espera);
         espera = setTimeout(() => { if (!f.classList.contains('aberta')) trocar(f); }, 150); // intenção: passar o mouse de passagem não abre a faixa
       });
       f.addEventListener('mouseleave', () => clearTimeout(espera));
     });
     abrir(faixas.find((f) => f.classList.contains('aberta')) || faixas[0]);
+    // girar o aparelho (ou redimensionar) troca o modo: a peça aberta continua a mesma, sem animação presa no meio
+    window.matchMedia(EMPILHADO).addEventListener('change', () => {
+      larguras++; acompanhamento++;
+      faixas.forEach((x) => { x.style.flex = ''; });
+      acordeao.classList.remove('js-larguras');
+      doc.classList.remove('ancorando'); doc.style.scrollBehavior = '';
+    });
   });
 
   /* ---------- card da coleção: fotos trocam sozinhas, abrindo em íris ----------

@@ -383,6 +383,34 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .faixa__dobra { display: contents; }
 }
 
+/* Tablets em pé (item 7.3): 750–1023 px em retrato. As páginas fechadas ficam empilhadas (como no celular)
+   e a página aberta vira uma página dupla de revista: texto à esquerda (40%), foto 4:5 inteira à direita (60%).
+   O critério é o mesmo do JS (empilhado() em lomode.js). Celular em pé e tablets deitados não mudam. */
+@media (min-width: 750px) and (max-width: 1023px) and (orientation: portrait) {
+  .acordeao { flex-direction: column; height: auto; gap: 6px; overflow-anchor: none; }
+  .faixa, .faixa.aberta { flex: none; transition: filter var(--tempo-cinza) ease; transition-delay: calc(var(--i, 0) * 140ms); }
+  .faixa__aba { position: relative; inset: auto; height: 58px; flex-direction: row; padding: 0 20px; }
+  .faixa__aba-texto { writing-mode: horizontal-tb; transform: none; gap: 12px; }
+  .faixa__aba-pe { flex-direction: row; gap: 12px; }
+  .faixa__aba-esgotado { writing-mode: horizontal-tb; transform: none; }
+  .faixa__pag-num { font-size: 22px; }
+  .faixa.aberta .faixa__aba { display: none; }
+  .faixa__conteudo {
+    position: relative; inset: auto; min-width: 0; grid-template-columns: 1fr; grid-template-rows: 0fr;
+    opacity: 1; transition: grid-template-rows .55s cubic-bezier(.65, 0, .35, 1);
+  }
+  .faixa.aberta .faixa__conteudo { grid-template-rows: 1fr; }
+  .faixa.aberta .faixa__info .rotulo { --atraso: .2s; }
+  .faixa.aberta .faixa__nome { --atraso: .25s; }
+  .faixa.aberta .faixa__linha { --atraso: .3s; }
+  .faixa.aberta .faixa__preco, .faixa.aberta .faixa__restantes, .faixa.aberta .faixa__dados .rotulo { --atraso: .35s; }
+  .faixa.aberta .faixa__dados .link-linha { --atraso: .4s; }
+  .faixa__conteudo > .faixa__dobra { display: flex; flex-direction: row; overflow: hidden; min-height: 0; }
+  .faixa__info { flex: 1 1 0; min-width: 0; padding: 28px 24px 30px; }
+  .faixa__foto { flex: 0 0 60%; aspect-ratio: 4 / 5; }
+  .faixa__dados { margin-top: 28px; }
+}
+
 /* =========================================================
    COLEÇÃO ESGOTADA / LOJA FECHADA (capa da próxima coleção)
    ========================================================= */
