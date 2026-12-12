@@ -18,12 +18,7 @@
 
       <nav class="rodape__colunas" aria-label="Rodapé">
         {%- for block in section.blocks -%}
-          <details class="rodape__coluna" data-rodape-coluna open {{ block.shopify_attributes }}>
-            <summary class="rodape__titulo">
-              {{ block.settings.titulo }}
-              <svg class="rodape__seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
-            </summary>
-            <ul class="rodape__links">
+          {%- capture links -%}
               {%- if block.settings.menu != blank -%}
                 {%- for link in block.settings.menu.links -%}
                   <li><a href="{{ link.url }}">{{ link.title }}</a></li>
@@ -37,8 +32,7 @@
                     {%- endif -%}
                   {%- when 'atendimento' -%}
                     {%- if zap != blank -%}<li><a href="https://wa.me/55{{ zap }}" target="_blank" rel="noopener">WhatsApp</a></li>{%- endif -%}
-                    {%- assign email = settings.email_contato | default: shop.email -%}
-                    {%- if email != blank -%}<li><a href="mailto:{{ email }}">{{ email }}</a></li>{%- endif -%}
+                    {%- if settings.email_contato != blank -%}<li><a href="mailto:{{ settings.email_contato }}">{{ settings.email_contato }}</a></li>{%- endif -%}
                     {%- if settings.pagina_medidas != blank -%}<li><a href="{{ settings.pagina_medidas.url }}">Guia de medidas</a></li>{%- endif -%}
                     {%- if shop.refund_policy != blank -%}<li><a href="{{ shop.refund_policy.url }}">Trocas e devoluções</a></li>{%- endif -%}
                     {%- if shop.shipping_policy != blank -%}<li><a href="{{ shop.shipping_policy.url }}">Entrega</a></li>{%- endif -%}
@@ -48,8 +42,16 @@
                     {%- endfor -%}
                 {%- endcase -%}
               {%- endif -%}
-            </ul>
+          {%- endcapture -%}
+          {%- if links contains '<li>' -%}
+          <details class="rodape__coluna" data-rodape-coluna open {{ block.shopify_attributes }}>
+            <summary class="rodape__titulo">
+              {{ block.settings.titulo }}
+              <svg class="rodape__seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+            </summary>
+            <ul class="rodape__links">{{ links }}</ul>
           </details>
+          {%- endif -%}
         {%- endfor -%}
       </nav>
     </div>
