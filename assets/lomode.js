@@ -17,6 +17,26 @@
   if (entrada && entrada.isConnected && !doc.classList.contains('sem-entrada')) {
     entrada.classList.add('js-assumiu'); // daqui em diante a abertura é conduzida pelo JS (a garantia do CSS desliga)
     const inicio = performance.now();
+    /* item 7.2: enquanto a capa está na tela, nada atrás dela recebe foco nem é acionado pelo teclado.
+       Tab, Enter, Espaço e Esc só adiantam a abertura. Tudo volta ao normal quando a folha termina de virar
+       (e, por segurança, aos 9 s em qualquer caso). */
+    const atras = [...document.body.children].filter((el) => el !== entrada && el.tagName !== 'SCRIPT' && !el.inert);
+    atras.forEach((el) => { el.inert = true; });
+    let liberado = false;
+    const teclas = (ev) => {
+      if (!['Tab', 'Enter', ' ', 'Spacebar', 'Escape', 'Esc'].includes(ev.key)) return;
+      ev.preventDefault();
+      antecipar(); // eslint-disable-line no-use-before-define
+    };
+    const liberar = () => {
+      if (liberado) return;
+      liberado = true;
+      atras.forEach((el) => { el.inert = false; });
+      window.removeEventListener('keydown', teclas, true);
+      document.dispatchEvent(new CustomEvent('lomode:livre'));
+    };
+    window.addEventListener('keydown', teclas, true);
+    setTimeout(liberar, 9000);
     const minimo = reduzir ? 600 : 2000; // L sozinho → LOMODE se forma → linha da coleção
     const yInicial = window.scrollY;
     let foi = false, pular = false, carregado = false, relogio = null;
@@ -39,7 +59,7 @@
       pelicula.setAttribute('aria-hidden', 'true');
       pelicula.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); });
       document.body.appendChild(pelicula);
-      const tirarPelicula = () => pelicula.remove();
+      const tirarPelicula = () => { pelicula.remove(); liberar(); };
       setTimeout(tirarPelicula, 4000); // segurança: em nenhum caso ela fica além disso
       // Etapa 3 · item 3: a coleção chega enquanto a folha vira (sem reduzir movimento)
       if (!reduzir) {
