@@ -791,4 +791,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .js .surge, .js .peca__foto img.revelar { opacity: 1; transform: none; transition: none; }
   .faixa, .faixa__foto img, .faixa__conteudo { transition: none !important; }
   .faixa.aberta .faixa__info *, .faixa.aberta .faixa__dados * { animation: none !important; }
+  /* microinterações: nada se desloca, gira ou muda de escala; cor, linha e opacidade continuam indicando o estado */
+  .link-linha .seta { transition: none; transform: none !important; }
+  .rodape__seta { transition: none; } /* a seta ainda vira para mostrar aberto/fechado, mas sem girar */
+  .contagem__entra, .contagem__sai { animation: none; }
 }
