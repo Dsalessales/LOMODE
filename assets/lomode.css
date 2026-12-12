@@ -435,20 +435,24 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .edicao-esgotada .video video, .edicao-esgotada .video img { filter: var(--cinza); }
 
 /* Card da coleção: as fotos se empilham e a próxima abre em íris (um círculo que cresce).
-   O JS define --x/--y (centro do círculo) e troca as classes; sem JS, fica a primeira foto. */
+   O JS define --x/--y (centro do círculo) e --raio (o raio exato que cobre o card a partir dali),
+   então a abertura inteira acontece à vista; sem JS, fica a primeira foto.
+   --iris-tempo: abertura do círculo · --iris-assentar: a foto nova assenta de 1,04 para 1. */
+.video--colecao { --iris-tempo: 1.1s; --iris-assentar: 1.6s; }
+@media (max-width: 749px) { .video--colecao { --iris-tempo: .95s; --iris-assentar: 1.35s; } }
 .video--colecao .iris__foto { position: absolute; inset: 0; }
 .video--colecao .iris__foto:not(:first-child) { visibility: hidden; }
 .video--colecao.iris-pronto .iris__foto { visibility: hidden; z-index: 0; clip-path: none; }
 .video--colecao.iris-pronto .iris__foto.atual { visibility: visible; z-index: 1; }
 .video--colecao.iris-pronto .iris__foto.entrando {
   visibility: visible; z-index: 2;
-  clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
-  transform: scale(1.12);
+  clip-path: circle(0px at var(--x, 50%) var(--y, 50%));
+  transform: scale(1.04);
 }
 .video--colecao.iris-pronto .iris__foto.entrando.abre {
-  clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+  clip-path: circle(var(--raio, 75%) at var(--x, 50%) var(--y, 50%));
   transform: scale(1);
-  transition: clip-path .85s cubic-bezier(.65, 0, .35, 1), transform 1.4s cubic-bezier(.16, 1, .3, 1);
+  transition: clip-path var(--iris-tempo) cubic-bezier(.65, 0, .35, 1), transform var(--iris-assentar) cubic-bezier(.22, 1, .36, 1);
 }
 @media (prefers-reduced-motion: reduce) { .video--imagem img { animation: none; } }
 

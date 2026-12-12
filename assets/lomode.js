@@ -217,12 +217,18 @@
 
   /* ---------- card da coleção: fotos trocam sozinhas, abrindo em íris ----------
      Cada foto fica o "intervalo" inteira na tela; a próxima abre num círculo
-     que nasce de um ponto diferente a cada troca. Pausa fora da tela. */
+     que nasce de um ponto diferente a cada troca. O raio é o exato para cobrir
+     o card a partir desse ponto, então a abertura toda acontece à vista.
+     Os tempos vêm do CSS (--iris-tempo e --iris-assentar). Pausa fora da tela. */
   document.querySelectorAll('[data-iris]').forEach((card) => {
     const fotos = [...card.querySelectorAll('.iris__foto')];
     if (fotos.length < 2 || reduzir) return;
     const intervalo = Math.max(1000, parseInt(card.dataset.irisIntervalo, 10) || 3500);
-    const ABRIR = 850; // duração do círculo (igual ao CSS)
+    const tempo = (nome, padrao) => {
+      const v = getComputedStyle(card).getPropertyValue(nome).trim();
+      const ms = v.endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000;
+      return ms > 0 ? ms : padrao;
+    };
     const pontos = [[72, 28], [28, 70], [50, 50], [80, 78], [22, 24], [60, 62]];
     let i = 0, n = 0, relogio = null, visivel = false;
     card.classList.add('iris-pronto');
@@ -233,25 +239,33 @@
     let animando = false;
     const proxima = () => {
       relogio = null;
-      if (animando) return;
+      if (animando) { relogio = setTimeout(proxima, 100); return; }
       animando = true;
       const atual = fotos[i];
       i = (i + 1) % fotos.length;
       const nova = fotos[i];
       const [x, y] = pontos[n++ % pontos.length];
+      // raio exato: distância do ponto de origem até o canto mais distante do card
+      const { width: w, height: h } = card.getBoundingClientRect();
+      const px = (x / 100) * w, py = (y / 100) * h;
+      const raio = Math.ceil(Math.max(Math.hypot(px, py), Math.hypot(w - px, py), Math.hypot(px, h - py), Math.hypot(w - px, h - py))) + 1;
+      const ABRIR = tempo('--iris-tempo', 1100), ASSENTAR = Math.max(ABRIR, tempo('--iris-assentar', 1600));
       nova.style.setProperty('--x', x + '%');
       nova.style.setProperty('--y', y + '%');
+      nova.style.setProperty('--raio', raio + 'px');
       nova.classList.remove('abre');
       nova.classList.add('entrando');
       void nova.offsetWidth; // garante o estado inicial antes de animar
       nova.classList.add('abre');
+      // o intervalo conta a partir do momento em que o círculo cobre o card inteiro
+      setTimeout(() => { if (visivel) tocar(); }, ABRIR);
+      // a foto termina de assentar e passa a ser a atual (sem salto: já está em escala 1 e coberta)
       setTimeout(() => {
         atual.classList.remove('atual');
         nova.classList.remove('entrando', 'abre');
         nova.classList.add('atual');
         animando = false;
-        if (visivel) tocar();
-      }, ABRIR);
+      }, ASSENTAR);
     };
     const tocar = () => { if (!relogio) relogio = setTimeout(proxima, intervalo); };
     const parar = () => { clearTimeout(relogio); relogio = null; };
