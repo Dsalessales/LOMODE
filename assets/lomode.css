@@ -256,6 +256,12 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   container-type: inline-size; /* 100cqw = largura real da revista, sem a barra de rolagem */
   display: flex; gap: 6px; height: var(--alt-acordeao);
 }
+/* notebooks baixos (item 7.5): até 720 px de altura, a partir de 1024 px de largura, o acordeão pode descer a 520 px
+   (antes 540). Testado: abaixo de 520 px o nome em 4 linhas encosta no fólio da página, então 520 é o limite
+   sem comprometer a composição. A foto continua 4:5 (as páginas fechadas absorvem a sobra). */
+@media (min-width: 1024px) and (max-height: 720px) {
+  .acordeao { --alt-acordeao: clamp(520px, calc(100vh - var(--topo) - 124px), 860px); }
+}
 .faixa {
   --cor: var(--faixa-1);
   /* faixa fechada: 76 px; em telas largas ela alarga e absorve a sobra, para a página aberta manter a proporção da foto 4:5 */
