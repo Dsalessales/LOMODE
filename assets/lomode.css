@@ -82,9 +82,15 @@ main:focus { outline: none; }
   display: inline-flex; align-items: center; gap: 10px;
   font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase;
   padding-bottom: 4px; border-bottom: 1px solid currentColor;
+  transition: border-color .25s ease;
 }
-.link-linha .seta { transition: transform .35s var(--ease); }
-.link-linha:hover .seta { transform: translateX(4px); }
+.link-linha .seta { transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
+/* microinterações de link (só com mouse): a seta anda 3 px; a linha que já existe clareia para 65%.
+   Entrada 0,4 s (seta) / 0,3 s (linha); a volta é mais rápida, 0,25 s. */
+@media (hover: hover) {
+  .link-linha:hover { border-bottom-color: color-mix(in srgb, currentColor 65%, transparent); transition-duration: .3s; }
+  .link-linha:hover .seta { transform: translateX(3px); transition-duration: .4s; }
+}
 
 /* =========================================================
    TELA DE CARREGAMENTO — o L, o nome e a folha virando
@@ -201,6 +207,13 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .cabecalho__edicao { justify-self: start; }
 .cabecalho__marca { display: block; width: clamp(118px, 13vw, 168px); color: var(--tinta); }
 .cabecalho__sacola { justify-self: end; white-space: nowrap; }
+/* links do cabeçalho: com o mouse, uma linha de 1 px aparece embaixo (sem mexer no layout) */
+.cabecalho__edicao, .cabecalho__sacola { position: relative; }
+.cabecalho__edicao::after, .cabecalho__sacola::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px;
+  background: currentColor; opacity: 0; transition: opacity .25s ease; pointer-events: none;
+}
+@media (hover: hover) { .cabecalho__edicao:hover::after, .cabecalho__sacola:hover::after { opacity: 1; } }
 .cabecalho__sacola .contagem { display: inline-block; min-width: 1ch; }
 .cabecalho__sacola.pulsa .contagem { animation: pulsa .6s var(--ease); }
 @keyframes pulsa { 40% { transform: scale(1.5); } }
@@ -428,10 +441,10 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   display: flex; justify-content: center; pointer-events: none;
   color: #fff; font-size: 15px; font-weight: 400; letter-spacing: .01em; text-shadow: 0 1px 14px rgba(0,0,0,.35);
 }
-.video__legenda span { padding-bottom: 3px; border-bottom: 1px solid currentColor; }
+.video__legenda span { padding-bottom: 3px; border-bottom: 1px solid currentColor; transition: border-color .25s ease; }
 .video__legenda--link { pointer-events: auto; }
 .video__legenda .nome-colecao { font-size: 1.2em; }
-.video__legenda--link:hover span { border-bottom-color: transparent; }
+@media (hover: hover) { .video__legenda--link:hover span { border-bottom-color: color-mix(in srgb, currentColor 65%, transparent); transition-duration: .3s; } }
 .edicao-esgotada .video video, .edicao-esgotada .video img { filter: var(--cinza); }
 
 /* Card da coleção: as fotos se empilham e a próxima abre em íris (um círculo que cresce).
@@ -688,18 +701,24 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .rodape__coluna[open] .rodape__seta { transform: rotate(180deg); }
 .rodape__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .rodape__links a, .rodape__suave { font-size: 14px; color: var(--tinta-2); }
-.rodape__links a:hover { color: var(--tinta); }
+.rodape__links a { transition: color .25s ease; }
+@media (hover: hover) { .rodape__links a:hover { color: var(--tinta); } }
 
 .rodape__base {
   display: grid; gap: 22px; justify-items: center; text-align: center;
   margin-top: clamp(40px, 6vw, 88px); font-size: 14px;
 }
 .rodape__redes, .rodape__pais { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: center; }
-.rodape__redes a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* redes e crédito: a linha aparece suave (a cor da linha vai de transparente à cor do texto) */
+.rodape__redes a, .rodape__credito a {
+  text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: transparent;
+  transition: text-decoration-color .25s ease, opacity .25s;
+}
+@media (hover: hover) { .rodape__redes a:hover { text-decoration-color: currentColor; } }
 .rodape__marca { display: block; width: clamp(140px, 11vw, 190px); color: var(--tinta); }
 .rodape__copy { text-align: center; font-size: 12px; color: var(--tinta-2); padding-top: 14px; }
-.rodape__credito, .rodape__credito a { opacity: .7; transition: opacity .25s; }
-.rodape__credito a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.rodape__credito, .rodape__credito a { opacity: .7; transition: opacity .25s, text-decoration-color .25s ease; }
+@media (hover: hover) { .rodape__credito a:hover { opacity: 1; text-decoration-color: currentColor; } }
 
 /* celular: colunas em sanfona, com linha entre elas */
 @media (max-width: 749px) {
