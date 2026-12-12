@@ -336,6 +336,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__dados .link-linha { margin-top: 24px; } /* a ação separada do par preço + estoque */
 .faixa__preco { font-size: 18px; }
 .faixa__restantes { font-size: 13px; opacity: .78; margin-top: 6px; }
+/* item 7.10: nas páginas escuras, os textos pequenos ficam mais firmes para passar de 4,5:1 (nas claras já passam) */
+.faixa.escura .faixa__restantes { opacity: .92; }
+.faixa.escura .faixa__linha { opacity: .95; }
 .faixa__foto { position: relative; display: block; overflow: hidden; background: rgba(0,0,0,.06); }
 .faixa__foto img, .faixa__foto svg {
   width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; /* preenche a área; se a foto for mais alta que a área, o corte sai de baixo, não da cabeça */
