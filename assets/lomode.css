@@ -241,9 +241,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__dados .link-linha { margin-top: 24px; } /* a ação separada do par preço + estoque */
 .faixa__preco { font-size: 18px; }
 .faixa__restantes { font-size: 13px; opacity: .78; margin-top: 6px; }
-.faixa__foto { position: relative; display: block; overflow: hidden; background: rgba(0,0,0,.06); }
+.faixa__foto { position: relative; display: block; overflow: hidden; } /* sem fundo próprio: as sobras ao lado da foto ficam na cor da peça */
 .faixa__foto img, .faixa__foto svg {
-  width: 100%; height: 100%; object-fit: cover;
+  width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; /* foto inteira, reduzida e centralizada: sem cortar cabeça nem pés */
   transform: scale(1.08); clip-path: inset(0 0 0 100%);
   transition: transform 1.2s cubic-bezier(.16, 1, .3, 1), clip-path .7s cubic-bezier(.22, 1, .36, 1) .05s, filter var(--tempo-cinza) ease;
 }
