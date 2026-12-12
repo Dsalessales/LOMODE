@@ -6,7 +6,9 @@
       "type": "footer",
       "settings": {
         "titulo_news": "Receba a próxima coleção antes de todo mundo",
-        "pais": "Brasil (Português)"
+        "pais": "Brasil (Português)",
+        "credito_texto": "Desenvolvido por Studio Digi",
+        "credito_link": "https://studiodigi.com.br"
       },
       "blocks": {
         "col-lomode": {

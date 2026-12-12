@@ -69,7 +69,12 @@
       </div>
     </div>
   </div>
-  <p class="rodape__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+  <p class="rodape__copy">
+    &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}
+    {%- if section.settings.credito_texto != blank -%}
+      <span class="rodape__credito"> · {% if section.settings.credito_link != blank %}<a href="{{ section.settings.credito_link }}" target="_blank" rel="noopener">{{ section.settings.credito_texto }}</a>{% else %}{{ section.settings.credito_texto }}{% endif %}</span>
+    {%- endif -%}
+  </p>
 </footer>
 
 {% schema %}
@@ -77,7 +82,9 @@
   "name": "Rodapé",
   "settings": [
     { "type": "text", "id": "titulo_news", "label": "Título do formulário", "default": "Receba a próxima coleção antes de todo mundo" },
-    { "type": "text", "id": "pais", "label": "País/Região", "default": "Brasil (Português)" }
+    { "type": "text", "id": "pais", "label": "País/Região", "default": "Brasil (Português)" },
+    { "type": "text", "id": "credito_texto", "label": "Crédito do site", "default": "Desenvolvido por Studio Digi" },
+    { "type": "url", "id": "credito_link", "label": "Link do crédito", "default": "https://studiodigi.com.br" }
   ],
   "blocks": [
     {
