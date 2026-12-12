@@ -243,6 +243,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   transition-delay: 0s, 0s, calc(var(--i, 0) * 140ms);
 }
 .faixa.escura { --tinta-faixa: var(--fundo); }
+/* com JS no desktop, as larguras são conduzidas por uma única animação (lomode.js); aqui fica só a transição do cinza */
+.acordeao.js-larguras .faixa { transition: filter var(--tempo-cinza) ease; transition-delay: calc(var(--i, 0) * 140ms); }
 .faixa { scroll-margin-top: calc(var(--topo) + 8px); }
 .faixa.aberta { flex: 1 1 0; }
 .faixa__aba {

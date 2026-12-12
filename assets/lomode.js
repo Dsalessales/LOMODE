@@ -145,6 +145,31 @@
       }
       return t * t * (3 - 2 * t); // y da curva simétrica (0, 0, 1, 1)
     };
+    /* desktop: uma só animação conduz todas as larguras, das atuais até as finais.
+       A soma é sempre a largura da revista, mesmo quando uma troca interrompe outra (sem vão nem salto). */
+    const DURACAO_PAGINA = 600;
+    let larguras = 0;
+    const trocar = (f) => {
+      if (celular() || reduzir) { abrir(f); return; }
+      const inicio = faixas.map((x) => x.getBoundingClientRect().width);
+      acordeao.classList.add('js-larguras');
+      faixas.forEach((x, i) => { x.style.flex = `0 0 ${inicio[i]}px`; });
+      abrir(f);
+      faixas.forEach((x) => { x.style.flex = ''; });
+      const fim = faixas.map((x) => x.getBoundingClientRect().width); // larguras finais, medidas antes de pintar
+      faixas.forEach((x, i) => { x.style.flex = `0 0 ${inicio[i]}px`; });
+      const id = ++larguras;
+      const t0 = performance.now();
+      const passo = (agora) => {
+        if (id !== larguras) return;
+        const p = Math.min(1, (agora - t0) / DURACAO_PAGINA);
+        const e = deslocar(p);
+        faixas.forEach((x, i) => { x.style.flex = `0 0 ${inicio[i] + (fim[i] - inicio[i]) * e}px`; });
+        if (p < 1) requestAnimationFrame(passo);
+        else faixas.forEach((x) => { x.style.flex = ''; });
+      };
+      requestAnimationFrame(passo);
+    };
     let acompanhamento = 0;
     const acompanhar = (f, y0) => {
       const vh = window.innerHeight;
@@ -168,13 +193,13 @@
       const aba = f.querySelector('.faixa__aba');
       aba && aba.addEventListener('click', () => {
         const y0 = f.getBoundingClientRect().top;
-        abrir(f);
+        trocar(f);
         if (celular()) acompanhar(f, y0);
       });
       f.addEventListener('mouseenter', () => {
         if (celular() || !window.matchMedia('(hover: hover)').matches) return;
         clearTimeout(espera);
-        espera = setTimeout(() => abrir(f), 150); // intenção: passar o mouse de passagem não abre a faixa
+        espera = setTimeout(() => { if (!f.classList.contains('aberta')) trocar(f); }, 150); // intenção: passar o mouse de passagem não abre a faixa
       });
       f.addEventListener('mouseleave', () => clearTimeout(espera));
     });
