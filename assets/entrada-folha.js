@@ -211,8 +211,23 @@
     canvas.className = 'entrada__folha-3d';
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     Object.assign(canvas.style, { position: 'fixed', inset: '0', width: W + 'px', height: H + 'px', zIndex: '101', pointerEvents: 'none' });
-    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: false });
-    if (!gl) throw new Error('sem WebGL');
+    /* Item 7.7 — a folha 3D é a experiência padrão. A virada simples em CSS entra só diante de incompatibilidade
+       real ou desempenho muito comprometido, e a decisão é tomada ANTES de qualquer mudança na tela
+       (a capa continua igual; nunca se troca de animação no meio). Critérios, em ordem:
+       1. o navegador não oferece WebGL, ou avisa que ele roda com grande perda de desempenho
+          (failIfMajorPerformanceCaveat — típico de renderização por software);
+       2. o renderizador informado é de software (SwiftShader, llvmpipe, softpipe, "Basic Render");
+       3. teste de desempenho: a folha é desenhada fora da tela no quadro mais pesado (meio da virada), 6 vezes;
+          se a mediana passar de 33 ms por quadro (menos de ~30 quadros/s), usa a virada simples.
+          A mediana de vários quadros evita decidir por uma oscilação momentânea. */
+    const decisao = { motivo: null };
+    LomodeFolha.decisao = decisao;
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: false, failIfMajorPerformanceCaveat: true });
+    if (!gl) { decisao.motivo = 'sem WebGL com aceleração'; throw new Error(decisao.motivo); }
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderizador = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    decisao.renderizador = renderizador;
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderizador)) { decisao.motivo = 'renderização por software'; throw new Error(decisao.motivo); }
 
     const capa = await desenharCapa(entrada, W, H, dpr);
 
@@ -311,6 +326,21 @@
 
     if (usaInt && !gl.getExtension('OES_element_index_uint')) throw new Error('malha grande demais');
 
+    // critério 3: teste de desempenho fora da tela (a capa continua visível e intacta enquanto isso)
+    {
+      const px = new Uint8Array(4), tempos = [];
+      for (let k = 0; k < 6; k++) {
+        const t0 = performance.now();
+        desenhar(0.5);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // espera a placa terminar o quadro
+        tempos.push(performance.now() - t0);
+      }
+      const amostra = tempos.slice(1).sort((a, b) => a - b); // o primeiro quadro inclui a preparação
+      decisao.medianaMs = +amostra[Math.floor(amostra.length / 2)].toFixed(1);
+      if (decisao.medianaMs > 33) { decisao.motivo = `desempenho insuficiente (${decisao.medianaMs} ms por quadro)`; throw new Error(decisao.motivo); }
+      decisao.motivo = 'folha 3D';
+    }
+
     // primeiro quadro idêntico à capa; só então a tela de abertura sai
     document.body.appendChild(canvas);
     desenhar(0);
@@ -339,5 +369,6 @@
     if (perda) perda.loseContext();
   }
 
-  window.LomodeFolha = { virar };
+  const LomodeFolha = { virar, decisao: null };
+  window.LomodeFolha = LomodeFolha;
 })();
