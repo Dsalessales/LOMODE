@@ -595,7 +595,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 }
 .rodape__redes, .rodape__pais { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: center; }
 .rodape__redes a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.rodape__marca { display: block; width: 86px; color: var(--tinta); }
+.rodape__marca { display: block; width: clamp(140px, 11vw, 190px); color: var(--tinta); }
 .rodape__copy { text-align: center; font-size: 12px; color: var(--tinta-2); padding-top: 14px; }
 .rodape__credito, .rodape__credito a { opacity: .7; transition: opacity .25s; }
 .rodape__credito a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
