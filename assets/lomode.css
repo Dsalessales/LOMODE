@@ -72,11 +72,14 @@ main:focus { outline: none; }
   font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase;
   transition: background .3s var(--ease-suave), color .3s var(--ease-suave), opacity .3s;
 }
-.botao:hover { background: transparent; color: var(--tinta); }
 .botao--contorno { background: transparent; color: var(--tinta); }
-.botao--contorno:hover { background: var(--tinta); color: var(--fundo); }
 .botao[disabled] { opacity: .45; cursor: not-allowed; }
-.botao[disabled]:hover { background: var(--tinta); color: var(--fundo); }
+/* hover só em aparelhos com mouse: no toque o botão não fica "preso" invertido */
+@media (hover: hover) {
+  .botao:hover { background: transparent; color: var(--tinta); }
+  .botao--contorno:hover { background: var(--tinta); color: var(--fundo); }
+  .botao[disabled]:hover { background: var(--tinta); color: var(--fundo); }
+}
 .botao.adicionado { background: var(--destaque); border-color: var(--destaque); color: var(--fundo); }
 .link-linha {
   display: inline-flex; align-items: center; gap: 10px;
@@ -699,7 +702,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   height: 48px; padding: 0 26px; border-radius: 4px; background: var(--tinta); color: var(--fundo);
   font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; transition: opacity .25s;
 }
-.rodape .form-edicao__campo button:hover { opacity: .85; }
+@media (hover: hover) { .rodape .form-edicao__campo button:hover { opacity: .85; } }
 /* o contorno de foco usa a cor da tinta (a do texto do botão é clara e sumia sobre o fundo claro) */
 .rodape .form-edicao__campo button:focus-visible { outline-color: var(--tinta); }
 
