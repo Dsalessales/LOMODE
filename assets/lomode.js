@@ -135,7 +135,7 @@
         const aberta = f === alvo;
         f.classList.toggle('aberta', aberta);
         const aba = f.querySelector('.faixa__aba');
-        if (aba) aba.setAttribute('aria-expanded', aberta);
+        if (aba) { aba.setAttribute('aria-expanded', aberta); aba.tabIndex = aberta ? -1 : 0; } // a aba da página aberta fica invisível: sai da ordem do teclado
         const conteudo = f.querySelector('.faixa__conteudo');
         if (conteudo) conteudo.toggleAttribute('inert', !aberta);
       });
@@ -202,8 +202,11 @@
       const aba = f.querySelector('.faixa__aba');
       aba && aba.addEventListener('click', () => {
         const y0 = f.getBoundingClientRect().top;
+        const teclado = aba.matches(':focus-visible'); // aberta pelo teclado (Enter/Espaço)
         trocar(f);
         if (celular()) acompanhar(f, y0);
+        // a aba some ao abrir: o foco do teclado passa para o nome da peça, sem rolar a página
+        if (teclado) { const alvo = f.querySelector('.faixa__conteudo a[href]'); alvo && alvo.focus({ preventScroll: true }); }
       });
       f.addEventListener('mouseenter', () => {
         if (celular() || !window.matchMedia('(hover: hover)').matches) return;

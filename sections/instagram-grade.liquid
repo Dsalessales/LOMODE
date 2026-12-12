@@ -11,7 +11,7 @@
     </div>
     <div class="insta__grade">
       {%- for block in section.blocks -%}
-        <a class="insta__item surge" href="{{ block.settings.link | default: 'https://instagram.com/' | append: '' }}{% if block.settings.link == blank %}{{ usuario }}{% endif %}" target="_blank" rel="noopener" {{ block.shopify_attributes }}>
+        <a class="insta__item surge" href="{{ block.settings.link | default: 'https://instagram.com/' | append: '' }}{% if block.settings.link == blank %}{{ usuario }}{% endif %}" target="_blank" rel="noopener" aria-label="{% if block.settings.link != blank %}Abrir a publicação {{ forloop.index }} de {{ forloop.length }} de @{{ usuario }} no Instagram{% else %}Abrir @{{ usuario }} no Instagram, foto {{ forloop.index }} de {{ forloop.length }}{% endif %} (abre em nova aba)" {{ block.shopify_attributes }}>
           {%- if block.settings.imagem != blank -%}
             {{ block.settings.imagem | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300, 450, 600', sizes: '(min-width: 990px) 16vw, 33vw', alt: block.settings.imagem.alt | default: 'Post da LOMODE no Instagram' }}
           {%- else -%}

@@ -274,6 +274,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__aba-esgotado { writing-mode: vertical-rl; transform: rotate(180deg); }
 .faixa__pag-num { font-family: var(--serif); font-size: 30px; letter-spacing: 0; line-height: 1; }
 .faixa.aberta .faixa__aba { opacity: 0; pointer-events: none; }
+/* foco do teclado na página fechada: o contorno fica para dentro (a página corta o que passa da borda), na cor do texto dela */
+.faixa__aba:focus-visible { outline-offset: -6px; }
 .faixa__conteudo {
   position: absolute; inset: 0; display: grid; grid-template-columns: minmax(240px, 1fr) min(60%, calc(var(--alt-acordeao) * .8), calc(100% - 240px));
   /* 0,8 : 1,2 (a foto com 60%); em telas largas a foto para no formato 4:5 dela, para preencher a área sem cortar a cabeça */
@@ -444,6 +446,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .video__legenda span { padding-bottom: 3px; border-bottom: 1px solid currentColor; transition: border-color .25s ease; }
 .video__legenda--link { pointer-events: auto; }
 .video__legenda .nome-colecao { font-size: 1.2em; }
+/* foco do teclado na legenda: contorno em volta do texto, branco sobre um halo escuro (legível sobre qualquer foto) */
+.video__legenda--link:focus-visible { outline: none; }
+.video__legenda--link:focus-visible > span { outline: 1px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 6px rgba(27, 23, 20, .45); border-radius: 1px; }
 @media (hover: hover) { .video__legenda--link:hover span { border-bottom-color: color-mix(in srgb, currentColor 65%, transparent); transition-duration: .3s; } }
 .edicao-esgotada .video video, .edicao-esgotada .video img { filter: var(--cinza); }
 
@@ -687,12 +692,16 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   flex: 1; min-width: 0; height: 48px; padding: 0 16px; font-size: 14px;
   border: 1px solid color-mix(in srgb, var(--tinta) 28%, transparent); border-radius: 4px; background: transparent;
 }
-.rodape .form-edicao__campo input:focus { outline: none; border-color: var(--tinta); }
+.rodape .form-edicao__campo input { transition: border-color .2s ease, box-shadow .2s ease; }
+/* foco no campo: a borda escurece e ganha mais 1 px (sem contorno extra), em 0,2 s */
+.rodape .form-edicao__campo input:focus { outline: none; border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta); }
 .rodape .form-edicao__campo button {
   height: 48px; padding: 0 26px; border-radius: 4px; background: var(--tinta); color: var(--fundo);
   font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; transition: opacity .25s;
 }
 .rodape .form-edicao__campo button:hover { opacity: .85; }
+/* o contorno de foco usa a cor da tinta (a do texto do botão é clara e sumia sobre o fundo claro) */
+.rodape .form-edicao__campo button:focus-visible { outline-color: var(--tinta); }
 
 .rodape__colunas { display: grid; gap: 0; }
 .rodape__coluna summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
