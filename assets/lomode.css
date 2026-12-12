@@ -769,6 +769,23 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .js .surge.visto { opacity: 1; transform: none; }
 @keyframes surge-garantia { to { opacity: 1; transform: none; } }
 @media (max-width: 749px) { .js .surge { transition-duration: .6s; } }
+/* grades (vídeos e Instagram): 50 ms entre colunas, na ordem de leitura; cada linha recomeça do zero */
+.js .surge { transition-delay: calc(var(--coluna, 0) * 50ms); }
+@media (min-width: 750px) {
+  .videos__grade > .surge:nth-child(3n + 2) { --coluna: 1; }
+  .videos__grade > .surge:nth-child(3n + 3) { --coluna: 2; }
+}
+@media (max-width: 989px) {
+  .insta__grade > .surge:nth-child(3n + 2) { --coluna: 1; }
+  .insta__grade > .surge:nth-child(3n + 3) { --coluna: 2; }
+}
+@media (min-width: 990px) {
+  .insta__grade > .surge:nth-child(6n + 2) { --coluna: 1; }
+  .insta__grade > .surge:nth-child(6n + 3) { --coluna: 2; }
+  .insta__grade > .surge:nth-child(6n + 4) { --coluna: 3; }
+  .insta__grade > .surge:nth-child(6n + 5) { --coluna: 4; }
+  .insta__grade > .surge:nth-child(6n + 6) { --coluna: 5; }
+}
 @media (prefers-reduced-motion: reduce) {
   .js .surge, .js .peca__foto img.revelar { opacity: 1; transform: none; transition: none; }
   .faixa, .faixa__foto img, .faixa__conteudo { transition: none !important; }
