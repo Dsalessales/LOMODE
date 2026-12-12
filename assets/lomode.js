@@ -217,7 +217,8 @@
 
   /* ---------- card da coleção: fotos trocam sozinhas, abrindo em íris ----------
      Cada foto fica o "intervalo" inteira na tela; a próxima abre num círculo
-     que nasce de um ponto diferente a cada troca. O raio é o exato para cobrir
+     que nasce sempre do mesmo ponto: no centro, a 32% do topo, a região do olhar
+     da modelo nas fotos da coleção. O raio é o exato para cobrir
      o card a partir desse ponto, então a abertura toda acontece à vista.
      Os tempos vêm do CSS (--iris-tempo e --iris-assentar). Pausa fora da tela. */
   document.querySelectorAll('[data-iris]').forEach((card) => {
@@ -229,8 +230,8 @@
       const ms = v.endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000;
       return ms > 0 ? ms : padrao;
     };
-    const pontos = [[72, 28], [28, 70], [50, 50], [80, 78], [22, 24], [60, 62]];
-    let i = 0, n = 0, relogio = null, visivel = false;
+    const ORIGEM = [50, 32]; // % da largura, % da altura
+    let i = 0, relogio = null, visivel = false;
     card.classList.add('iris-pronto');
     fotos[0].classList.add('atual');
     // carrega as próximas fotos antes da vez delas
@@ -244,7 +245,7 @@
       const atual = fotos[i];
       i = (i + 1) % fotos.length;
       const nova = fotos[i];
-      const [x, y] = pontos[n++ % pontos.length];
+      const [x, y] = ORIGEM;
       // raio exato: distância do ponto de origem até o canto mais distante do card
       const { width: w, height: h } = card.getBoundingClientRect();
       const px = (x / 100) * w, py = (y / 100) * h;
