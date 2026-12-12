@@ -180,12 +180,32 @@
   }
 
   const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const inversoSuave = (y) => (y < 0.5 ? Math.cbrt(y / 4) : 1 - Math.cbrt(2 * (1 - y)) / 2);
+  // curva cúbica (como no CSS), resolvida pelo tempo
+  const bezier = (x1, y1, x2, y2) => (x) => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    let t = x;
+    for (let i = 0; i < 8; i++) {
+      const fx = ((ax * t + bx) * t + cx) * t - x;
+      const d = (3 * ax * t + 2 * bx) * t + cx;
+      if (Math.abs(fx) < 1e-6 || Math.abs(d) < 1e-6) break;
+      t -= fx / d;
+    }
+    return ((ay * t + by) * t + cy) * t;
+  };
+  // Etapa 3 · item 2 — ritmo da virada: começo firme e chegada longa, como a mão que solta a página.
+  // As formas da folha são as mesmas de antes; só o tempo entre elas muda.
+  const ritmo = bezier(0.4, 0, 0.2, 1);
+  const CAUDA = 200; // ms em que o véu de sombra se dissolve depois que a folha saiu
 
   async function virar(entrada, opcoes = {}) {
     const W = window.innerWidth, H = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const celular = W < 750;
-    const DURACAO = opcoes.duracao || (celular ? 1900 : 2300);
+    const DURACAO = opcoes.duracao || (celular ? 1300 : 1600);
+    const T_CAUDA = CAUDA / DURACAO;
 
     const canvas = document.createElement('canvas');
     canvas.className = 'entrada__folha-3d';
@@ -245,14 +265,20 @@
     // O ritmo é medido pela borda solta atravessando a tela (não pelo ângulo):
     // cos(ângulo) = 1 − progresso, então a borda anda num ease-in-out uniforme.
     const estado = (t) => {
-      const p = Math.min(Math.max(t, 0), 1);
+      // o tempo é redistribuído pela curva "ritmo"; a sequência de formas continua a de suave()
+      const p = inversoSuave(ritmo(Math.min(Math.max(t, 0), 1)));
       const e = suave(p);
       // ângulo da borda solta: a borda atravessa a tela num ease-in-out (x = cos)
       const borda = Math.acos(Math.max(-1, 1 - e * 1.04));
       // curva: máxima no meio; a lombada vem atrás da borda (a folha descasca pela ponta)
       const curva = 0.85 * Math.sin(Math.PI * p);
       const ang = Math.max(0, borda - curva * 1.1);
-      const veu = 0.12 * Math.sin(Math.PI * Math.min(p * 1.1, 1));
+      // véu de sombra: sobe até o meio da virada e não some de uma vez; no fim, dissolve durante a CAUDA
+      const pico = 1 / 2.2;
+      let veu = p < pico ? 0.12 * Math.sin(Math.PI * p * 1.1)
+        : 0.12 * (1 - 0.75 * suave((p - pico) / (1 - pico)));
+      const c = Math.min(Math.max((t - 1) / T_CAUDA, 0), 1);
+      veu *= 1 - (1 - Math.pow(1 - c, 3));
       const lev = Math.min(1, p * 6);
       return { ang, curva, veu, lev };
     };
@@ -303,7 +329,7 @@
       const passo = (agora) => {
         const t = (agora - inicio) / DURACAO;
         desenhar(t);
-        if (t < 1) requestAnimationFrame(passo); else resolve();
+        if (t < 1 + T_CAUDA) requestAnimationFrame(passo); else resolve();
       };
       requestAnimationFrame(passo);
     });
