@@ -249,7 +249,10 @@
       const marcado = g.querySelector('input:checked');
       return marcado ? marcado.value : null;
     });
+    const semOpcoes = !peca.querySelector('[data-opcao-grupo]');
     const atual = () => {
+      // peça sem tamanhos/cores: só existe a variante padrão
+      if (semOpcoes) return variantes.find((v) => v.available) || variantes[0] || null;
       const opcoes = selecionadas();
       if (opcoes.includes(null)) return null;
       return variantes.find((v) => v.options.every((o, i) => o === opcoes[i])) || null;
@@ -273,15 +276,17 @@
       botoes.forEach((b) => {
         b.classList.remove('adicionado');
         if (!v) { b.disabled = true; b.textContent = b.dataset.textoEscolher; }
-        else if (!v.available) { b.disabled = true; b.textContent = 'Tamanho esgotado'; }
+        else if (!v.available) { b.disabled = true; b.textContent = semOpcoes ? 'Esgotado' : 'Tamanho esgotado'; }
         else { b.disabled = false; b.textContent = b.dataset.textoAdicionar; }
       });
       if (!v) return;
       idInput.value = v.id;
       if (preco) preco.innerHTML = (v.compare_at_price > v.price ? `<s>${moeda(v.compare_at_price)}</s>` : '') + moeda(v.price);
       if (restantes && v.inventory_management === 'shopify') {
-        restantes.textContent = v.available ? `${v.inventory_quantity > 0 ? v.inventory_quantity : ''} ${v.inventory_quantity === 1 ? 'unidade' : 'unidades'} neste tamanho`.trim() : 'Esgotado neste tamanho';
+        const onde = semOpcoes ? '' : ' neste tamanho';
+        restantes.textContent = v.available ? `${v.inventory_quantity > 0 ? v.inventory_quantity : ''} ${v.inventory_quantity === 1 ? 'unidade' : 'unidades'}${onde}`.trim() : `Esgotado${onde}`;
       }
+      if (semOpcoes) return;
       const url = new URL(window.location.href);
       url.searchParams.set('variant', v.id);
       window.history.replaceState({}, '', url);
