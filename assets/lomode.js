@@ -10,7 +10,7 @@
   const entrada = document.querySelector('[data-entrada]');
   if (entrada && !doc.classList.contains('sem-entrada')) {
     const inicio = performance.now();
-    const minimo = reduzir ? 600 : 1600; // tempo para o L, o nome e a linha aparecerem
+    const minimo = reduzir ? 600 : 2000; // L sozinho → LOMODE se forma → linha da coleção
     const yInicial = window.scrollY;
     let foi = false, pular = false, carregado = false, relogio = null;
     // o L → LOMODE termina antes de virar: a folha 3D desenha a capa completa no primeiro quadro
