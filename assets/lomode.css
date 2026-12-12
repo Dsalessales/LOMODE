@@ -197,12 +197,16 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .drop__rodape { display: flex; justify-content: center; padding-top: 32px; }
 
 .acordeao {
-  --alt-acordeao: clamp(540px, calc(100vh - var(--topo) - 176px), 860px); /* 176: o drop inteiro, até "Ver a coleção completa", cabe na primeira tela */
+  /* altura até perto do pé da tela (124 = título da coleção + respiro); "Ver a coleção completa" aparece logo abaixo */
+  --alt-acordeao: clamp(540px, calc(100vh - var(--topo) - 124px), 860px);
+  container-type: inline-size; /* 100cqw = largura real da revista, sem a barra de rolagem */
   display: flex; gap: 6px; height: var(--alt-acordeao);
 }
 .faixa {
   --cor: var(--faixa-1);
-  position: relative; flex: 0 0 76px; min-width: 0; overflow: hidden;
+  /* faixa fechada: 76 px; em telas largas ela alarga e absorve a sobra, para a página aberta manter a proporção da foto 4:5 */
+  --faixa: max(76px, calc((100cqw - var(--fechadas, 7) * 6px - var(--alt-acordeao) * 4 / 3) / var(--fechadas, 7)));
+  position: relative; flex: 0 0 var(--faixa); min-width: 0; overflow: hidden;
   background: var(--cor); color: var(--tinta-faixa, var(--tinta));
   /* abertura das faixas: ritmo da referência Nº 074 — rápida (~0,7 s) e desacelerando no fim */
   --acordeao-tempo: .7s;
@@ -227,7 +231,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__conteudo {
   position: absolute; inset: 0; display: grid; grid-template-columns: minmax(300px, 1fr) min(60%, calc(var(--alt-acordeao) * .8), calc(100% - 300px));
   /* 0,8 : 1,2 (a foto com 60%); em telas largas a foto para no formato 4:5 dela, para preencher a área sem cortar a cabeça */
-  min-width: calc(min(100vw, var(--larg)) - 2 * var(--margem) - var(--fechadas, 4) * 82px);
+  min-width: calc(100cqw - var(--fechadas, 4) * (var(--faixa) + 6px)); /* largura final da página aberta */
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
 /* o texto aparece já durante a abertura */
