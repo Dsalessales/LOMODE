@@ -386,10 +386,23 @@
   });
 
   /* ---------- contagem da sacola ---------- */
+  /* o número troca na vertical: o antigo sai para cima, o novo entra de baixo.
+     O antigo fica escondido do leitor de tela; o texto do link é sempre "Sacola (n)" com o número novo.
+     Adições seguidas: cada troca parte do número que está na tela e descarta a anterior. */
   const atualizarSacola = (quantidade) => {
-    document.querySelectorAll('[data-contagem-sacola]').forEach((c) => { c.textContent = quantidade; });
-    const link = document.querySelector('.cabecalho__sacola');
-    if (link) { link.classList.remove('pulsa'); void link.offsetWidth; link.classList.add('pulsa'); }
+    const novo = String(quantidade);
+    document.querySelectorAll('[data-contagem-sacola]').forEach((c) => {
+      const atual = c.dataset.valor != null ? c.dataset.valor : c.textContent.trim();
+      if (atual === novo) return;
+      c.dataset.valor = novo;
+      if (reduzir) { c.textContent = novo; return; }
+      const sai = document.createElement('span');
+      sai.className = 'contagem__sai'; sai.setAttribute('aria-hidden', 'true'); sai.textContent = atual;
+      const entra = document.createElement('span');
+      entra.className = 'contagem__entra'; entra.textContent = novo;
+      c.replaceChildren(entra, sai);
+      sai.addEventListener('animationend', () => sai.remove(), { once: true });
+    });
   };
   const aviso = document.querySelector('[data-aviso-sacola]');
   let avisoTempo;

@@ -217,9 +217,13 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   background: currentColor; opacity: 0; transition: opacity .25s ease; pointer-events: none;
 }
 @media (hover: hover) { .cabecalho__edicao:hover::after, .cabecalho__sacola:hover::after { opacity: 1; } }
-.cabecalho__sacola .contagem { display: inline-block; min-width: 1ch; }
-.cabecalho__sacola.pulsa .contagem { animation: pulsa .6s var(--ease); }
-@keyframes pulsa { 40% { transform: scale(1.5); } }
+.cabecalho__sacola .contagem { display: inline-block; min-width: 1ch; position: relative; }
+/* troca do número: o antigo sobe 6 px e some (0,18 s); o novo entra de 6 px abaixo (0,32 s). Sem escala.
+   O antigo fica por cima, fora do fluxo: a largura muda uma vez só, quando o novo número entra. */
+.contagem__entra { display: inline-block; animation: contagem-entra .32s cubic-bezier(.22, 1, .36, 1) both; }
+.contagem__sai { position: absolute; left: 0; top: 0; animation: contagem-sai .18s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes contagem-entra { from { opacity: 0; transform: translateY(6px); } }
+@keyframes contagem-sai { to { opacity: 0; transform: translateY(-6px); } }
 .cabecalho__edicao .curto { display: none; }
 @media (max-width: 749px) {
   .cabecalho__edicao .longo { display: none; }
