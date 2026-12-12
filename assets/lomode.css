@@ -196,7 +196,10 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .nome-colecao { font-family: 'EB Garamond', 'Garamond', 'Times New Roman', serif; font-weight: 400; font-style: normal; font-size: 1.08em; letter-spacing: 0; }
 .drop__rodape { display: flex; justify-content: center; padding-top: 32px; }
 
-.acordeao { display: flex; gap: 6px; height: clamp(540px, calc(100vh - var(--topo) - 176px), 860px); } /* 176: o drop inteiro, até "Ver a coleção completa", cabe na primeira tela */
+.acordeao {
+  --alt-acordeao: clamp(540px, calc(100vh - var(--topo) - 176px), 860px); /* 176: o drop inteiro, até "Ver a coleção completa", cabe na primeira tela */
+  display: flex; gap: 6px; height: var(--alt-acordeao);
+}
 .faixa {
   --cor: var(--faixa-1);
   position: relative; flex: 0 0 76px; min-width: 0; overflow: hidden;
@@ -222,7 +225,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__pag-num { font-family: var(--serif); font-size: 30px; letter-spacing: 0; line-height: 1; }
 .faixa.aberta .faixa__aba { opacity: 0; pointer-events: none; }
 .faixa__conteudo {
-  position: absolute; inset: 0; display: grid; grid-template-columns: minmax(300px, .8fr) 1.2fr; /* 0,8 : 1,2 — mais espaço para a foto */
+  position: absolute; inset: 0; display: grid; grid-template-columns: minmax(300px, 1fr) min(60%, calc(var(--alt-acordeao) * .8), calc(100% - 300px));
+  /* 0,8 : 1,2 (a foto com 60%); em telas largas a foto para no formato 4:5 dela, para preencher a área sem cortar a cabeça */
   min-width: calc(min(100vw, var(--larg)) - 2 * var(--margem) - var(--fechadas, 4) * 82px);
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
@@ -241,9 +245,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__dados .link-linha { margin-top: 24px; } /* a ação separada do par preço + estoque */
 .faixa__preco { font-size: 18px; }
 .faixa__restantes { font-size: 13px; opacity: .78; margin-top: 6px; }
-.faixa__foto { position: relative; display: block; overflow: hidden; } /* sem fundo próprio: as sobras ao lado da foto ficam na cor da peça */
+.faixa__foto { position: relative; display: block; overflow: hidden; background: rgba(0,0,0,.06); }
 .faixa__foto img, .faixa__foto svg {
-  width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; /* foto inteira, reduzida e centralizada: sem cortar cabeça nem pés */
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; /* preenche a área; se a foto for mais alta que a área, o corte sai de baixo, não da cabeça */
   transform: scale(1.08); clip-path: inset(0 0 0 100%);
   transition: transform 1.2s cubic-bezier(.16, 1, .3, 1), clip-path .7s cubic-bezier(.22, 1, .36, 1) .05s, filter var(--tempo-cinza) ease;
 }
