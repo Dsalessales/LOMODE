@@ -221,7 +221,7 @@
   document.querySelectorAll('[data-iris]').forEach((card) => {
     const fotos = [...card.querySelectorAll('.iris__foto')];
     if (fotos.length < 2 || reduzir) return;
-    const intervalo = Math.max(1000, parseInt(card.dataset.irisIntervalo, 10) || 2000);
+    const intervalo = Math.max(1000, parseInt(card.dataset.irisIntervalo, 10) || 3500);
     const ABRIR = 850; // duração do círculo (igual ao CSS)
     const pontos = [[72, 28], [28, 70], [50, 50], [80, 78], [22, 24], [60, 62]];
     let i = 0, n = 0, relogio = null, visivel = false;
