@@ -214,6 +214,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 }
 .cabecalho__edicao { justify-self: start; }
 .cabecalho__marca { display: block; width: clamp(118px, 13vw, 168px); color: var(--tinta); }
+/* item 7.9: abaixo de 340 px o logotipo fica um pouco menor (mesma proporção, ainda centralizado) para não encostar em "Sacola" */
+@media (max-width: 339px) { .cabecalho__marca { width: 104px; } }
 .cabecalho__sacola { justify-self: end; white-space: nowrap; }
 /* links do cabeçalho: com o mouse, uma linha de 1 px aparece embaixo (sem mexer no layout) */
 .cabecalho__edicao, .cabecalho__sacola { position: relative; }
