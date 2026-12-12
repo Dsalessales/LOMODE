@@ -61,7 +61,22 @@
       esconderDepois();
     };
     mostrar();
-    window.addEventListener('scroll', mostrar, { passive: true });
+    /* celular: descendo some, subindo aparece (sem o sumiço por pausa do desktop).
+       LIMIAR ignora tremidas do dedo; o fim da página é ignorado por causa do repique do iOS. */
+    const LIMIAR = 12; // px de deslocamento mínimo antes de mudar de estado
+    let ultimoY = window.scrollY;
+    const rolarCelular = () => {
+      const y = window.scrollY;
+      cabecalho.classList.toggle('rolou', !noTopo());
+      if (noTopo()) { clearTimeout(relogio); cabecalho.classList.remove('escondido'); ultimoY = y; return; }
+      if (y + window.innerHeight >= document.documentElement.scrollHeight - 2) { ultimoY = y; return; }
+      const delta = y - ultimoY;
+      if (Math.abs(delta) < LIMIAR) return;
+      clearTimeout(relogio);
+      cabecalho.classList.toggle('escondido', delta > 0);
+      ultimoY = y;
+    };
+    window.addEventListener('scroll', () => (celular() ? rolarCelular() : mostrar()), { passive: true });
     // mouse perto do topo ou foco do teclado trazem a barra de volta
     window.addEventListener('mousemove', (e) => { if (e.clientY < 72) mostrar(); }, { passive: true });
     cabecalho.addEventListener('focusin', mostrar);
