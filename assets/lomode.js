@@ -234,16 +234,49 @@
     let i = 0, relogio = null, visivel = false;
     card.classList.add('iris-pronto');
     fotos[0].classList.add('atual');
-    // carrega as próximas fotos antes da vez delas
-    fotos.forEach((f) => f.setAttribute('loading', 'eager'));
 
-    let animando = false;
+    /* Carregamento progressivo: só a foto atual e a próxima. Cada foto recebe o src
+       (que vem guardado em data-src/data-srcset) e só entra depois de baixada e
+       decodificada; se ainda não estiver pronta na hora, a atual continua. */
+    const preparar = (f) => {
+      if (!f._pronta) {
+        f.loading = 'eager';
+        if (f.dataset.srcset) { f.srcset = f.dataset.srcset; delete f.dataset.srcset; }
+        if (f.dataset.src) { f.src = f.dataset.src; delete f.dataset.src; }
+        f._pronta = (f.decode ? f.decode() : Promise.resolve()).then(() => { f._ok = true; }, () => { f._ok = f.complete && f.naturalWidth > 0; });
+      }
+      return f._pronta;
+    };
+    // índice da próxima foto que não falhou ao carregar
+    const seguinte = (j) => {
+      for (let k = 1; k < fotos.length; k++) { const s = (j + k) % fotos.length; if (fotos[s]._ok !== false) return s; }
+      return j;
+    };
+    // a próxima foto começa a carregar quando o card se aproxima da tela (nunca na abertura do site)
+    if ('IntersectionObserver' in window) {
+      const perto = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        perto.disconnect(); preparar(fotos[0]); preparar(fotos[seguinte(0)]);
+      }, { rootMargin: '300px 0px' });
+      perto.observe(card);
+    } else { preparar(fotos[seguinte(0)]); }
+
+    let animando = false, esperando = false;
     const proxima = () => {
       relogio = null;
       if (animando) { relogio = setTimeout(proxima, 100); return; }
+      if (esperando) return;
+      const k = seguinte(i);
+      if (k === i) return; // só sobrou uma foto que carrega
+      if (!fotos[k]._ok) {
+        // ainda não está pronta: mantém a atual e troca assim que ela estiver
+        esperando = true;
+        preparar(fotos[k]).then(() => { esperando = false; if (visivel && !relogio && !document.hidden) proxima(); });
+        return;
+      }
       animando = true;
       const atual = fotos[i];
-      i = (i + 1) % fotos.length;
+      i = k;
       const nova = fotos[i];
       const [x, y] = ORIGEM;
       // raio exato: distância do ponto de origem até o canto mais distante do card
@@ -266,6 +299,7 @@
         nova.classList.remove('entrando', 'abre');
         nova.classList.add('atual');
         animando = false;
+        preparar(fotos[seguinte(i)]); // a seguinte carrega durante a contemplação, não durante a abertura
       }, ASSENTAR);
     };
     const tocar = () => { if (!relogio) relogio = setTimeout(proxima, intervalo); };

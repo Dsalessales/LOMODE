@@ -32,11 +32,27 @@
             {%- capture titulo -%}{% if block.settings.titulo != blank %}{{ block.settings.titulo }}{% else %}Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <span class="nome-colecao">{{ settings.edicao_titulo }}</span>{% endif %}{% endif %}{%- endcapture -%}
             <figure class="video video--colecao surge" style="--foco: {{ foco }}%;" data-iris data-iris-intervalo="{{ block.settings.intervalo | times: 1000 }}" {{ block.shopify_attributes }}>
               {%- if colecao != blank and colecao.products_count > 0 -%}
+                {%- comment -%}
+                  Só a primeira foto vem com src. As outras trazem data-src/data-srcset e o JS
+                  carrega cada uma pouco antes da vez dela (a atual e a próxima), já decodificada.
+                  sizes = largura real do card: 1/3 da grade no desktop, tela menos as margens no celular.
+                {%- endcomment -%}
+                {%- assign iris_sizes = '(min-width: 750px) 31vw, calc(100vw - 32px)' -%}
+                {%- assign iris_n = 0 -%}
                 {%- for product in colecao.products limit: 12 -%}
                   {%- if product.featured_image != blank -%}
-                    {{ product.featured_image | image_url: width: 1200 | image_tag:
-                      loading: 'lazy', widths: '600, 900, 1200', sizes: '(min-width: 750px) 33vw, 100vw',
-                      alt: product.title, class: 'iris__foto' }}
+                    {%- if iris_n == 0 -%}
+                      {{ product.featured_image | image_url: width: 1200 | image_tag:
+                        loading: 'lazy', widths: '450, 600, 900, 1200', sizes: iris_sizes,
+                        alt: product.title, class: 'iris__foto' }}
+                    {%- else -%}
+                      {%- assign img = product.featured_image -%}
+                      <img class="iris__foto" alt="{{ product.title | escape }}" width="{{ img.width }}" height="{{ img.height }}" decoding="async"
+                        sizes="{{ iris_sizes }}"
+                        data-src="{{ img | image_url: width: 900 }}"
+                        data-srcset="{{ img | image_url: width: 450 }} 450w, {{ img | image_url: width: 600 }} 600w, {{ img | image_url: width: 900 }} 900w, {{ img | image_url: width: 1200 }} 1200w">
+                    {%- endif -%}
+                    {%- assign iris_n = iris_n | plus: 1 -%}
                   {%- endif -%}
                 {%- endfor -%}
                 <a class="video__legenda video__legenda--link" href="{{ colecao.url }}"><span>{{ titulo }}</span></a>
