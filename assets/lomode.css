@@ -141,6 +141,30 @@ main:focus { outline: none; }
 .entrada.virar .entrada__sombra { animation: entrada-sombra 1.05s ease forwards; }
 @keyframes entrada-sombra { 0% { opacity: 0; } 45% { opacity: 1; } 100% { opacity: 0; } }
 
+/* ---------- Etapa 3 · item 3 — chegada da coleção ----------
+   Começa junto com a virada da folha e termina antes dela sair: não soma tempo à abertura.
+   Só opacidade (e 8 px no título); tudo continua clicável o tempo todo.
+   Desktop: na ordem em que a folha descobre a página, da direita para a esquerda.
+   Celular: de cima para baixo, 20% mais curto. */
+@keyframes lomode-chegar { from { opacity: 0; } }
+@keyframes lomode-chegar-sobe { from { opacity: 0; transform: translateY(8px); } }
+.chegada { --chegada-curva: cubic-bezier(.22, 1, .36, 1); }
+.chegada .acordeao > .faixa {
+  animation: lomode-chegar .5s var(--chegada-curva) both;
+  animation-delay: calc(.3s + (var(--fechadas, 7) - var(--i, 0)) * 40ms);
+}
+.chegada .acordeao > .faixa.aberta { animation-delay: calc(.36s + (var(--fechadas, 7) + 1) * 40ms); }
+.chegada .drop__topo { animation: lomode-chegar-sobe .6s var(--chegada-curva) .75s both; }
+.chegada .drop__rodape { animation: lomode-chegar .5s var(--chegada-curva) .85s both; }
+.chegada .secao-cabecalho { animation: lomode-chegar .5s var(--chegada-curva) .95s both; }
+@media (max-width: 749px) {
+  .chegada .drop__topo { animation-duration: .48s; animation-delay: .24s; }
+  .chegada .acordeao > .faixa.aberta { animation-delay: .32s; }
+  .chegada .acordeao > .faixa { animation-duration: .4s; animation-delay: calc(.4s + var(--i, 0) * 32ms); }
+  .chegada .drop__rodape { animation-duration: .4s; animation-delay: .68s; }
+  .chegada .secao-cabecalho { animation-duration: .4s; animation-delay: .76s; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .entrada__logo { animation: none; opacity: 1; clip-path: none; transform: none; }
   .entrada__linha { animation: none; opacity: 1; transform: none; }

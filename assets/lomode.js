@@ -25,6 +25,11 @@
       clearTimeout(relogio);
       await pronta();
       entrada.classList.add('virando');
+      // Etapa 3 · item 3: a coleção chega enquanto a folha vira (sem reduzir movimento)
+      if (!reduzir) {
+        doc.classList.add('chegada');
+        setTimeout(() => doc.classList.remove('chegada'), 2600);
+      }
       // uma rolagem feita durante a abertura não tira a pessoa do começo da coleção
       if (window.scrollY !== yInicial) {
         doc.style.scrollBehavior = 'auto'; window.scrollTo(0, yInicial); doc.style.scrollBehavior = '';
