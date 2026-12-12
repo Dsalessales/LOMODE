@@ -10,32 +10,61 @@
   const entrada = document.querySelector('[data-entrada]');
   if (entrada && !doc.classList.contains('sem-entrada')) {
     const inicio = performance.now();
-    const minimo = reduzir ? 600 : 2100; // tempo para o L e o nome aparecerem
-    let foi = false;
-    const virar = () => {
+    const minimo = reduzir ? 600 : 1600; // tempo para o L, o nome e a linha aparecerem
+    const yInicial = window.scrollY;
+    let foi = false, pular = false, carregado = false, relogio = null;
+    // o L → LOMODE termina antes de virar: a folha 3D desenha a capa completa no primeiro quadro
+    const animacoes = () => (entrada.getAnimations ? entrada.getAnimations({ subtree: true }) : []);
+    const pronta = () => Promise.race([
+      Promise.all(animacoes().map((a) => a.finished.catch(() => {}))),
+      new Promise((r) => setTimeout(r, 1200)),
+    ]);
+    const executar = async () => {
       if (foi) return;
       foi = true;
-      const espera = Math.max(0, minimo - (performance.now() - inicio));
-      setTimeout(() => {
-        try { sessionStorage.setItem('lomode-entrada', '1'); } catch (e) {}
-        // plano B (sem WebGL, reduzir movimento ou algum erro): a virada simples em CSS
-        const simples = () => {
-          entrada.style.visibility = '';
-          entrada.classList.add('virar');
-          setTimeout(() => entrada.remove(), reduzir ? 450 : 1150);
-        };
-        if (!reduzir && window.LomodeFolha) {
-          window.LomodeFolha.virar(entrada)
-            .then(() => entrada.remove())
-            .catch((erro) => { console.warn('[LOMODE] folha 3D indisponível, usando a virada simples:', erro && erro.message); simples(); });
-        } else {
-          simples();
-        }
-      }, espera);
+      clearTimeout(relogio);
+      await pronta();
+      entrada.classList.add('virando');
+      // uma rolagem feita durante a abertura não tira a pessoa do começo da coleção
+      if (window.scrollY !== yInicial) {
+        doc.style.scrollBehavior = 'auto'; window.scrollTo(0, yInicial); doc.style.scrollBehavior = '';
+      }
+      try { sessionStorage.setItem('lomode-entrada', '1'); } catch (e) {}
+      // plano B (sem WebGL, reduzir movimento ou algum erro): a virada simples em CSS
+      const simples = () => {
+        entrada.style.visibility = '';
+        entrada.classList.add('virar');
+        setTimeout(() => entrada.remove(), reduzir ? 450 : 1150);
+      };
+      if (!reduzir && window.LomodeFolha) {
+        window.LomodeFolha.virar(entrada)
+          .then(() => entrada.remove())
+          .catch((erro) => { console.warn('[LOMODE] folha 3D indisponível, usando a virada simples:', erro && erro.message); simples(); });
+      } else {
+        simples();
+      }
     };
-    if (document.readyState === 'complete') virar();
-    else window.addEventListener('load', virar, { once: true });
-    setTimeout(virar, 5000); // nunca segura o site mais que isso
+    // a virada só é agendada depois que o site carregou; o tempo mínimo deixa o L → LOMODE acontecer
+    const agendar = () => {
+      carregado = true;
+      if (foi) return;
+      clearTimeout(relogio);
+      const espera = pular ? 0 : Math.max(0, minimo - (performance.now() - inicio));
+      relogio = setTimeout(executar, espera);
+    };
+    if (document.readyState === 'complete') agendar();
+    else window.addEventListener('load', agendar, { once: true });
+    setTimeout(executar, 5000); // nunca segura o site mais que isso
+    // toque, clique, rolagem ou tecla adiantam a virada: o que falta do L → LOMODE acelera 4× e a página vira
+    const eventos = ['pointerdown', 'wheel', 'touchstart', 'keydown'];
+    const antecipar = () => {
+      eventos.forEach((ev) => window.removeEventListener(ev, antecipar));
+      if (foi || pular) return;
+      pular = true;
+      animacoes().forEach((a) => { a.playbackRate = 4; });
+      if (carregado) agendar();
+    };
+    eventos.forEach((ev) => window.addEventListener(ev, antecipar, { passive: true }));
   } else if (entrada) {
     entrada.remove();
   }

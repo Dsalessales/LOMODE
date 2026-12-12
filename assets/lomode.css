@@ -91,8 +91,9 @@ main:focus { outline: none; }
    ========================================================= */
 .entrada {
   position: fixed; inset: 0; z-index: 100; perspective: 2200px;
-  pointer-events: none;
+  pointer-events: auto; /* a capa recebe o toque (que adianta a virada) e nada abre por baixo dela */
 }
+.entrada.virando { pointer-events: none; } /* durante a virada, o site já responde */
 .sem-entrada .entrada, .no-js .entrada { display: none; }
 .entrada__folha {
   position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d;
@@ -121,14 +122,15 @@ main:focus { outline: none; }
   clip-path: inset(0 91.7% 0 0);
   transform: translateX(45.7%);
   opacity: 0;
+  /* L de 0,1 a 0,5 s; o nome abre logo em seguida, de 0,5 a 1,3 s (sem pausa entre os dois) */
   animation:
-    entrada-l .55s var(--ease-suave) .15s forwards,
-    entrada-nome 1s var(--ease) .95s forwards;
+    entrada-l .4s cubic-bezier(.22, 1, .36, 1) .1s forwards,
+    entrada-nome .8s var(--ease) .5s forwards;
 }
 .entrada__linha {
   font-size: 11px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: var(--tinta-2);
   opacity: 0; transform: translateY(6px);
-  animation: entrada-linha .6s var(--ease-suave) 1.6s forwards;
+  animation: entrada-linha .5s cubic-bezier(.22, 1, .36, 1) 1.1s forwards; /* a linha da coleção chega antes do nome terminar */
 }
 @keyframes entrada-l { to { opacity: 1; } }
 @keyframes entrada-nome { from { opacity: 1; } to { opacity: 1; clip-path: inset(0 0 0 0); transform: translateX(0); } }
