@@ -724,6 +724,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   padding: clamp(28px, 3.2vw, 48px) clamp(20px, 2.2vw, 32px) clamp(24px, 2.2vw, 32px);
 }
 .rodape__topo { display: grid; gap: 40px; }
+/* item 7.8: em 320 px o campo + botão do cadastro não forçam a página a passar da tela (os itens de grade podem encolher) */
+.rodape__topo > *, .rodape__news > *, .rodape .form-edicao > * { min-width: 0; }
 .rodape__titulo {
   font-family: var(--serif); font-size: 20px; line-height: 28px; font-weight: 400; color: var(--tinta);
   letter-spacing: 0; text-transform: none;
