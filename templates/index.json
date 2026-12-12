@@ -59,22 +59,30 @@
           "type": "video",
           "settings": {
             "titulo": "A costureira",
-            "legenda": "Ponto por ponto",
-            "video": "shopify://files/videos/lomode-costura.mp4"
+            "video": "shopify://files/videos/lomode-costura.mp4",
+            "foco": 50
           }
         },
         "video-2": {
           "type": "video",
           "settings": {
             "titulo": "Em movimento",
-            "legenda": "A peça pronta, no corpo",
-            "video": "shopify://files/videos/lomode-corpo.mp4"
+            "video": "shopify://files/videos/lomode-corpo.mp4",
+            "foco": 80
+          }
+        },
+        "colecao-1": {
+          "type": "colecao",
+          "settings": {
+            "intervalo": 2,
+            "foco": 50
           }
         }
       },
       "block_order": [
         "video-1",
-        "video-2"
+        "video-2",
+        "colecao-1"
       ],
       "settings": {}
     },

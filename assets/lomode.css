@@ -140,11 +140,21 @@ main:focus { outline: none; }
 /* =========================================================
    CABEÇALHO
    ========================================================= */
+/* Barra no estilo Dior:
+   - no topo da página: transparente, sem linha;
+   - rolando: acompanha a página, com fundo e linha;
+   - parou de rolar: sobe e some (volta ao rolar de novo, ao chegar perto do topo com o mouse ou ao usar o teclado).
+   O "grudar no topo" fica na seção que envolve a barra (na Shopify a barra mora dentro dela). */
+.secao-cabecalho { position: sticky; top: 0; z-index: 40; pointer-events: none; }
 .cabecalho {
-  position: sticky; top: 0; z-index: 40; background: var(--fundo);
-  border-bottom: 1px solid transparent; transition: border-color .3s;
+  position: relative; z-index: 40; pointer-events: auto;
+  background: transparent; border-bottom: 1px solid transparent;
+  transition: transform .55s var(--ease-suave), background-color .35s ease, border-color .35s ease;
 }
-.cabecalho.rolou { border-bottom-color: var(--linha); }
+body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de uma seção */
+.cabecalho.rolou { background: var(--fundo); border-bottom-color: var(--linha); }
+.cabecalho.escondido { transform: translateY(-101%); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cabecalho { transition: none; } }
 .cabecalho__barra {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   height: var(--topo);
@@ -178,7 +188,10 @@ main:focus { outline: none; }
   --cor: var(--faixa-1);
   position: relative; flex: 0 0 76px; min-width: 0; overflow: hidden;
   background: var(--cor); color: var(--tinta-faixa, var(--tinta));
-  transition: flex-basis .8s var(--ease), flex-grow .8s var(--ease), filter var(--tempo-cinza) ease;
+  /* abertura das faixas: movimento longo e macio, que acelera e desacelera (editorial) */
+  --acordeao-tempo: 1s;
+  --acordeao-curva: cubic-bezier(.7, 0, .2, 1);
+  transition: flex-basis var(--acordeao-tempo) var(--acordeao-curva), flex-grow var(--acordeao-tempo) var(--acordeao-curva), filter var(--tempo-cinza) ease;
   transition-delay: 0s, 0s, calc(var(--i, 0) * 140ms);
 }
 .faixa.escura { --tinta-faixa: var(--fundo); }
@@ -188,7 +201,7 @@ main:focus { outline: none; }
   position: absolute; inset: 0; z-index: 2; width: 100%;
   display: flex; flex-direction: column; justify-content: space-between; align-items: center;
   padding: 18px 0; text-align: left;
-  transition: opacity .35s ease;
+  transition: opacity .3s ease;
 }
 .faixa__aba-texto { writing-mode: vertical-rl; transform: rotate(180deg); display: flex; gap: 14px; align-items: center; }
 .faixa__aba-pe { display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -198,9 +211,10 @@ main:focus { outline: none; }
 .faixa__conteudo {
   position: absolute; inset: 0; display: grid; grid-template-columns: minmax(280px, .9fr) 1.1fr;
   min-width: calc(min(100vw, var(--larg)) - 2 * var(--margem) - var(--fechadas, 4) * 82px);
-  opacity: 0; transition: opacity .45s ease .15s; pointer-events: none;
+  opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
-.faixa.aberta .faixa__conteudo { opacity: 1; pointer-events: auto; }
+/* o conteúdo só aparece quando a faixa já abriu boa parte */
+.faixa.aberta .faixa__conteudo { opacity: 1; pointer-events: auto; transition: opacity .6s ease .45s; }
 .faixa__info {
   display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
   padding: clamp(22px, 2.6vw, 40px);
@@ -213,7 +227,7 @@ main:focus { outline: none; }
 .faixa__foto { position: relative; display: block; overflow: hidden; background: rgba(0,0,0,.06); }
 .faixa__foto img, .faixa__foto svg {
   width: 100%; height: 100%; object-fit: cover;
-  transform: scale(1.06); transition: transform 1.4s var(--ease), filter var(--tempo-cinza) ease;
+  transform: scale(1.12); transition: transform 1.8s cubic-bezier(.16, 1, .3, 1), filter var(--tempo-cinza) ease;
 }
 .faixa.aberta .faixa__foto img { transform: scale(1); }
 .faixa__foto:hover img { transform: scale(1.02); }
@@ -302,25 +316,44 @@ main:focus { outline: none; }
 /* =========================================================
    VÍDEOS EM LOOP — só clima, sem clique
    ========================================================= */
+/* Três cards do mesmo tamanho (4:5), lado a lado, como a grade da Dior.
+   --foco escolhe o que fica no quadro quando o vídeo é mais alto que o card. */
 .videos { padding: 0 0 clamp(72px, 10vw, 140px); }
-.videos__grade { display: grid; gap: 6px; }
+.videos__grade { display: grid; gap: clamp(10px, 1.5vw, 28px); }
+@media (min-width: 750px) { .videos__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .video { position: relative; overflow: hidden; background: var(--fundo-2); aspect-ratio: 4 / 5; }
-.video video, .video img, .video svg { width: 100%; height: 100%; object-fit: cover; transition: filter var(--tempo-cinza) ease; }
+.video video, .video img, .video svg {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--foco, 50%);
+  transition: filter var(--tempo-cinza) ease;
+}
 .video--imagem img { animation: respira 16s ease-in-out infinite alternate; }
 @keyframes respira { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
+/* legenda centralizada e sublinhada, como na Dior */
 .video__legenda {
-  position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; justify-content: space-between; gap: 12px;
-  color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.35); pointer-events: none;
+  position: absolute; left: 0; right: 0; bottom: clamp(18px, 2.4vw, 40px); z-index: 3;
+  display: flex; justify-content: center; pointer-events: none;
+  color: #fff; font-size: 15px; font-weight: 400; letter-spacing: .01em; text-shadow: 0 1px 14px rgba(0,0,0,.35);
 }
+.video__legenda span { padding-bottom: 3px; border-bottom: 1px solid currentColor; }
+.video__legenda--link { pointer-events: auto; }
+.video__legenda--link:hover span { border-bottom-color: transparent; }
 .edicao-esgotada .video video, .edicao-esgotada .video img { filter: var(--cinza); }
-/* Desktop: os vídeos vêm em pé (9:16). Mostra o quadro inteiro, da cabeça aos pés,
-   com a altura limitada à tela (menos o cabeçalho) e o par centralizado, como duas páginas. */
-@media (min-width: 750px) {
-  .videos__grade {
-    grid-template-columns: repeat(2, minmax(0, calc((100svh - 140px) * 9 / 16)));
-    justify-content: center;
-  }
-  .video { aspect-ratio: 9 / 16; }
+
+/* Card da coleção: as fotos se empilham e a próxima abre em íris (um círculo que cresce).
+   O JS define --x/--y (centro do círculo) e troca as classes; sem JS, fica a primeira foto. */
+.video--colecao .iris__foto { position: absolute; inset: 0; }
+.video--colecao .iris__foto:not(:first-child) { visibility: hidden; }
+.video--colecao.iris-pronto .iris__foto { visibility: hidden; z-index: 0; clip-path: none; }
+.video--colecao.iris-pronto .iris__foto.atual { visibility: visible; z-index: 1; }
+.video--colecao.iris-pronto .iris__foto.entrando {
+  visibility: visible; z-index: 2;
+  clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
+  transform: scale(1.12);
+}
+.video--colecao.iris-pronto .iris__foto.entrando.abre {
+  clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+  transform: scale(1);
+  transition: clip-path 1.2s cubic-bezier(.77, 0, .18, 1), transform 1.8s cubic-bezier(.16, 1, .3, 1);
 }
 @media (prefers-reduced-motion: reduce) { .video--imagem img { animation: none; } }
 

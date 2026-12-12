@@ -29,12 +29,32 @@
     entrada.remove();
   }
 
-  /* ---------- cabeçalho ganha uma linha ao rolar ---------- */
+  /* ---------- cabeçalho no estilo Dior ----------
+     topo: transparente · rolando: aparece com fundo · parou de rolar: some */
   const cabecalho = document.querySelector('[data-cabecalho]');
   if (cabecalho) {
-    const marcar = () => cabecalho.classList.toggle('rolou', window.scrollY > 8);
-    marcar();
-    window.addEventListener('scroll', marcar, { passive: true });
+    const PAUSA = 900; // ms parado até a barra sumir
+    let relogio;
+    const noTopo = () => window.scrollY <= 10;
+    const ocupado = () => cabecalho.matches(':hover') || cabecalho.contains(document.activeElement);
+    const esconderDepois = () => {
+      clearTimeout(relogio);
+      if (noTopo()) return;
+      relogio = setTimeout(() => {
+        if (!noTopo() && !ocupado()) cabecalho.classList.add('escondido');
+      }, PAUSA);
+    };
+    const mostrar = () => {
+      cabecalho.classList.toggle('rolou', !noTopo());
+      cabecalho.classList.remove('escondido');
+      esconderDepois();
+    };
+    mostrar();
+    window.addEventListener('scroll', mostrar, { passive: true });
+    // mouse perto do topo ou foco do teclado trazem a barra de volta
+    window.addEventListener('mousemove', (e) => { if (e.clientY < 72) mostrar(); }, { passive: true });
+    cabecalho.addEventListener('focusin', mostrar);
+    cabecalho.addEventListener('mouseleave', esconderDepois);
   }
 
   /* ---------- acordeão das peças ---------- */
@@ -60,11 +80,60 @@
       f.addEventListener('mouseenter', () => {
         if (celular() || !window.matchMedia('(hover: hover)').matches) return;
         clearTimeout(espera);
-        espera = setTimeout(() => abrir(f), 110);
+        espera = setTimeout(() => abrir(f), 140);
       });
       f.addEventListener('mouseleave', () => clearTimeout(espera));
     });
     abrir(faixas.find((f) => f.classList.contains('aberta')) || faixas[0]);
+  });
+
+  /* ---------- card da coleção: fotos trocam sozinhas, abrindo em íris ----------
+     Cada foto fica o "intervalo" inteira na tela; a próxima abre num círculo
+     que nasce de um ponto diferente a cada troca. Pausa fora da tela. */
+  document.querySelectorAll('[data-iris]').forEach((card) => {
+    const fotos = [...card.querySelectorAll('.iris__foto')];
+    if (fotos.length < 2 || reduzir) return;
+    const intervalo = Math.max(1000, parseInt(card.dataset.irisIntervalo, 10) || 2000);
+    const ABRIR = 1200; // duração do círculo (igual ao CSS)
+    const pontos = [[72, 28], [28, 70], [50, 50], [80, 78], [22, 24], [60, 62]];
+    let i = 0, n = 0, relogio = null, visivel = false;
+    card.classList.add('iris-pronto');
+    fotos[0].classList.add('atual');
+    // carrega as próximas fotos antes da vez delas
+    fotos.forEach((f) => f.setAttribute('loading', 'eager'));
+
+    let animando = false;
+    const proxima = () => {
+      relogio = null;
+      if (animando) return;
+      animando = true;
+      const atual = fotos[i];
+      i = (i + 1) % fotos.length;
+      const nova = fotos[i];
+      const [x, y] = pontos[n++ % pontos.length];
+      nova.style.setProperty('--x', x + '%');
+      nova.style.setProperty('--y', y + '%');
+      nova.classList.remove('abre');
+      nova.classList.add('entrando');
+      void nova.offsetWidth; // garante o estado inicial antes de animar
+      nova.classList.add('abre');
+      setTimeout(() => {
+        atual.classList.remove('atual');
+        nova.classList.remove('entrando', 'abre');
+        nova.classList.add('atual');
+        animando = false;
+        if (visivel) tocar();
+      }, ABRIR);
+    };
+    const tocar = () => { if (!relogio) relogio = setTimeout(proxima, intervalo); };
+    const parar = () => { clearTimeout(relogio); relogio = null; };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        visivel = e.isIntersecting;
+        visivel ? tocar() : parar();
+      }, { threshold: 0.25 }).observe(card);
+    } else { visivel = true; tocar(); }
+    document.addEventListener('visibilitychange', () => (document.hidden ? parar() : visivel && tocar()));
   });
 
   /* ---------- manifesto: as palavras acendem ao rolar ---------- */
