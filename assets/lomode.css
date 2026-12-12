@@ -232,7 +232,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa {
   --cor: var(--faixa-1);
   /* faixa fechada: 76 px; em telas largas ela alarga e absorve a sobra, para a página aberta manter a proporção da foto 4:5 */
-  --faixa: max(76px, calc((100cqw - var(--fechadas, 7) * 6px - var(--alt-acordeao) * 4 / 3) / var(--fechadas, 7)));
+  /* mínimo responsivo (item 4): 52 a 76 px nas telas médias, para a foto continuar protagonista */
+  --faixa: max(clamp(52px, 5.3vw, 76px), calc((100cqw - var(--fechadas, 7) * 6px - var(--alt-acordeao) * 4 / 3) / var(--fechadas, 7)));
   position: relative; flex: 0 0 var(--faixa); min-width: 0; overflow: hidden;
   background: var(--cor); color: var(--tinta-faixa, var(--tinta));
   /* abertura das faixas: ritmo da referência Nº 074 — rápida (~0,7 s) e desacelerando no fim */
@@ -259,7 +260,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__pag-num { font-family: var(--serif); font-size: 30px; letter-spacing: 0; line-height: 1; }
 .faixa.aberta .faixa__aba { opacity: 0; pointer-events: none; }
 .faixa__conteudo {
-  position: absolute; inset: 0; display: grid; grid-template-columns: minmax(300px, 1fr) min(60%, calc(var(--alt-acordeao) * .8), calc(100% - 300px));
+  position: absolute; inset: 0; display: grid; grid-template-columns: minmax(240px, 1fr) min(60%, calc(var(--alt-acordeao) * .8), calc(100% - 240px));
   /* 0,8 : 1,2 (a foto com 60%); em telas largas a foto para no formato 4:5 dela, para preencher a área sem cortar a cabeça */
   min-width: calc(100cqw - var(--fechadas, 4) * (var(--faixa) + 6px)); /* largura final da página aberta */
   opacity: 0; transition: opacity .12s ease; pointer-events: none; /* fechar: o texto some antes de a página encolher de forma visível */
