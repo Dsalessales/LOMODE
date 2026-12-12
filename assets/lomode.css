@@ -713,8 +713,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .rodape__colunas { display: grid; gap: 0; }
 .rodape__coluna summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
 .rodape__coluna summary::-webkit-details-marker { display: none; }
-.rodape__seta { width: 16px; height: 16px; transition: transform .3s var(--ease-suave); }
-.rodape__coluna[open] .rodape__seta { transform: rotate(180deg); }
+.rodape__seta { width: 16px; height: 16px; transition: transform .4s cubic-bezier(.65, 0, .35, 1); }
+.rodape__coluna[open]:not(.fechando) .rodape__seta { transform: rotate(180deg); }
+.rodape__coluna.fechando .rodape__seta { transition-duration: .3s; } /* a seta acompanha a lista: 0,4 s abrindo, 0,3 s fechando */
 .rodape__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .rodape__links a, .rodape__suave { font-size: 14px; color: var(--tinta-2); }
 .rodape__links a { transition: color .25s ease; }

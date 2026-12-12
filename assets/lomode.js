@@ -319,10 +319,46 @@
   /* ---------- rodapé: colunas abertas no desktop, sanfona no celular ---------- */
   const colunas = [...document.querySelectorAll('[data-rodape-coluna]')];
   if (colunas.length) {
-    const ajustar = () => colunas.forEach((c) => { c.open = !celular(); });
+    /* celular: a lista abre em 0,4 s e fecha em 0,3 s (curva de deslocamento), a seta acompanha.
+       Um toque no meio da animação inverte a partir de onde está. Fechada, a lista não recebe foco. */
+    const ABRIR = 400, FECHAR = 300, CURVA = 'cubic-bezier(.65, 0, .35, 1)';
+    const limpar = (c) => {
+      const lista = c.querySelector('.rodape__links');
+      if (c._anim) { c._anim.cancel(); c._anim = null; }
+      c.classList.remove('fechando');
+      if (lista) { lista.style.overflow = ''; lista.inert = false; }
+    };
+    const ajustar = () => colunas.forEach((c) => { limpar(c); c.open = !celular(); });
     ajustar();
     window.matchMedia('(max-width: 749px)').addEventListener('change', ajustar);
-    colunas.forEach((c) => c.querySelector('summary').addEventListener('click', (e) => { if (!celular()) e.preventDefault(); }));
+    colunas.forEach((c) => c.querySelector('summary').addEventListener('click', (e) => {
+      if (!celular()) { e.preventDefault(); return; }
+      const lista = c.querySelector('.rodape__links');
+      if (reduzir || !lista || !lista.animate) return; // abre e fecha direto, como antes
+      e.preventDefault();
+      // ponto de partida: o que está na tela agora (também no meio de outra animação)
+      const cs = getComputedStyle(lista);
+      const de = { height: c.open ? lista.getBoundingClientRect().height + 'px' : '0px', paddingBottom: c.open ? cs.paddingBottom : '0px', opacity: c.open ? cs.opacity : '0' };
+      const abrir = !c.open || c.classList.contains('fechando');
+      if (c._anim) { c._anim.cancel(); c._anim = null; }
+      lista.style.overflow = 'hidden';
+      if (abrir) {
+        c.classList.remove('fechando'); c.open = true; lista.inert = false;
+        const ate = { height: lista.getBoundingClientRect().height + 'px', paddingBottom: getComputedStyle(lista).paddingBottom, opacity: '1' };
+        const anim = lista.animate([de, ate], { duration: ABRIR, easing: CURVA });
+        c._anim = anim;
+        anim.onfinish = () => { if (c._anim === anim) { c._anim = null; lista.style.overflow = ''; } };
+      } else {
+        c.classList.add('fechando'); lista.inert = true; // fechando: os links já saem da ordem do teclado
+        const anim = lista.animate([de, { height: '0px', paddingBottom: '0px', opacity: '0' }], { duration: FECHAR, easing: CURVA, fill: 'forwards' });
+        c._anim = anim;
+        anim.onfinish = () => {
+          if (c._anim !== anim) return;
+          c.open = false; c.classList.remove('fechando'); lista.inert = false; lista.style.overflow = '';
+          anim.cancel(); c._anim = null;
+        };
+      }
+    }));
   }
 
   /* ---------- manifesto: as palavras acendem ao rolar ---------- */
