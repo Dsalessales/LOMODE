@@ -1,6 +1,7 @@
 {%- comment -%}
   Tela de carregamento: o L aparece sozinho, o nome LOMODE sai de dentro dele
-  e, quando o site termina de carregar, a capa vira como uma página de revista.
+  e, quando o site termina de carregar, a capa vira como uma folha de revista
+  (curva, luz e sombra em WebGL: assets/entrada-folha.js; sem WebGL, a virada simples em CSS).
   Aparece só na primeira página da visita (controle em layout/theme.liquid e lomode.js).
 {%- endcomment -%}
 {%- if settings.mostrar_entrada -%}
@@ -17,4 +18,6 @@
     </div>
     <div class="entrada__sombra"></div>
   </div>
+  {%- comment -%} a folha 3D da virada (só é usada na primeira página da visita) {%- endcomment -%}
+  <script src="{{ 'entrada-folha.js' | asset_url }}" defer></script>
 {%- endif -%}

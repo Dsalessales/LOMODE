@@ -17,9 +17,20 @@
       foi = true;
       const espera = Math.max(0, minimo - (performance.now() - inicio));
       setTimeout(() => {
-        entrada.classList.add('virar');
         try { sessionStorage.setItem('lomode-entrada', '1'); } catch (e) {}
-        setTimeout(() => entrada.remove(), reduzir ? 450 : 1150);
+        // plano B (sem WebGL, reduzir movimento ou algum erro): a virada simples em CSS
+        const simples = () => {
+          entrada.style.visibility = '';
+          entrada.classList.add('virar');
+          setTimeout(() => entrada.remove(), reduzir ? 450 : 1150);
+        };
+        if (!reduzir && window.LomodeFolha) {
+          window.LomodeFolha.virar(entrada)
+            .then(() => entrada.remove())
+            .catch((erro) => { console.warn('[LOMODE] folha 3D indisponível, usando a virada simples:', erro && erro.message); simples(); });
+        } else {
+          simples();
+        }
       }, espera);
     };
     if (document.readyState === 'complete') virar();
