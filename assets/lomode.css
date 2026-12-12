@@ -20,6 +20,8 @@
   --tipo-secao: clamp(30px, 3.0556vw, 44px);      /* 30 → 44 */
   --tipo-colecao: clamp(26px, 2.5vw, 36px);       /* 26 → 36 */
   --tipo-texto: 16px;                             /* textos corridos: Jost 300, entrelinha 1,75 */
+  /* Ritmo (Etapa 2): um só espaço entre seções — 72 px no celular, 120 px a partir de 1440 px */
+  --secao: clamp(72px, 8.3334vw, 120px);
 }
 
 /* ---------- base ---------- */
@@ -182,19 +184,19 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* =========================================================
    ABERTURA DO DROP — o acordeão
    ========================================================= */
-.drop { padding: 18px 0 56px; }
+.drop { padding: clamp(24px, 2.2223vw, 32px) 0 calc(var(--secao) / 2); } /* respiro sob o cabeçalho; metade do ritmo até a linha do Sobre */
 .drop__topo {
   display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
-  padding-bottom: 16px;
+  padding-bottom: clamp(16px, 1.6667vw, 24px);
 }
 .drop__titulo { font-family: var(--serif); font-weight: 400; font-size: var(--tipo-colecao); line-height: 1.1; }
 /* nome da coleção ("Alfaiataria") na Garamond, no estilo da serifada da Dior */
 /* Nome da coleção: EB Garamond 400 (único peso carregado), no acordeão, na coleção completa e no card.
    1.08em compensa a altura-x menor da Garamond ao lado da Bodoni. */
 .nome-colecao { font-family: 'EB Garamond', 'Garamond', 'Times New Roman', serif; font-weight: 400; font-style: normal; font-size: 1.08em; letter-spacing: 0; }
-.drop__rodape { display: flex; justify-content: center; padding-top: 28px; }
+.drop__rodape { display: flex; justify-content: center; padding-top: 32px; }
 
-.acordeao { display: flex; gap: 6px; height: clamp(540px, calc(100vh - var(--topo) - 150px), 860px); }
+.acordeao { display: flex; gap: 6px; height: clamp(540px, calc(100vh - var(--topo) - 176px), 860px); } /* 176: o drop inteiro, até "Ver a coleção completa", cabe na primeira tela */
 .faixa {
   --cor: var(--faixa-1);
   position: relative; flex: 0 0 76px; min-width: 0; overflow: hidden;
@@ -220,21 +222,25 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__pag-num { font-family: var(--serif); font-size: 30px; letter-spacing: 0; line-height: 1; }
 .faixa.aberta .faixa__aba { opacity: 0; pointer-events: none; }
 .faixa__conteudo {
-  position: absolute; inset: 0; display: grid; grid-template-columns: minmax(280px, .9fr) 1.1fr;
+  position: absolute; inset: 0; display: grid; grid-template-columns: minmax(300px, .8fr) 1.2fr; /* 0,8 : 1,2 — mais espaço para a foto */
   min-width: calc(min(100vw, var(--larg)) - 2 * var(--margem) - var(--fechadas, 4) * 82px);
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
 /* o texto aparece já durante a abertura */
 .faixa.aberta .faixa__conteudo { opacity: 1; pointer-events: auto; transition: opacity .45s ease .12s; }
 .faixa__info {
-  display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
-  padding: clamp(22px, 2.6vw, 40px);
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 0;
+  padding: clamp(24px, 2.7778vw, 40px);
 }
-.faixa__nome { font-family: var(--serif); font-weight: 400; font-size: var(--tipo-peca); line-height: 1.02; letter-spacing: -.015em; margin-top: 14px; }
+/* Painel como página de revista: o fólio ("Pág. 01 — Blusa") no topo; nome, preço e link juntos no pé, como legenda.
+   O vazio fica num campo só, acima do nome. */
+.faixa__info > div:first-child { display: contents; }
+.faixa__nome { font-family: var(--serif); font-weight: 400; font-size: var(--tipo-peca); line-height: 1.02; letter-spacing: -.015em; margin-top: auto; }
 .faixa__linha { margin-top: 16px; font-size: var(--tipo-texto); line-height: 1.75; font-weight: 300; max-width: 34ch; opacity: .85; }
-.faixa__dados { display: grid; gap: 14px; justify-items: start; }
+.faixa__dados { display: grid; gap: 0; justify-items: start; margin-top: clamp(28px, 2.7778vw, 40px); }
+.faixa__dados .link-linha { margin-top: 24px; } /* a ação separada do par preço + estoque */
 .faixa__preco { font-size: 18px; }
-.faixa__restantes { font-size: 13px; opacity: .78; }
+.faixa__restantes { font-size: 13px; opacity: .78; margin-top: 6px; }
 .faixa__foto { position: relative; display: block; overflow: hidden; background: rgba(0,0,0,.06); }
 .faixa__foto img, .faixa__foto svg {
   width: 100%; height: 100%; object-fit: cover;
@@ -252,9 +258,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .edicao-esgotada .faixa { filter: var(--cinza); }
 
 @media (max-width: 749px) {
-  .drop { padding-top: 8px; }
-  .drop__topo { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .acordeao { flex-direction: column; height: auto; gap: 4px; }
+  .drop { padding-top: 24px; }
+  .drop__topo { flex-direction: column; align-items: flex-start; gap: 8px; padding-bottom: 20px; }
+  .acordeao { flex-direction: column; height: auto; gap: 6px; }
   .faixa, .faixa.aberta { flex: none; transition: filter var(--tempo-cinza) ease; transition-delay: calc(var(--i, 0) * 140ms); }
   .faixa__aba {
     position: relative; inset: auto; height: 58px; flex-direction: row; padding: 0 16px;
@@ -271,8 +277,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .faixa.aberta .faixa__conteudo { grid-template-rows: 1fr; }
   .faixa__conteudo > .faixa__dobra { overflow: hidden; min-height: 0; display: flex; flex-direction: column; }
   .faixa__foto { order: -1; aspect-ratio: 4 / 5; max-height: 64vh; }
-  .faixa__info { padding: 18px 16px 20px; gap: 18px; }
-  .faixa__nome { margin-top: 8px; }
+  .faixa__info { padding: 24px 16px 28px; }
+  .faixa__nome { margin-top: 10px; }
+  .faixa__dados { margin-top: 24px; }
   .faixa__linha { display: none; }
 }
 @media (min-width: 750px) {
@@ -308,7 +315,10 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* =========================================================
    SOBRE NÓS — manifesto
    ========================================================= */
-.manifesto { padding: clamp(80px, 12vw, 160px) 0; border-top: 1px solid var(--linha); }
+.manifesto {
+  padding: calc(var(--secao) / 2) 0 var(--secao); border-top: 1px solid var(--linha);
+  scroll-margin-top: var(--topo); /* o link "Sobre a LOMODE" para abaixo do cabeçalho fixo */
+}
 .manifesto__frase {
   font-family: var(--serif); font-weight: 400; font-size: var(--tipo-manifesto); line-height: 1.08; letter-spacing: -.015em;
   max-width: 18ch;
@@ -316,12 +326,14 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .manifesto__frase .palavra { display: inline-block; opacity: .14; transition: opacity .7s ease; }
 .manifesto__frase .palavra.vista { opacity: 1; }
 .no-js .manifesto__frase .palavra { opacity: 1; }
-.manifesto__corpo { display: grid; gap: 40px; margin-top: clamp(48px, 7vw, 96px); }
+.manifesto__corpo { display: grid; gap: 32px; margin-top: clamp(48px, 5.5556vw, 80px); }
+.manifesto__corpo > .texto { max-width: 34em; } /* ~75 caracteres por linha */
 .manifesto__passos { display: grid; gap: 1px; background: var(--linha); border: 1px solid var(--linha); }
-.manifesto__passo { background: var(--fundo); padding: 22px 22px 26px; display: grid; gap: 8px; }
-.manifesto__passo-num { font-family: var(--serif); font-size: 32px; line-height: 1; }
+.manifesto__passo { background: var(--fundo); padding: 24px 20px 28px; display: grid; gap: 10px; }
+.manifesto__passo-num { font-family: var(--serif); font-size: 32px; line-height: 1; margin-bottom: 10px; }
 @media (min-width: 990px) {
   .manifesto__corpo { grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .manifesto__passo { padding: 28px 28px 32px; }
   .manifesto__passos { grid-template-columns: repeat(3, 1fr); grid-column: 1 / -1; }
 }
 
@@ -330,7 +342,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
    ========================================================= */
 /* Três cards do mesmo tamanho (4:5), lado a lado, como a grade da Dior.
    --foco escolhe o que fica no quadro quando o vídeo é mais alto que o card. */
-.videos { padding: 0 0 clamp(72px, 10vw, 140px); }
+.videos { padding: 0 0 var(--secao); }
 .videos__grade { display: grid; gap: clamp(10px, 1.5vw, 28px); }
 @media (min-width: 750px) { .videos__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .video { position: relative; overflow: hidden; background: var(--fundo-2); aspect-ratio: 4 / 5; }
@@ -373,9 +385,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* =========================================================
    GRADE DO INSTAGRAM
    ========================================================= */
-.insta { padding: 0 0 clamp(72px, 10vw, 140px); }
+.insta { padding: 0 0 var(--secao); }
 .insta__topo { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
-.insta__grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.insta__grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } /* mesma calha do acordeão */
 .insta__item { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--fundo-2); }
 .insta__item img, .insta__item svg { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease), opacity .4s; }
 .insta__item:hover img { transform: scale(1.04); opacity: .9; }
@@ -384,7 +396,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* =========================================================
    COLEÇÕES ANTERIORES — estante de revistas em cinza
    ========================================================= */
-.anteriores { padding: 0 0 clamp(72px, 10vw, 140px); }
+.anteriores { padding: 0 0 var(--secao); }
 .anteriores__topo { margin-bottom: 22px; display: grid; gap: 8px; }
 .anteriores__estante { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
 .revista { display: grid; gap: 12px; }
