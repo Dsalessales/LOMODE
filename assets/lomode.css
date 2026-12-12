@@ -235,7 +235,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* Painel como página de revista: o fólio ("Pág. 01 — Blusa") no topo; nome, preço e link juntos no pé, como legenda.
    O vazio fica num campo só, acima do nome. */
 .faixa__info > div:first-child { display: contents; }
-.faixa__nome { font-family: var(--serif); font-weight: 400; font-size: var(--tipo-peca); line-height: 1.02; letter-spacing: -.015em; margin-top: auto; }
+.faixa__nome { font-family: var(--serif); font-weight: 400; font-size: var(--tipo-peca); line-height: 1.02; letter-spacing: -.015em; margin-top: auto; text-wrap: balance; } /* linhas equilibradas: sem palavra sozinha na última linha */
 .faixa__linha { margin-top: 16px; font-size: var(--tipo-texto); line-height: 1.75; font-weight: 300; max-width: 34ch; opacity: .85; }
 .faixa__dados { display: grid; gap: 0; justify-items: start; margin-top: clamp(28px, 2.7778vw, 40px); }
 .faixa__dados .link-linha { margin-top: 24px; } /* a ação separada do par preço + estoque */
