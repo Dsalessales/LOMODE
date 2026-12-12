@@ -757,9 +757,18 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 }
 @media (max-width: 989px) { .template-product .rodape { padding-bottom: 110px; } }
 
-/* revelação suave ao rolar */
-.js .surge { opacity: 0; transform: translateY(18px); transition: opacity .9s var(--ease-suave), transform .9s var(--ease); }
+/* revelação suave ao rolar: 8 px, 0,7 s (0,6 s no celular), uma curva só.
+   Garantia: se o JS não rodar, uma animação do próprio CSS mostra tudo aos 3 s;
+   quando o JS assume (classe .surgir no <html>), quem revela é a rolagem. */
+.js .surge {
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.22, 1, .36, 1);
+  animation: surge-garantia 0s 3s forwards;
+}
+.js.surgir .surge { animation: none; }
 .js .surge.visto { opacity: 1; transform: none; }
+@keyframes surge-garantia { to { opacity: 1; transform: none; } }
+@media (max-width: 749px) { .js .surge { transition-duration: .6s; } }
 @media (prefers-reduced-motion: reduce) {
   .js .surge, .js .peca__foto img.revelar { opacity: 1; transform: none; transition: none; }
   .faixa, .faixa__foto img, .faixa__conteudo { transition: none !important; }

@@ -343,6 +343,11 @@
 
   /* ---------- elementos que surgem ao rolar ---------- */
   const surgir = document.querySelectorAll('.surge, .revelar');
+  // se o JS chegou depois da garantia do CSS (3 s), tudo já está à vista: não esconde de novo
+  if (performance.now() > 2900) surgir.forEach((el) => el.classList.add('visto'));
+  doc.classList.add('surgir');
+  // o teclado chegou num elemento que ainda não surgiu (ex.: foto na borda de baixo da tela): ele aparece na hora
+  document.addEventListener('focusin', (e) => { const el = e.target.closest && e.target.closest('.surge, .revelar'); if (el) el.classList.add('visto'); });
   if ('IntersectionObserver' in window && !reduzir) {
     const io = new IntersectionObserver((entradas) => {
       entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } });
