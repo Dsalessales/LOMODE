@@ -14,7 +14,7 @@
             <li class="manifesto__passo" {{ block.shopify_attributes }}>
               <span class="manifesto__passo-num">{%- render 'numero-pagina', n: forloop.index -%}</span>
               <span class="rotulo">{{ block.settings.titulo }}</span>
-              <span class="texto" style="font-size: 14.5px;">{{ block.settings.texto }}</span>
+              <span class="texto">{{ block.settings.texto }}</span>
             </li>
           {%- endfor -%}
         </ol>
