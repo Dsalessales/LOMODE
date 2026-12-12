@@ -106,6 +106,11 @@ main:focus { outline: none; }
 /* durante a virada, uma película transparente segura toques e cliques (a folha ainda cobre a tela) */
 .entrada__pelicula { position: fixed; inset: 0; z-index: 102; background: transparent; }
 .sem-entrada .entrada, .no-js .entrada { display: none; }
+/* garantia (item 7.1): se o JS da abertura não assumir, a própria capa sai aos 6 s — o site nunca fica bloqueado.
+   Quando o lomode.js assume, ele marca a capa com .js-assumiu e quem conduz a saída é a virada. */
+.entrada { animation: entrada-garantia .4s ease 6s forwards; }
+.entrada.js-assumiu { animation: none; }
+@keyframes entrada-garantia { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 .entrada__folha {
   position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d;
   transition: transform 1.05s cubic-bezier(.55, .05, .3, 1);

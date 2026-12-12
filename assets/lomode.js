@@ -8,7 +8,14 @@
 
   /* ---------- tela de carregamento: L → LOMODE → página vira ---------- */
   const entrada = document.querySelector('[data-entrada]');
-  if (entrada && !doc.classList.contains('sem-entrada')) {
+  /* garantia (item 7.1): se este arquivo chegou tarde e o CSS já dispensou a capa (ou está a ponto de dispensar),
+     a capa não volta — sai de vez, sem virada. */
+  if (entrada && !doc.classList.contains('sem-entrada') && (performance.now() > 5600 || getComputedStyle(entrada).visibility === 'hidden')) {
+    entrada.remove();
+    try { sessionStorage.setItem('lomode-entrada', '1'); } catch (e) {}
+  }
+  if (entrada && entrada.isConnected && !doc.classList.contains('sem-entrada')) {
+    entrada.classList.add('js-assumiu'); // daqui em diante a abertura é conduzida pelo JS (a garantia do CSS desliga)
     const inicio = performance.now();
     const minimo = reduzir ? 600 : 2000; // L sozinho → LOMODE se forma → linha da coleção
     const yInicial = window.scrollY;
