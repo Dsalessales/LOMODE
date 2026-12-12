@@ -80,7 +80,7 @@
       f.addEventListener('mouseenter', () => {
         if (celular() || !window.matchMedia('(hover: hover)').matches) return;
         clearTimeout(espera);
-        espera = setTimeout(() => abrir(f), 140);
+        espera = setTimeout(() => abrir(f), 60);
       });
       f.addEventListener('mouseleave', () => clearTimeout(espera));
     });
@@ -94,7 +94,7 @@
     const fotos = [...card.querySelectorAll('.iris__foto')];
     if (fotos.length < 2 || reduzir) return;
     const intervalo = Math.max(1000, parseInt(card.dataset.irisIntervalo, 10) || 2000);
-    const ABRIR = 1200; // duração do círculo (igual ao CSS)
+    const ABRIR = 850; // duração do círculo (igual ao CSS)
     const pontos = [[72, 28], [28, 70], [50, 50], [80, 78], [22, 24], [60, 62]];
     let i = 0, n = 0, relogio = null, visivel = false;
     card.classList.add('iris-pronto');

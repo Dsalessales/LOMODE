@@ -188,9 +188,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   --cor: var(--faixa-1);
   position: relative; flex: 0 0 76px; min-width: 0; overflow: hidden;
   background: var(--cor); color: var(--tinta-faixa, var(--tinta));
-  /* abertura das faixas: movimento longo e macio, que acelera e desacelera (editorial) */
-  --acordeao-tempo: 1s;
-  --acordeao-curva: cubic-bezier(.7, 0, .2, 1);
+  /* abertura das faixas: ritmo da referência Nº 074 — rápida (~0,7 s) e desacelerando no fim */
+  --acordeao-tempo: .7s;
+  --acordeao-curva: cubic-bezier(.22, 1, .36, 1);
   transition: flex-basis var(--acordeao-tempo) var(--acordeao-curva), flex-grow var(--acordeao-tempo) var(--acordeao-curva), filter var(--tempo-cinza) ease;
   transition-delay: 0s, 0s, calc(var(--i, 0) * 140ms);
 }
@@ -213,8 +213,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   min-width: calc(min(100vw, var(--larg)) - 2 * var(--margem) - var(--fechadas, 4) * 82px);
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
-/* o conteúdo só aparece quando a faixa já abriu boa parte */
-.faixa.aberta .faixa__conteudo { opacity: 1; pointer-events: auto; transition: opacity .6s ease .45s; }
+/* o texto aparece já durante a abertura */
+.faixa.aberta .faixa__conteudo { opacity: 1; pointer-events: auto; transition: opacity .45s ease .12s; }
 .faixa__info {
   display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
   padding: clamp(22px, 2.6vw, 40px);
@@ -227,9 +227,10 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__foto { position: relative; display: block; overflow: hidden; background: rgba(0,0,0,.06); }
 .faixa__foto img, .faixa__foto svg {
   width: 100%; height: 100%; object-fit: cover;
-  transform: scale(1.12); transition: transform 1.8s cubic-bezier(.16, 1, .3, 1), filter var(--tempo-cinza) ease;
+  transform: scale(1.08); clip-path: inset(0 0 0 100%);
+  transition: transform 1.2s cubic-bezier(.16, 1, .3, 1), clip-path .7s cubic-bezier(.22, 1, .36, 1) .05s, filter var(--tempo-cinza) ease;
 }
-.faixa.aberta .faixa__foto img { transform: scale(1); }
+.faixa.aberta .faixa__foto img, .faixa.aberta .faixa__foto svg { transform: scale(1); clip-path: inset(0 0 0 0); } /* a foto entra deslizando da direita */
 .faixa__foto:hover img { transform: scale(1.02); }
 
 /* peça esgotada: tudo em cinza, com a mesma regra do resto do site */
@@ -353,7 +354,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .video--colecao.iris-pronto .iris__foto.entrando.abre {
   clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
   transform: scale(1);
-  transition: clip-path 1.2s cubic-bezier(.77, 0, .18, 1), transform 1.8s cubic-bezier(.16, 1, .3, 1);
+  transition: clip-path .85s cubic-bezier(.65, 0, .35, 1), transform 1.4s cubic-bezier(.16, 1, .3, 1);
 }
 @media (prefers-reduced-motion: reduce) { .video--imagem img { animation: none; } }
 
