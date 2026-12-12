@@ -16,7 +16,8 @@
             {%- assign video = block.settings.video -%}
             <figure class="video{% if video == blank %} video--imagem{% endif %} surge" style="--foco: {{ foco }}%;" {{ block.shopify_attributes }}>
               {%- if video != blank -%}
-                {{ video | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, preload: 'metadata', image_size: '1200x', class: 'video__arquivo' }}
+                {%- comment -%} item 7.4: sem autoplay — o JS toca (e só então baixa) quando o card se aproxima da tela, depois da abertura; até lá fica a imagem de capa do vídeo {%- endcomment -%}
+                {{ video | video_tag: autoplay: false, loop: true, muted: true, controls: false, playsinline: true, preload: 'none', image_size: '1200x', class: 'video__arquivo' }}
               {%- elsif block.settings.imagem != blank -%}
                 {{ block.settings.imagem | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '600, 900, 1200', sizes: '(min-width: 750px) 33vw, 100vw' }}
               {%- else -%}

@@ -96,8 +96,12 @@
       const espera = pular ? 0 : Math.max(0, minimo - (performance.now() - inicio));
       relogio = setTimeout(executar, espera);
     };
-    if (document.readyState === 'complete') agendar();
-    else window.addEventListener('load', agendar, { once: true });
+    /* item 7.4: a virada espera só a primeira tela — a foto da página aberta e as fontes —, não a home inteira */
+    const primeiraFoto = document.querySelector('.faixa.aberta .faixa__foto img');
+    Promise.all([
+      primeiraFoto && primeiraFoto.decode ? primeiraFoto.decode().catch(() => {}) : Promise.resolve(),
+      document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
+    ]).then(agendar);
     setTimeout(executar, 5000); // nunca segura o site mais que isso
     // toque, clique, rolagem ou tecla adiantam a virada: o que falta do L → LOMODE acelera 4× e a página vira
     const eventos = ['pointerdown', 'wheel', 'touchstart', 'keydown'];
@@ -171,6 +175,38 @@
       });
     };
     let espera;
+    /* item 7.4: fotos das páginas. A da página aberta já vem carregando com prioridade alta; as outras guardam o
+       endereço em data-src/data-srcset e entram numa fila, uma de cada vez, depois que ela está pronta.
+       A página que a pessoa vai abrir (mouse em cima, foco ou toque) passa na frente da fila com prioridade alta.
+       Ao abrir, espera a foto: com o mouse até 1,5 s (a página só abre com a foto); com toque ou teclado até 450 ms.
+       Se ainda assim não chegou (conexão muito lenta), a página abre e a foto aparece suave quando chegar. */
+    const fotoDe = (f) => f.querySelector('.faixa__foto img');
+    const prepararFoto = (f, urgente) => {
+      const im = fotoDe(f);
+      if (!im) return Promise.resolve();
+      if (urgente) im.fetchPriority = 'high';
+      if (!im._pronta) {
+        if (im.dataset.srcset) { im.srcset = im.dataset.srcset; delete im.dataset.srcset; }
+        if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; }
+        im._pronta = (im.decode ? im.decode() : Promise.resolve()).catch(() => {});
+      }
+      return im._pronta;
+    };
+    const fotoPronta = (f) => { const im = fotoDe(f); return !im || (im.complete && im.naturalWidth > 0 && !im.dataset.src); };
+    const garantirFoto = (f, max) => Promise.race([prepararFoto(f, true), new Promise((r) => setTimeout(r, max))]);
+    // abriu antes de a foto chegar: ela fica invisível e aparece em 0,4 s quando estiver pronta
+    const revelarQuandoChegar = (f) => {
+      const im = fotoDe(f);
+      if (!im || fotoPronta(f)) return;
+      im.style.opacity = '0';
+      prepararFoto(f, true).then(() => {
+        im.style.opacity = '';
+        if (!reduzir && im.animate) im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease' });
+      });
+    };
+    const fila = faixas.filter((f) => !f.classList.contains('aberta'));
+    const proximaDaFila = () => { const f = fila.shift(); if (f) prepararFoto(f).then(proximaDaFila); };
+    prepararFoto(faixas.find((f) => f.classList.contains('aberta')) || faixas[0], true).then(proximaDaFila);
     /* celular: a faixa tocada fica embaixo do dedo enquanto a de cima fecha e ela abre (sem puxão).
        Só se ela estiver no terço de baixo da tela é que desliza até o topo, junto com a abertura e na mesma curva. */
     const TOPO_LIVRE = 72;
@@ -230,9 +266,13 @@
     };
     faixas.forEach((f) => {
       const aba = f.querySelector('.faixa__aba');
-      aba && aba.addEventListener('click', () => {
-        const y0 = f.getBoundingClientRect().top;
+      aba && aba.addEventListener('focus', () => prepararFoto(f, true));
+      aba && aba.addEventListener('pointerdown', () => prepararFoto(f, true), { passive: true });
+      aba && aba.addEventListener('click', async () => {
         const teclado = aba.matches(':focus-visible'); // aberta pelo teclado (Enter/Espaço)
+        if (!fotoPronta(f)) await garantirFoto(f, 450);
+        revelarQuandoChegar(f);
+        const y0 = f.getBoundingClientRect().top;
         trocar(f);
         if (empilhado()) acompanhar(f, y0);
         // a aba some ao abrir: o foco do teclado passa para o nome da peça, sem rolar a página
@@ -241,7 +281,13 @@
       f.addEventListener('mouseenter', () => {
         if (empilhado() || !window.matchMedia('(hover: hover)').matches) return;
         clearTimeout(espera);
-        espera = setTimeout(() => { if (!f.classList.contains('aberta')) trocar(f); }, 150); // intenção: passar o mouse de passagem não abre a faixa
+        prepararFoto(f, true); // já começa a buscar a foto durante a espera de 150 ms
+        espera = setTimeout(async () => {
+          if (f.classList.contains('aberta')) return;
+          if (!fotoPronta(f)) { await garantirFoto(f, 1500); if (!f.matches(':hover') || f.classList.contains('aberta')) return; }
+          revelarQuandoChegar(f);
+          trocar(f);
+        }, 150); // intenção: passar o mouse de passagem não abre a faixa
       });
       f.addEventListener('mouseleave', () => clearTimeout(espera));
     });
@@ -254,6 +300,20 @@
       doc.classList.remove('ancorando'); doc.style.scrollBehavior = '';
     });
   });
+
+  /* ---------- vídeos em loop (item 7.4): só baixam e tocam perto da tela, e só depois da abertura ----------
+     Assim não disputam a conexão com a primeira tela. Fora da tela, pausam. */
+  const videos = [...document.querySelectorAll('video.video__arquivo')];
+  if (videos.length) {
+    const tocar = (v) => { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    const comecar = () => {
+      if (!('IntersectionObserver' in window)) { videos.forEach(tocar); return; }
+      const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? tocar(e.target) : e.target.pause())), { rootMargin: '200px 0px' });
+      videos.forEach((v) => io.observe(v));
+    };
+    if (document.querySelector('[data-entrada]')) document.addEventListener('lomode:livre', comecar, { once: true });
+    else comecar();
+  }
 
   /* ---------- card da coleção: fotos trocam sozinhas, abrindo em íris ----------
      Cada foto fica o "intervalo" inteira na tela; a próxima abre num círculo
