@@ -170,6 +170,12 @@
       },
       {
         "type": "text",
+        "id": "tiktok_usuario",
+        "label": "Usuário do TikTok (sem @)",
+        "info": "Opcional. Aparece no rodapé, em Siga-nos."
+      },
+      {
+        "type": "text",
         "id": "whatsapp_numero",
         "label": "WhatsApp da marca (só números, com DDD)"
       },

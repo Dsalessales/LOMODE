@@ -5,10 +5,40 @@
     "footer": {
       "type": "footer",
       "settings": {
-        "titulo_marca": "LOMODE",
-        "texto": "<p>Roupa autoral em coleções limitadas. Cada peça, uma página.</p>"
-      }
+        "titulo_news": "Receba a próxima coleção antes de todo mundo",
+        "pais": "Brasil (Português)"
+      },
+      "blocks": {
+        "col-lomode": {
+          "type": "coluna",
+          "settings": {
+            "titulo": "A LOMODE",
+            "padrao": "lomode"
+          }
+        },
+        "col-atend": {
+          "type": "coluna",
+          "settings": {
+            "titulo": "Atendimento",
+            "padrao": "atendimento"
+          }
+        },
+        "col-legal": {
+          "type": "coluna",
+          "settings": {
+            "titulo": "Informações legais",
+            "padrao": "legal"
+          }
+        }
+      },
+      "block_order": [
+        "col-lomode",
+        "col-atend",
+        "col-legal"
+      ]
     }
   },
-  "order": ["footer"]
+  "order": [
+    "footer"
+  ]
 }

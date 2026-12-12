@@ -147,6 +147,15 @@
     document.addEventListener('visibilitychange', () => (document.hidden ? parar() : visivel && tocar()));
   });
 
+  /* ---------- rodapé: colunas abertas no desktop, sanfona no celular ---------- */
+  const colunas = [...document.querySelectorAll('[data-rodape-coluna]')];
+  if (colunas.length) {
+    const ajustar = () => colunas.forEach((c) => { c.open = !celular(); });
+    ajustar();
+    window.matchMedia('(max-width: 749px)').addEventListener('change', ajustar);
+    colunas.forEach((c) => c.querySelector('summary').addEventListener('click', (e) => { if (!celular()) e.preventDefault(); }));
+  }
+
   /* ---------- manifesto: as palavras acendem ao rolar ---------- */
   document.querySelectorAll('[data-manifesto]').forEach((el) => {
     const palavras = el.textContent.trim().split(/\s+/);
