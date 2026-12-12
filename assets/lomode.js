@@ -1,0 +1,347 @@
+/* =========================================================
+   LOMODE — comportamentos do tema
+   ========================================================= */
+(() => {
+  const doc = document.documentElement;
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const celular = () => window.matchMedia('(max-width: 749px)').matches;
+
+  /* ---------- tela de carregamento: L → LOMODE → página vira ---------- */
+  const entrada = document.querySelector('[data-entrada]');
+  if (entrada && !doc.classList.contains('sem-entrada')) {
+    const inicio = performance.now();
+    const minimo = reduzir ? 600 : 2100; // tempo para o L e o nome aparecerem
+    let foi = false;
+    const virar = () => {
+      if (foi) return;
+      foi = true;
+      const espera = Math.max(0, minimo - (performance.now() - inicio));
+      setTimeout(() => {
+        try { sessionStorage.setItem('lomode-entrada', '1'); } catch (e) {}
+        // plano B (sem WebGL, reduzir movimento ou algum erro): a virada simples em CSS
+        const simples = () => {
+          entrada.style.visibility = '';
+          entrada.classList.add('virar');
+          setTimeout(() => entrada.remove(), reduzir ? 450 : 1150);
+        };
+        if (!reduzir && window.LomodeFolha) {
+          window.LomodeFolha.virar(entrada)
+            .then(() => entrada.remove())
+            .catch((erro) => { console.warn('[LOMODE] folha 3D indisponível, usando a virada simples:', erro && erro.message); simples(); });
+        } else {
+          simples();
+        }
+      }, espera);
+    };
+    if (document.readyState === 'complete') virar();
+    else window.addEventListener('load', virar, { once: true });
+    setTimeout(virar, 5000); // nunca segura o site mais que isso
+  } else if (entrada) {
+    entrada.remove();
+  }
+
+  /* ---------- cabeçalho no estilo Dior ----------
+     topo: transparente · rolando: aparece com fundo · parou de rolar: some */
+  const cabecalho = document.querySelector('[data-cabecalho]');
+  if (cabecalho) {
+    const PAUSA = 900; // ms parado até a barra sumir
+    let relogio;
+    const noTopo = () => window.scrollY <= 10;
+    const ocupado = () => cabecalho.matches(':hover') || cabecalho.contains(document.activeElement);
+    const esconderDepois = () => {
+      clearTimeout(relogio);
+      if (noTopo()) return;
+      relogio = setTimeout(() => {
+        if (!noTopo() && !ocupado()) cabecalho.classList.add('escondido');
+      }, PAUSA);
+    };
+    const mostrar = () => {
+      cabecalho.classList.toggle('rolou', !noTopo());
+      cabecalho.classList.remove('escondido');
+      esconderDepois();
+    };
+    mostrar();
+    window.addEventListener('scroll', mostrar, { passive: true });
+    // mouse perto do topo ou foco do teclado trazem a barra de volta
+    window.addEventListener('mousemove', (e) => { if (e.clientY < 72) mostrar(); }, { passive: true });
+    cabecalho.addEventListener('focusin', mostrar);
+    cabecalho.addEventListener('mouseleave', esconderDepois);
+  }
+
+  /* ---------- acordeão das peças ---------- */
+  document.querySelectorAll('[data-acordeao]').forEach((acordeao) => {
+    const faixas = [...acordeao.querySelectorAll('.faixa')];
+    const abrir = (alvo) => {
+      faixas.forEach((f) => {
+        const aberta = f === alvo;
+        f.classList.toggle('aberta', aberta);
+        const aba = f.querySelector('.faixa__aba');
+        if (aba) aba.setAttribute('aria-expanded', aberta);
+        const conteudo = f.querySelector('.faixa__conteudo');
+        if (conteudo) conteudo.toggleAttribute('inert', !aberta);
+      });
+    };
+    let espera;
+    faixas.forEach((f) => {
+      const aba = f.querySelector('.faixa__aba');
+      aba && aba.addEventListener('click', () => {
+        abrir(f);
+        if (celular()) setTimeout(() => f.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'nearest' }), 380);
+      });
+      f.addEventListener('mouseenter', () => {
+        if (celular() || !window.matchMedia('(hover: hover)').matches) return;
+        clearTimeout(espera);
+        espera = setTimeout(() => abrir(f), 60);
+      });
+      f.addEventListener('mouseleave', () => clearTimeout(espera));
+    });
+    abrir(faixas.find((f) => f.classList.contains('aberta')) || faixas[0]);
+  });
+
+  /* ---------- card da coleção: fotos trocam sozinhas, abrindo em íris ----------
+     Cada foto fica o "intervalo" inteira na tela; a próxima abre num círculo
+     que nasce de um ponto diferente a cada troca. Pausa fora da tela. */
+  document.querySelectorAll('[data-iris]').forEach((card) => {
+    const fotos = [...card.querySelectorAll('.iris__foto')];
+    if (fotos.length < 2 || reduzir) return;
+    const intervalo = Math.max(1000, parseInt(card.dataset.irisIntervalo, 10) || 2000);
+    const ABRIR = 850; // duração do círculo (igual ao CSS)
+    const pontos = [[72, 28], [28, 70], [50, 50], [80, 78], [22, 24], [60, 62]];
+    let i = 0, n = 0, relogio = null, visivel = false;
+    card.classList.add('iris-pronto');
+    fotos[0].classList.add('atual');
+    // carrega as próximas fotos antes da vez delas
+    fotos.forEach((f) => f.setAttribute('loading', 'eager'));
+
+    let animando = false;
+    const proxima = () => {
+      relogio = null;
+      if (animando) return;
+      animando = true;
+      const atual = fotos[i];
+      i = (i + 1) % fotos.length;
+      const nova = fotos[i];
+      const [x, y] = pontos[n++ % pontos.length];
+      nova.style.setProperty('--x', x + '%');
+      nova.style.setProperty('--y', y + '%');
+      nova.classList.remove('abre');
+      nova.classList.add('entrando');
+      void nova.offsetWidth; // garante o estado inicial antes de animar
+      nova.classList.add('abre');
+      setTimeout(() => {
+        atual.classList.remove('atual');
+        nova.classList.remove('entrando', 'abre');
+        nova.classList.add('atual');
+        animando = false;
+        if (visivel) tocar();
+      }, ABRIR);
+    };
+    const tocar = () => { if (!relogio) relogio = setTimeout(proxima, intervalo); };
+    const parar = () => { clearTimeout(relogio); relogio = null; };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        visivel = e.isIntersecting;
+        visivel ? tocar() : parar();
+      }, { threshold: 0.25 }).observe(card);
+    } else { visivel = true; tocar(); }
+    document.addEventListener('visibilitychange', () => (document.hidden ? parar() : visivel && tocar()));
+  });
+
+  /* ---------- rodapé: colunas abertas no desktop, sanfona no celular ---------- */
+  const colunas = [...document.querySelectorAll('[data-rodape-coluna]')];
+  if (colunas.length) {
+    const ajustar = () => colunas.forEach((c) => { c.open = !celular(); });
+    ajustar();
+    window.matchMedia('(max-width: 749px)').addEventListener('change', ajustar);
+    colunas.forEach((c) => c.querySelector('summary').addEventListener('click', (e) => { if (!celular()) e.preventDefault(); }));
+  }
+
+  /* ---------- manifesto: as palavras acendem ao rolar ---------- */
+  document.querySelectorAll('[data-manifesto]').forEach((el) => {
+    const palavras = el.textContent.trim().split(/\s+/);
+    el.innerHTML = palavras.map((p) => `<span class="palavra">${p}</span>`).join(' ');
+    const spans = [...el.querySelectorAll('.palavra')];
+    if (reduzir || !('IntersectionObserver' in window)) { spans.forEach((s) => s.classList.add('vista')); return; }
+    const io = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => {
+        if (!e.isIntersecting) return;
+        spans.forEach((s, i) => setTimeout(() => s.classList.add('vista'), i * 70));
+        io.disconnect();
+      });
+    }, { threshold: .4 });
+    io.observe(el);
+  });
+
+  /* ---------- elementos que surgem ao rolar ---------- */
+  const surgir = document.querySelectorAll('.surge, .revelar');
+  if ('IntersectionObserver' in window && !reduzir) {
+    const io = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    surgir.forEach((el) => io.observe(el));
+  } else surgir.forEach((el) => el.classList.add('visto'));
+
+  /* ---------- Receba a próxima coleção: e-mail ou WhatsApp ---------- */
+  document.querySelectorAll('[data-form-edicao]').forEach((bloco) => {
+    const botoes = bloco.querySelectorAll('[data-opcao]');
+    const forms = bloco.querySelectorAll('[data-canal]');
+    botoes.forEach((b) => b.addEventListener('click', () => {
+      botoes.forEach((x) => x.setAttribute('aria-pressed', x === b));
+      forms.forEach((f) => { f.hidden = f.dataset.canal !== b.dataset.opcao; });
+      const campo = bloco.querySelector(`[data-canal="${b.dataset.opcao}"] input:not([type=hidden])`);
+      campo && campo.focus({ preventScroll: true });
+    }));
+    // depois do envio, mostra a carta do editor no canal que foi usado
+    const enviado = [...forms].find((f) => f.querySelector('.carta-editor'));
+    if (enviado) {
+      botoes.forEach((x) => x.setAttribute('aria-pressed', x.dataset.opcao === enviado.dataset.canal));
+      forms.forEach((f) => { f.hidden = f !== enviado; });
+    }
+    const zap = bloco.querySelector('[data-canal="whatsapp"]');
+    if (zap && zap.querySelector('input[type=tel]')) {
+      const numero = zap.querySelector('input[type=tel]');
+      const corpo = zap.querySelector('[data-corpo]');
+      const erro = zap.querySelector('[data-erro]');
+      numero.addEventListener('input', () => {
+        const d = numero.value.replace(/\D/g, '').slice(0, 11);
+        numero.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`
+          : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+        erro.hidden = true;
+      });
+      zap.addEventListener('submit', (ev) => {
+        const d = numero.value.replace(/\D/g, '');
+        if (d.length < 10) { ev.preventDefault(); erro.hidden = false; numero.focus(); return; }
+        corpo.value = `Receba a próxima coleção — WhatsApp: ${numero.value}`;
+      });
+    }
+  });
+
+  /* ---------- contagem da sacola ---------- */
+  const atualizarSacola = (quantidade) => {
+    document.querySelectorAll('[data-contagem-sacola]').forEach((c) => { c.textContent = quantidade; });
+    const link = document.querySelector('.cabecalho__sacola');
+    if (link) { link.classList.remove('pulsa'); void link.offsetWidth; link.classList.add('pulsa'); }
+  };
+  const aviso = document.querySelector('[data-aviso-sacola]');
+  let avisoTempo;
+  const mostrarAviso = (texto) => {
+    if (!aviso) return;
+    aviso.querySelector('[data-aviso-texto]').textContent = texto;
+    aviso.hidden = false;
+    clearTimeout(avisoTempo);
+    avisoTempo = setTimeout(() => { aviso.hidden = true; }, 4200);
+  };
+
+  /* ---------- página da peça: tamanho, preço e adicionar ---------- */
+  const moeda = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: window.LOMODE_MOEDA || 'BRL' });
+  document.querySelectorAll('[data-peca]').forEach((peca) => {
+    const dados = peca.querySelector('[data-variantes]');
+    if (!dados) return;
+    const form = peca.querySelector('[data-form-peca]');
+    if (!form) return;
+    const variantes = JSON.parse(dados.textContent);
+    const idInput = form.querySelector('input[name="id"]');
+    const botoes = peca.querySelectorAll('[data-adicionar]');
+    const preco = peca.querySelector('[data-preco]');
+    const restantes = peca.querySelector('[data-restantes]');
+
+    const selecionadas = () => [...peca.querySelectorAll('[data-opcao-grupo]')].map((g) => {
+      const marcado = g.querySelector('input:checked');
+      return marcado ? marcado.value : null;
+    });
+    const semOpcoes = !peca.querySelector('[data-opcao-grupo]');
+    const atual = () => {
+      // peça sem tamanhos/cores: só existe a variante padrão
+      if (semOpcoes) return variantes.find((v) => v.available) || variantes[0] || null;
+      const opcoes = selecionadas();
+      if (opcoes.includes(null)) return null;
+      return variantes.find((v) => v.options.every((o, i) => o === opcoes[i])) || null;
+    };
+    const marcarIndisponiveis = () => {
+      // risca os tamanhos esgotados considerando as outras opções já escolhidas
+      const grupos = [...peca.querySelectorAll('[data-opcao-grupo]')];
+      const opcoes = selecionadas();
+      grupos.forEach((g, gi) => {
+        g.querySelectorAll('.tamanho').forEach((t) => {
+          const valor = t.querySelector('input').value;
+          const existe = variantes.some((v) => v.available && v.options[gi] === valor &&
+            v.options.every((o, i) => i === gi || opcoes[i] === null || o === opcoes[i]));
+          t.classList.toggle('indisponivel', !existe);
+        });
+      });
+    };
+    const atualizar = () => {
+      marcarIndisponiveis();
+      const v = atual();
+      botoes.forEach((b) => {
+        b.classList.remove('adicionado');
+        if (!v) { b.disabled = true; b.textContent = b.dataset.textoEscolher; }
+        else if (!v.available) { b.disabled = true; b.textContent = semOpcoes ? 'Esgotado' : 'Tamanho esgotado'; }
+        else { b.disabled = false; b.textContent = b.dataset.textoAdicionar; }
+      });
+      if (!v) return;
+      idInput.value = v.id;
+      if (preco) preco.innerHTML = (v.compare_at_price > v.price ? `<s>${moeda(v.compare_at_price)}</s>` : '') + moeda(v.price);
+      if (restantes && v.inventory_management === 'shopify') {
+        const onde = semOpcoes ? '' : ' neste tamanho';
+        restantes.textContent = v.available ? `${v.inventory_quantity > 0 ? v.inventory_quantity : ''} ${v.inventory_quantity === 1 ? 'unidade' : 'unidades'}${onde}`.trim() : `Esgotado${onde}`;
+      }
+      if (semOpcoes) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set('variant', v.id);
+      window.history.replaceState({}, '', url);
+    };
+    peca.querySelectorAll('[data-opcao-grupo] input').forEach((i) => i.addEventListener('change', atualizar));
+    atualizar();
+
+    const adicionar = async (botao) => {
+      const v = atual();
+      if (!v || !v.available) return;
+      botoes.forEach((b) => { b.disabled = true; });
+      try {
+        const r = await fetch(`${window.Shopify && Shopify.routes ? Shopify.routes.root : '/'}cart/add.js`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ items: [{ id: v.id, quantity: 1 }] })
+        });
+        const resposta = await r.json();
+        if (!r.ok) throw new Error(resposta.description || 'Não foi possível adicionar.');
+        const sacola = await fetch(`${window.Shopify && Shopify.routes ? Shopify.routes.root : '/'}cart.js`).then((x) => x.json());
+        atualizarSacola(sacola.item_count);
+        botoes.forEach((b) => { b.classList.add('adicionado'); b.textContent = 'Adicionado ✓'; });
+        mostrarAviso(`${peca.dataset.nome} adicionado à sacola`);
+        setTimeout(atualizar, 2600);
+      } catch (e) {
+        mostrarAviso(e.message);
+        atualizar();
+      }
+    };
+    form.addEventListener('submit', (ev) => { ev.preventDefault(); adicionar(); });
+    const botaoCelular = peca.querySelector('.peca__barra-celular [data-adicionar]');
+    botaoCelular && botaoCelular.addEventListener('click', () => adicionar());
+
+    // barra fixa no celular aparece quando o botão principal sai da tela
+    const barra = peca.querySelector('.peca__barra-celular');
+    const principal = form.querySelector('[data-adicionar]');
+    if (barra && principal && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => barra.classList.toggle('visivel', !e.isIntersecting && e.boundingClientRect.top < 0))
+        .observe(principal);
+    }
+  });
+
+  /* ---------- guia de medidas ---------- */
+  document.querySelectorAll('[data-abre-janela]').forEach((b) => {
+    const janela = document.getElementById(b.dataset.abreJanela);
+    if (!janela) return;
+    b.addEventListener('click', () => janela.showModal());
+    janela.addEventListener('click', (ev) => { if (ev.target === janela) janela.close(); });
+  });
+
+  /* ---------- sacola: botões de quantidade ---------- */
+  document.querySelectorAll('[data-qtd]').forEach((box) => {
+    const input = box.querySelector('input');
+    box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      input.value = Math.max(0, Number(input.value) + Number(b.dataset.passo));
+      input.form.requestSubmit ? input.form.requestSubmit() : input.form.submit();
+    }));
+  });
+})();
