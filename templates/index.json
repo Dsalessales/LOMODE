@@ -151,7 +151,8 @@
         "rotulo": "Lista da próxima coleção",
         "titulo": "Receba a próxima coleção",
         "texto": "<p>Avisamos quando a próxima coleção abrir. Escolha por onde prefere receber.</p>"
-      }
+      },
+      "disabled": true
     }
   },
   "order": [

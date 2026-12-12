@@ -11,7 +11,7 @@
 <footer class="rodape">
   <div class="rodape__cartao">
     <div class="rodape__topo">
-      <div class="rodape__news">
+      <div class="rodape__news" id="rodape-lista">
         <p class="rodape__titulo">{{ section.settings.titulo_news }}</p>
         {%- render 'form-proxima-edicao', id: 'rodape' -%}
       </div>
@@ -35,7 +35,6 @@
                     {%- if settings.colecao_edicao != blank -%}
                       <li><a href="{{ settings.colecao_edicao.url }}">Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — {{ settings.edicao_titulo }}{% endif %}</a></li>
                     {%- endif -%}
-                    <li><a href="{{ routes.root_url }}#proxima-edicao">Receba a próxima coleção</a></li>
                   {%- when 'atendimento' -%}
                     {%- if zap != blank -%}<li><a href="https://wa.me/55{{ zap }}" target="_blank" rel="noopener">WhatsApp</a></li>{%- endif -%}
                     {%- assign email = settings.email_contato | default: shop.email -%}
@@ -96,7 +95,7 @@
         {
           "type": "select", "id": "padrao", "label": "Links padrão",
           "options": [
-            { "value": "lomode", "label": "A LOMODE (sobre, coleção, lista)" },
+            { "value": "lomode", "label": "A LOMODE (sobre, coleção)" },
             { "value": "atendimento", "label": "Atendimento (WhatsApp, e-mail, medidas, trocas)" },
             { "value": "legal", "label": "Informações legais (políticas da loja)" }
           ],

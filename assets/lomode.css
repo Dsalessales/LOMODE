@@ -563,7 +563,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   font-family: var(--serif); font-size: 20px; line-height: 28px; font-weight: 400; color: var(--tinta);
   letter-spacing: 0; text-transform: none;
 }
-.rodape__news { display: grid; gap: 24px; align-content: start; max-width: 440px; }
+.rodape__news { display: grid; gap: 24px; align-content: start; max-width: 440px; scroll-margin-top: 120px; }
 .rodape__news .rodape__titulo { max-width: 24ch; }
 /* formulário em caixa, como na Dior: campo com borda + botão escuro */
 .rodape .form-edicao { gap: 14px; }
