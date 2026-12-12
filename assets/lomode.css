@@ -236,12 +236,15 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   position: relative; flex: 0 0 var(--faixa); min-width: 0; overflow: hidden;
   background: var(--cor); color: var(--tinta-faixa, var(--tinta));
   /* abertura das faixas: ritmo da referência Nº 074 — rápida (~0,7 s) e desacelerando no fim */
-  --acordeao-tempo: .7s;
-  --acordeao-curva: cubic-bezier(.22, 1, .36, 1);
+  /* Etapa 3 · item 4: a página abre e fecha em 0,6 s na curva de deslocamento (entra e sai devagar, sem tranco) */
+  --acordeao-tempo: .6s;
+  --acordeao-curva: cubic-bezier(.65, 0, .35, 1);
   transition: flex-basis var(--acordeao-tempo) var(--acordeao-curva), flex-grow var(--acordeao-tempo) var(--acordeao-curva), filter var(--tempo-cinza) ease;
   transition-delay: 0s, 0s, calc(var(--i, 0) * 140ms);
 }
 .faixa.escura { --tinta-faixa: var(--fundo); }
+/* com JS no desktop, as larguras são conduzidas por uma única animação (lomode.js); aqui fica só a transição do cinza */
+.acordeao.js-larguras .faixa { transition: filter var(--tempo-cinza) ease; transition-delay: calc(var(--i, 0) * 140ms); }
 .faixa { scroll-margin-top: calc(var(--topo) + 8px); }
 .faixa.aberta { flex: 1 1 0; }
 .faixa__aba {
@@ -259,10 +262,29 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   position: absolute; inset: 0; display: grid; grid-template-columns: minmax(300px, 1fr) min(60%, calc(var(--alt-acordeao) * .8), calc(100% - 300px));
   /* 0,8 : 1,2 (a foto com 60%); em telas largas a foto para no formato 4:5 dela, para preencher a área sem cortar a cabeça */
   min-width: calc(100cqw - var(--fechadas, 4) * (var(--faixa) + 6px)); /* largura final da página aberta */
-  opacity: 0; transition: opacity .3s ease; pointer-events: none;
+  opacity: 0; transition: opacity .12s ease; pointer-events: none; /* fechar: o texto some antes de a página encolher de forma visível */
 }
 /* o texto aparece já durante a abertura */
-.faixa.aberta .faixa__conteudo { opacity: 1; pointer-events: auto; transition: opacity .45s ease .12s; }
+.faixa.aberta .faixa__conteudo { opacity: 1; pointer-events: auto; transition: opacity .15s ease; }
+/* Etapa 3 · item 4 — ordem de leitura do painel aberto: a foto entra primeiro (pela direita);
+   depois fólio, nome, linha, o par preço + estoque e o link, com 60 ms entre eles.
+   Só opacidade e 6 px; cada elemento termina na opacidade que já tinha (cores intactas). */
+@keyframes lomode-painel { from { opacity: 0; transform: translateY(6px); } }
+.faixa.aberta .faixa__info .rotulo,
+.faixa.aberta .faixa__nome,
+.faixa.aberta .faixa__linha,
+.faixa.aberta .faixa__preco,
+.faixa.aberta .faixa__restantes,
+.faixa.aberta .faixa__dados .link-linha {
+  animation: lomode-painel .45s cubic-bezier(.22, 1, .36, 1) var(--atraso, .4s) both;
+}
+/* o texto entra depois que metade da foto já apareceu */
+.faixa.aberta .faixa__nome { --atraso: .46s; }
+.faixa.aberta .faixa__linha { --atraso: .52s; }
+.faixa.aberta .faixa__preco,
+.faixa.aberta .faixa__restantes,
+.faixa.aberta .faixa__dados .rotulo { --atraso: .58s; }
+.faixa.aberta .faixa__dados .link-linha { --atraso: .64s; }
 .faixa__info {
   display: flex; flex-direction: column; justify-content: flex-start; gap: 0;
   padding: clamp(24px, 2.7778vw, 40px);
@@ -279,10 +301,15 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .faixa__foto { position: relative; display: block; overflow: hidden; background: rgba(0,0,0,.06); }
 .faixa__foto img, .faixa__foto svg {
   width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; /* preenche a área; se a foto for mais alta que a área, o corte sai de baixo, não da cabeça */
-  transform: scale(1.08); clip-path: inset(0 0 0 100%);
-  transition: transform 1.2s cubic-bezier(.16, 1, .3, 1), clip-path .7s cubic-bezier(.22, 1, .36, 1) .05s, filter var(--tempo-cinza) ease;
+  /* Etapa 3 · item 4: a própria abertura da página revela a foto (sem vão vazio na troca);
+     ela chega primeiro e assenta de 1,05 para 1. Ao fechar, sai mais rápido. */
+  transform: scale(1.05);
+  transition: transform .3s cubic-bezier(.65, 0, .35, 1), filter var(--tempo-cinza) ease;
 }
-.faixa.aberta .faixa__foto img, .faixa.aberta .faixa__foto svg { transform: scale(1); clip-path: inset(0 0 0 0); } /* a foto entra deslizando da direita */
+.faixa.aberta .faixa__foto img, .faixa.aberta .faixa__foto svg {
+  transform: scale(1);
+  transition: transform .9s cubic-bezier(.22, 1, .36, 1), filter var(--tempo-cinza) ease;
+}
 .faixa__foto:hover img { transform: scale(1.02); }
 
 /* peça esgotada: tudo em cinza, com a mesma regra do resto do site */
@@ -295,7 +322,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 @media (max-width: 749px) {
   .drop { padding-top: 24px; }
   .drop__topo { flex-direction: column; align-items: flex-start; gap: 8px; padding-bottom: 20px; }
-  .acordeao { flex-direction: column; height: auto; gap: 6px; }
+  .acordeao { flex-direction: column; height: auto; gap: 6px; overflow-anchor: none; }
   .faixa, .faixa.aberta { flex: none; transition: filter var(--tempo-cinza) ease; transition-delay: calc(var(--i, 0) * 140ms); }
   .faixa__aba {
     position: relative; inset: auto; height: 58px; flex-direction: row; padding: 0 16px;
@@ -307,8 +334,13 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .faixa.aberta .faixa__aba { display: none; }
   .faixa__conteudo {
     position: relative; inset: auto; min-width: 0; grid-template-columns: 1fr; grid-template-rows: 0fr;
-    opacity: 1; transition: grid-template-rows .7s var(--ease);
+    opacity: 1; transition: grid-template-rows .55s cubic-bezier(.65, 0, .35, 1); /* celular: um pouco mais rápido que o desktop */
   }
+  /* celular: o texto do painel chega 20% mais cedo */
+  .faixa.aberta .faixa__info .rotulo { --atraso: .2s; }
+  .faixa.aberta .faixa__nome { --atraso: .25s; }
+  .faixa.aberta .faixa__preco, .faixa.aberta .faixa__restantes, .faixa.aberta .faixa__dados .rotulo { --atraso: .3s; }
+  .faixa.aberta .faixa__dados .link-linha { --atraso: .35s; }
   .faixa.aberta .faixa__conteudo { grid-template-rows: 1fr; }
   .faixa__conteudo > .faixa__dobra { overflow: hidden; min-height: 0; display: flex; flex-direction: column; }
   .faixa__foto { order: -1; aspect-ratio: 4 / 5; max-height: 64vh; }
@@ -686,4 +718,5 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 @media (prefers-reduced-motion: reduce) {
   .js .surge, .js .peca__foto img.revelar { opacity: 1; transform: none; transition: none; }
   .faixa, .faixa__foto img, .faixa__conteudo { transition: none !important; }
+  .faixa.aberta .faixa__info *, .faixa.aberta .faixa__dados * { animation: none !important; }
 }
