@@ -15,27 +15,14 @@
       <a class="link-linha" href="https://instagram.com/{{ usuario }}" target="_blank" rel="noopener">Siga @{{ usuario }} <span class="seta" aria-hidden="true">→</span></a>
     </div>
     {%- comment -%}
-      Colagem: a campanha (2ª foto) vem primeiro na ordem de leitura e de teclado; depois a ordem natural.
-      No celular isso dá "a foto grande de cada bloco primeiro"; o lugar na grade vem da classe do espaço (insta__item--N).
+      Ordem natural de leitura (1 a 6) no HTML, que é a do computador. No celular, o lomode.js põe a campanha (espaço 2)
+      em primeiro na leitura e no teclado; o lugar na grade vem da classe do espaço (insta__item--N), então nada se move na tela.
     {%- endcomment -%}
-    {%- liquid
-      assign total = section.blocks.size
-      if total == 6
-        assign ordem = '2,1,3,4,5,6' | split: ','
-      else
-        assign ordem = ''
-        for block in section.blocks
-          assign ordem = ordem | append: forloop.index | append: ','
-        endfor
-        assign ordem = ordem | split: ','
-      endif
-    -%}
+    {%- assign total = section.blocks.size -%}
     <div class="insta__grade{% if total == 6 %} insta__grade--colagem{% endif %}">
-      {%- for n in ordem -%}
+      {%- for block in section.blocks -%}
         {%- liquid
-          assign espaco = n | plus: 0
-          assign indice = espaco | minus: 1
-          assign block = section.blocks[indice]
+          assign espaco = forloop.index
           assign posicao = forloop.index
           assign estilo = ''
           assign foto = block.settings.imagem

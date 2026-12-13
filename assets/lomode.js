@@ -474,6 +474,20 @@
     io.observe(el);
   });
 
+  /* ---------- colagem do Instagram: no celular, a campanha vem primeiro na leitura e no teclado ----------
+     No computador fica a ordem natural da composição (1 a 6). Só muda a posição no HTML: o lugar na grade vem da classe do espaço. */
+  document.querySelectorAll('.insta__grade--colagem').forEach((grade) => {
+    const campanha = grade.querySelector('.insta__item--2'), croquis = grade.querySelector('.insta__item--1');
+    if (!campanha || !croquis) return;
+    const ordenar = () => {
+      if (celular()) grade.prepend(campanha); else croquis.after(campanha);
+      // a descrição para leitor de tela acompanha a ordem ("foto 1 de 6", "publicação 1 de 6"…)
+      [...grade.children].forEach((a, i) => { const r = a.getAttribute('aria-label'); if (r) a.setAttribute('aria-label', r.replace(/(foto|publicação) \d+ de/, `$1 ${i + 1} de`)); });
+    };
+    ordenar();
+    window.matchMedia('(max-width: 749px)').addEventListener('change', ordenar);
+  });
+
   /* ---------- elementos que surgem ao rolar ---------- */
   const surgir = document.querySelectorAll('.surge, .revelar');
   // se o JS chegou depois da garantia do CSS (3 s), tudo já está à vista: não esconde de novo
