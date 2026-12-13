@@ -1,10 +1,10 @@
 {%- comment -%}
-  Capa de espera (loja fechada): a página de senha — ou a home com "Loja fechada" ligado — vira uma capa de revista.
-  Logo grande no alto, a modelo na frente do logo, datação empilhada, chamada em itálico e maiúsculas,
-  disponibilidade e o formulário "Receba a coleção".
+  Capa de pré-lançamento (página de senha da Shopify, ou a home com "Loja fechada" ligado): uma capa de revista.
+  Três protagonistas: o logo monumental, a modelo (na frente do logo) e o convite (cadastro).
   Camadas: foto (horizontal, modelo no centro) → logo → recorte da modelo (PNG/WebP transparente do MESMO tamanho da foto).
-  As duas imagens são recortadas igual (object-fit: cover, mesma posição), então a modelo fica exatamente por cima dela mesma.
-  Sem foto escolhida, usa a foto provisória do tema (assets/capa-provisoria.*).
+  As duas imagens recebem o mesmo recorte, escala e deslocamento, então a modelo fica exatamente por cima dela mesma.
+  Sem foto escolhida no editor, usa a foto provisória do tema (assets/capa-provisoria.*).
+  O cadastro é o snippet form-convite (e-mail vira cliente da loja; WhatsApp chega no e-mail da loja).
 {%- endcomment -%}
 {%- if settings.loja_fechada or template.name == 'password' -%}
   {%- liquid
@@ -14,59 +14,81 @@
     if foto == blank
       assign provisoria = true
     endif
-    assign posicao_y = section.settings.posicao_y | append: '%'
-    assign titulo = section.settings.titulo | escape
-    assign titulo_capa = titulo | replace: ' &amp; ', ' <br><em>&amp;</em> <span class="capa__titulo-fim">' | replace: ' e ', ' <br><em>e</em> <span class="capa__titulo-fim">'
-    if titulo_capa contains 'capa__titulo-fim'
-      assign titulo_capa = titulo_capa | append: '</span>'
+    assign titulo = section.settings.titulo | strip
+    assign titulo_a = titulo
+    assign titulo_b = ''
+    if titulo contains ' e '
+      assign partes = titulo | split: ' e '
+      assign titulo_a = partes.first
+      assign titulo_b = titulo | remove_first: titulo_a | strip
+    elsif titulo contains ' & '
+      assign partes = titulo | split: ' & '
+      assign titulo_a = partes.first
+      assign titulo_b = titulo | remove_first: titulo_a | strip
     endif
-    assign datacao = section.settings.datacao | split: '/'
+    assign zoom_d = section.settings.escala_desktop | divided_by: 100.0
+    assign zoom_m = section.settings.escala_mobile | divided_by: 100.0
   -%}
-  <section class="capa{% if section.settings.texto_claro %} capa--clara{% endif %}" id="capa-edicao" data-capa style="--capa-y: {{ posicao_y }};">
+  {%- comment -%} o resto da página (ex.: "Entrar com senha") no mesmo tom da capa {%- endcomment -%}
+  <style>body:has(#capa-edicao) { background-color: {{ section.settings.cor_fundo }}; }</style>
+  <section class="capa capa--{{ section.settings.estilo_cadastro }}{% if section.settings.texto_claro %} capa--clara{% endif %}" id="capa-edicao" data-capa style="--capa-fundo: {{ section.settings.cor_fundo }}; --capa-zoom-d: {{ zoom_d }}; --capa-x-d: {{ section.settings.deslocamento_desktop }}vw; --capa-zoom-m: {{ zoom_m }}; --capa-x-m: {{ section.settings.deslocamento_mobile }}vw;">
     <div class="capa__palco">
-    <div class="capa__foto">
-      {%- if provisoria -%}
-        <img src="{{ 'capa-provisoria.jpg' | asset_url }}" alt="" width="2560" height="1600" fetchpriority="high" decoding="async">
-      {%- else -%}
-        {{ foto | image_url: width: 2560 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '1100, 1600, 2000, 2560', sizes: '(max-width: 749px) 270vw, (orientation: portrait) 220vw, 100vw', alt: '' }}
-      {%- endif -%}
-    </div>
-
-    <h1 class="capa__marca">
-      {%- render 'logo', classe: 'capa__logo' -%}
-      <span class="sr-only"> — Coleção {{ section.settings.numero }}{% if section.settings.titulo != blank %}, {{ section.settings.titulo }}{% endif %}</span>
-    </h1>
-
-    <div class="capa__recorte" aria-hidden="true">
-      {%- if provisoria -%}
-        <img src="{{ 'capa-provisoria-recorte.webp' | asset_url }}" alt="" width="2560" height="1600" decoding="async">
-      {%- elsif recorte != blank -%}
-        {{ recorte | image_url: width: 2560 | image_tag: loading: 'eager', widths: '1100, 1600, 2000, 2560', sizes: '(max-width: 749px) 270vw, (orientation: portrait) 220vw, 100vw', alt: '' }}
-      {%- endif -%}
-    </div>
-
-    <p class="capa__datacao capa__surge">
-      {%- for linha in datacao -%}<span>{{ linha | strip }}</span>{%- endfor -%}
-    </p>
-    {%- if section.settings.credito != blank -%}
-      <p class="capa__credito capa__surge">{{ section.settings.credito }}</p>
-    {%- endif -%}
-    </div>
-
-    <div class="capa__painel">
-      <p class="capa__disponivel capa__surge">
-        <span>{{ section.settings.disponivel }}</span>
-        <span class="capa__data">{{ section.settings.data }}</span>
-      </p>
-      <p class="capa__chamada capa__surge">
-        <em class="capa__colecao">Coleção {{ section.settings.numero }}</em>
-        <span class="capa__titulo">{{ titulo_capa }}</span>
-      </p>
-      <div class="capa__lista capa__surge">
-        <p class="rotulo">{{ section.settings.chamada_lista }}</p>
-        {%- render 'form-proxima-edicao', id: section.id, colecao: section.settings.numero -%}
+      <div class="capa__foto">
+        {%- if provisoria -%}
+          <img src="{{ 'capa-provisoria.jpg' | asset_url }}" alt="" width="2464" height="1536" fetchpriority="high" decoding="async">
+        {%- else -%}
+          {{ foto | image_url: width: 2560 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '1100, 1600, 2000, 2560', sizes: '(max-width: 1023px) and (orientation: portrait) 230vw, 100vw', alt: '' }}
+        {%- endif -%}
       </div>
+      <h1 class="capa__marca">
+        {%- render 'logo', classe: 'capa__logo' -%}
+        <span class="sr-only"> — Coleção {{ section.settings.numero }}{% if titulo != blank %}, {{ titulo }}{% endif %}</span>
+      </h1>
+      <div class="capa__recorte" aria-hidden="true">
+        {%- if provisoria -%}
+          <img src="{{ 'capa-provisoria-recorte.webp' | asset_url }}" alt="" width="2464" height="1536" decoding="async">
+        {%- elsif recorte != blank -%}
+          {{ recorte | image_url: width: 2560 | image_tag: loading: 'eager', widths: '1100, 1600, 2000, 2560', sizes: '(max-width: 1023px) and (orientation: portrait) 230vw, 100vw', alt: '' }}
+        {%- endif -%}
+      </div>
+
+      <p class="capa__edicao capa__surge">
+        <span>Nº {{ section.settings.numero }}</span>
+        {%- if section.settings.edicao_data != blank %} <span>{{ section.settings.edicao_data }}</span>{%- endif -%}
+      </p>
+      {%- if section.settings.mostrar_data and section.settings.data != blank -%}
+        <p class="capa__data capa__surge"><span>{{ section.settings.disponivel }}</span> <span class="capa__data-dia">{{ section.settings.data }}</span></p>
+      {%- endif -%}
+
+      <div class="capa__nome capa__surge">
+        <p class="capa__rotulo">Coleção {{ section.settings.numero }}</p>
+        <h2 class="capa__titulo">
+          <span class="capa__titulo-a">{{ titulo_a }}</span>
+          {%- if titulo_b != blank %} <span class="capa__titulo-b">{{ titulo_b }}</span>{%- endif -%}
+        </h2>
+        {%- if section.settings.subtitulo != blank -%}<p class="capa__sub">{{ section.settings.subtitulo }}</p>{%- endif -%}
+      </div>
+      {%- if section.settings.credito != blank -%}<p class="capa__peca capa__surge">{{ section.settings.credito }}</p>{%- endif -%}
     </div>
+
+    <div class="capa__convite capa__surge capa__surge--ultimo">
+      <h2 class="capa__convite-titulo">{{ section.settings.convite_titulo }}</h2>
+      {%- if section.settings.convite_texto != blank -%}<p class="capa__convite-texto">{{ section.settings.convite_texto }}</p>{%- endif -%}
+      {%- render 'form-convite',
+        id: section.id,
+        numero: section.settings.numero,
+        botao: section.settings.botao,
+        nota: section.settings.nota,
+        consentimento: section.settings.consentimento,
+        confirmacao_titulo: section.settings.confirmacao_titulo,
+        confirmacao_texto: section.settings.confirmacao_texto
+      -%}
+    </div>
+
+    <p class="capa__fim capa__surge capa__surge--ultimo">
+      {%- if section.settings.mostrar_data and section.settings.data != blank -%}<span>{{ section.settings.disponivel }} {{ section.settings.data }}</span>{%- endif -%}
+      {%- if section.settings.credito != blank -%}<span>{{ section.settings.credito }}</span>{%- endif -%}
+    </p>
   </section>
 {%- endif -%}
 
@@ -75,19 +97,33 @@
   "name": "Capa da próxima coleção",
   "settings": [
     { "type": "paragraph", "content": "Aparece na página de senha da loja (antes de a coleção abrir) ou na home, quando \"Loja fechada\" está ligado em Configurações do tema → Coleção em cartaz." },
-    { "type": "header", "content": "Fotos" },
-    { "type": "image_picker", "id": "imagem", "label": "Foto da capa", "info": "Horizontal (de preferência 2560 × 1600), modelo no centro, fundo liso e claro. Sem foto, usa a provisória do tema." },
-    { "type": "image_picker", "id": "recorte", "label": "Recorte da modelo", "info": "A mesma foto, no mesmo tamanho, só com a modelo e o fundo transparente (PNG ou WebP). É o que deixa a cabeça na frente do logo. Sem recorte, o logo fica por cima da foto." },
-    { "type": "range", "id": "posicao_y", "label": "Posição vertical da foto", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50, "info": "Só muda algo quando a tela corta a foto em cima e embaixo." },
+    { "type": "header", "content": "Fotografia" },
+    { "type": "image_picker", "id": "imagem", "label": "Foto da campanha", "info": "Horizontal (de preferência 2560 × 1600), modelo no centro, fundo liso. Sem foto, usa a provisória do tema." },
+    { "type": "image_picker", "id": "recorte", "label": "Recorte da modelo", "info": "A mesma foto, no mesmo tamanho, só com a modelo e o fundo transparente (PNG ou WebP). É o que deixa a modelo na frente do logo. Sem recorte, o logo fica por cima da foto." },
+    { "type": "color", "id": "cor_fundo", "label": "Cor do fundo", "default": "#D3C2AD", "info": "O tom da parede da foto: aparece na abertura e, no celular, onde a foto termina." },
+    { "type": "range", "id": "escala_desktop", "label": "Escala da modelo no computador", "min": 100, "max": 125, "step": 5, "unit": "%", "default": 110 },
+    { "type": "range", "id": "deslocamento_desktop", "label": "Deslocamento no computador", "min": -10, "max": 10, "step": 1, "unit": "%", "default": 2, "info": "Positivo leva a modelo para a direita. Só funciona com escala acima de 100% (a sobra da foto)." },
+    { "type": "range", "id": "escala_mobile", "label": "Escala da modelo no celular", "min": 100, "max": 130, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "deslocamento_mobile", "label": "Deslocamento no celular", "min": -20, "max": 20, "step": 1, "unit": "%", "default": 0 },
     { "type": "checkbox", "id": "texto_claro", "label": "Texto claro", "info": "Use quando a foto for escura.", "default": false },
-    { "type": "header", "content": "Textos" },
-    { "type": "text", "id": "numero", "label": "Número da coleção", "default": "01" },
-    { "type": "text", "id": "titulo", "label": "Nome da coleção", "default": "Leveza & Elegância" },
-    { "type": "text", "id": "datacao", "label": "Datação", "info": "Separe as linhas com /", "default": "DEZ. / 2026 / Nº 01" },
-    { "type": "text", "id": "disponivel", "label": "Disponibilidade", "default": "Coleção disponível" },
-    { "type": "text", "id": "data", "label": "Data", "default": "17 . 12" },
-    { "type": "text", "id": "credito", "label": "Crédito da peça", "default": "Camisa Listrada Manga Longa" },
-    { "type": "text", "id": "chamada_lista", "label": "Chamada do formulário", "default": "Receba a coleção antes de todo mundo" }
+    { "type": "header", "content": "Coleção" },
+    { "type": "text", "id": "numero", "label": "Número da edição", "default": "01" },
+    { "type": "text", "id": "titulo", "label": "Nome da coleção", "default": "Leveza e Elegância", "info": "O que vem depois de \" e \" fica em itálico." },
+    { "type": "text", "id": "subtitulo", "label": "Texto complementar", "default": "Uma nova expressão da alfaiataria." },
+    { "type": "text", "id": "edicao_data", "label": "Data da edição", "default": "Dezembro 2026" },
+    { "type": "text", "id": "credito", "label": "Identificação da peça", "default": "Camisa listrada · Calça de linho" },
+    { "type": "checkbox", "id": "mostrar_data", "label": "Mostrar a data de lançamento", "default": true, "info": "Ligue só com a data confirmada." },
+    { "type": "text", "id": "disponivel", "label": "Texto da data", "default": "Disponível em" },
+    { "type": "text", "id": "data", "label": "Data de lançamento", "default": "17 . 12" },
+    { "type": "header", "content": "Convite (cadastro)" },
+    { "type": "select", "id": "estilo_cadastro", "label": "Presença do cadastro", "options": [ { "value": "editorial", "label": "Editorial (B)" }, { "value": "destaque", "label": "Destaque (C)" } ], "default": "destaque" },
+    { "type": "text", "id": "convite_titulo", "label": "Título do convite", "default": "Receba seu convite." },
+    { "type": "text", "id": "convite_texto", "label": "Texto do convite", "default": "Seja parte da primeira edição." },
+    { "type": "text", "id": "botao", "label": "Botão", "default": "Receber convite" },
+    { "type": "text", "id": "nota", "label": "Nota abaixo do botão", "default": "Uma mensagem especial quando a coleção for revelada." },
+    { "type": "text", "id": "consentimento", "label": "Consentimento", "default": "Ao receber o convite, você aceita receber comunicações da LOMODE sobre o lançamento. Você pode sair quando quiser." },
+    { "type": "text", "id": "confirmacao_titulo", "label": "Confirmação — título", "default": "Você faz parte do início." },
+    { "type": "text", "id": "confirmacao_texto", "label": "Confirmação — texto", "default": "Avisaremos você quando a primeira edição da LOMODE estiver disponível." }
   ],
   "presets": [{ "name": "Capa da próxima coleção" }]
 }

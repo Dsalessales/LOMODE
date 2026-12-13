@@ -474,9 +474,12 @@
     io.observe(el);
   });
 
-  /* ---------- capa de espera: abertura (o L, o nome, o logo sobe até o alto da capa, a foto e os textos chegam) ----------
+  /* ---------- capa de pré-lançamento: abertura ----------
+     0–1,3 s: o L sozinho e o nome LOMODE se formando no centro · 1,35–2,35 s: o logo cresce até a posição monumental ·
+     2,05–2,85 s: a foto e a modelo aparecem por cima do logo · 2,8 s: nome da coleção e informações editoriais ·
+     3,3 s: o convite fecha a sequência. Depois disso, a capa fica parada.
      Só quando o <head> marcou capa-abrindo (primeira visita da sessão, sem "reduzir movimento"). Qualquer toque, clique,
-     tecla ou rolagem pula direto para a capa pronta. */
+     tecla ou rolagem pula direto para a capa pronta — o formulário nunca fica preso atrás da animação. */
   (() => {
     const capa = document.querySelector('[data-capa]');
     if (!capa || !doc.classList.contains('capa-abrindo')) return;
@@ -487,7 +490,7 @@
       if (fim) return; fim = true;
       relogios.forEach(clearTimeout);
       marca.style.transition = ''; marca.style.transform = '';
-      doc.classList.remove('capa-abrindo', 'capa-letras', 'capa-foto', 'capa-textos');
+      doc.classList.remove('capa-abrindo', 'capa-letras', 'capa-foto', 'capa-textos', 'capa-convite');
       eventos.forEach((t) => window.removeEventListener(t, terminar, true));
       try { sessionStorage.setItem('lomode-capa', '1'); } catch (e) {}
     };
@@ -501,15 +504,16 @@
     doc.classList.add('capa-letras');
     eventos.forEach((t) => window.addEventListener(t, terminar, { capture: true, passive: true }));
     const pronta = foto && foto.decode ? foto.decode().catch(() => {}) : Promise.resolve();
-    const nome = new Promise((ok) => relogios.push(setTimeout(ok, 2000)));      // o nome termina de se formar em 1,9 s
-    const limite = new Promise((ok) => relogios.push(setTimeout(ok, 3600)));    // foto lenta não segura a capa
+    const nome = new Promise((ok) => relogios.push(setTimeout(ok, 1350)));      // o nome termina de se formar em 1,3 s
+    const limite = new Promise((ok) => relogios.push(setTimeout(ok, 3000)));    // foto lenta não segura a capa
     Promise.race([Promise.all([pronta, nome]), limite]).then(() => {
       if (fim) return;
-      marca.style.transition = 'transform 1.1s cubic-bezier(.65, 0, .35, 1)';
+      marca.style.transition = 'transform 1s cubic-bezier(.65, 0, .35, 1)';
       marca.style.transform = '';
-      relogios.push(setTimeout(() => doc.classList.add('capa-foto'), 550));
-      relogios.push(setTimeout(() => doc.classList.add('capa-textos'), 1150));
-      relogios.push(setTimeout(terminar, 2300));
+      relogios.push(setTimeout(() => doc.classList.add('capa-foto'), 700));
+      relogios.push(setTimeout(() => doc.classList.add('capa-textos'), 1450));
+      relogios.push(setTimeout(() => doc.classList.add('capa-convite'), 1950));
+      relogios.push(setTimeout(terminar, 2600));
     });
   })();
 
@@ -572,6 +576,88 @@
         const d = numero.value.replace(/\D/g, '');
         if (d.length < 10) { ev.preventDefault(); erro.hidden = false; numero.focus(); return; }
         corpo.value = `Receba a próxima coleção — WhatsApp: ${numero.value}`;
+      });
+    }
+  });
+
+  /* ---------- convite da capa de pré-lançamento: e-mail ou WhatsApp ----------
+     Valida antes de enviar, mostra "Enviando…", impede envio duplo e, no WhatsApp, manda o número completo
+     no formato +55 DDD número (todos os dígitos preservados). */
+  document.querySelectorAll('[data-form-convite]').forEach((bloco) => {
+    const abas = bloco.querySelectorAll('[data-opcao]');
+    const forms = bloco.querySelectorAll('[data-canal]');
+    forms.forEach((f) => { f.noValidate = true; }); // a validação é a nossa, com mensagens em português
+    const mostrar = (canal, focar) => {
+      abas.forEach((x) => x.setAttribute('aria-pressed', x.dataset.opcao === canal));
+      forms.forEach((f) => { f.hidden = f.dataset.canal !== canal; });
+      const campo = bloco.querySelector(`[data-canal="${canal}"] .convite__campo`);
+      if (focar && campo) campo.focus({ preventScroll: true });
+    };
+    abas.forEach((b) => b.addEventListener('click', () => mostrar(b.dataset.opcao, true)));
+    // depois do envio (a página volta com a confirmação), mostra o canal usado e leva o foco à mensagem
+    const enviado = [...forms].find((f) => f.querySelector('[data-convite-ok]'));
+    if (enviado) {
+      mostrar(enviado.dataset.canal, false);
+      bloco.classList.add('convite--ok');
+      const ok = enviado.querySelector('[data-convite-ok]');
+      requestAnimationFrame(() => ok.focus({ preventScroll: false }));
+    }
+    const erroEm = (form, texto) => {
+      const erro = form.querySelector('[data-erro]'), campo = form.querySelector('.convite__campo');
+      erro.textContent = texto; erro.hidden = !texto;
+      if (campo) campo.setAttribute('aria-invalid', texto ? 'true' : 'false');
+      if (texto && campo) campo.focus();
+    };
+    const enviando = (form) => {
+      if (form.dataset.enviando) return false;               // segundo clique/Enter: ignora
+      form.dataset.enviando = '1';
+      const botao = form.querySelector('.convite__botao');
+      botao.setAttribute('aria-busy', 'true'); botao.disabled = true;
+      botao.querySelector('.convite__botao-texto').textContent = 'Enviando…';
+      return true;
+    };
+    // se a pessoa voltar pelo histórico, o botão volta ao normal
+    window.addEventListener('pageshow', () => forms.forEach((f) => {
+      delete f.dataset.enviando;
+      const botao = f.querySelector('.convite__botao');
+      if (botao) { botao.disabled = false; botao.removeAttribute('aria-busy'); botao.querySelector('.convite__botao-texto').textContent = botao.dataset.rotulo; }
+    }));
+
+    const email = bloco.querySelector('[data-canal="email"]');
+    if (email && email.querySelector('.convite__campo')) {
+      const campo = email.querySelector('.convite__campo');
+      campo.addEventListener('input', () => erroEm(email, ''));
+      email.addEventListener('submit', (ev) => {
+        const v = campo.value.trim(); campo.value = v;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { ev.preventDefault(); erroEm(email, v ? 'Confira o e-mail: falta alguma parte (ex.: nome@email.com).' : 'Digite seu e-mail.'); return; }
+        if (!enviando(email)) ev.preventDefault();
+      });
+    }
+
+    const zap = bloco.querySelector('[data-canal="whatsapp"]');
+    if (zap && zap.querySelector('[data-telefone]')) {
+      const numero = zap.querySelector('[data-telefone]');
+      const e164 = zap.querySelector('[data-e164]'), corpo = zap.querySelector('[data-corpo]');
+      // só os dígitos brasileiros: tira um +55/55 inicial e um 0 de operadora; DDD (2) + número (8 ou 9)
+      const digitos = (v) => {
+        let d = v.replace(/\D/g, '');
+        if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+        if (d.length > 11 && d.startsWith('0')) d = d.slice(1);
+        return d.slice(0, 11);
+      };
+      const formatar = (d) => d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+      numero.addEventListener('input', () => { numero.value = formatar(digitos(numero.value)); erroEm(zap, ''); });
+      zap.addEventListener('submit', (ev) => {
+        const d = digitos(numero.value);
+        const ddd = +d.slice(0, 2);
+        const valido = (d.length === 11 && d[2] === '9') || d.length === 10;
+        if (!d) { ev.preventDefault(); erroEm(zap, 'Digite seu WhatsApp com DDD.'); return; }
+        if (!valido || ddd < 11) { ev.preventDefault(); erroEm(zap, 'Confira o número: DDD + 9 dígitos, ex.: (11) 91234-5678.'); return; }
+        const completo = `+55${d}`;
+        const legivel = `+55 ${d.slice(0, 2)} ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+        e164.value = completo;
+        corpo.value = `Convite — WhatsApp: ${legivel} (${completo})`;
+        if (!enviando(zap)) ev.preventDefault();
       });
     }
   });

@@ -6,7 +6,8 @@
         "numero": "02",
         "titulo": "",
         "data": "15 . 02 . 2027",
-        "credito": ""
+        "credito": "",
+        "mostrar_data": false
       }
     },
     "drop": {

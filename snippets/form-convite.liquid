@@ -1,0 +1,61 @@
+{%- comment -%}
+  Convite da capa de pré-lançamento: a pessoa escolhe e-mail ou WhatsApp.
+  E-mail   → vira cliente da loja (Clientes, tags "newsletter, proxima-edicao, convite-colecao-NN"),
+             com aceite de marketing por e-mail. É o mesmo mecanismo do "Receba a próxima coleção" do site.
+  WhatsApp → a Shopify não guarda cliente só com telefone pelo tema; o número chega como mensagem de contato
+             no e-mail da loja (Configurações → Notificações / e-mail do remetente), já no formato +55 DDD número.
+  Uso: render 'form-convite', id, numero, botao, nota, consentimento, confirmacao_titulo, confirmacao_texto
+{%- endcomment -%}
+{%- liquid
+  assign id_email = 'convite-email-' | append: id
+  assign id_zap = 'convite-zap-' | append: id
+  assign tag_colecao = 'convite-colecao-' | append: numero
+-%}
+{%- capture confirmacao -%}
+  <div class="convite__ok" role="status" tabindex="-1" data-convite-ok>
+    <p class="convite__ok-titulo">{{ confirmacao_titulo }}</p>
+    <p class="convite__ok-texto">{{ confirmacao_texto }}</p>
+  </div>
+{%- endcapture -%}
+<div class="convite" data-form-convite>
+  <div class="convite__abas" role="group" aria-label="Como prefere receber o convite">
+    <button type="button" class="convite__aba" data-opcao="email" aria-pressed="true" aria-controls="{{ id_email }}">E-mail</button>
+    <button type="button" class="convite__aba" data-opcao="whatsapp" aria-pressed="false" aria-controls="{{ id_zap }}">WhatsApp</button>
+  </div>
+
+  {%- form 'customer', id: id_email, class: 'convite__form', data-canal: 'email', novalidate: 'novalidate' -%}
+    {%- if form.posted_successfully? -%}
+      {{ confirmacao }}
+    {%- else -%}
+      <input type="hidden" name="contact[tags]" value="newsletter,proxima-edicao,{{ tag_colecao }}">
+      <input type="hidden" name="contact[accepts_marketing]" value="true">
+      <label class="sr-only" for="{{ id_email }}-campo">Seu e-mail</label>
+      <input class="convite__campo" id="{{ id_email }}-campo" type="email" name="contact[email]" placeholder="Seu e-mail" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="{{ id_email }}-erro">
+      <button type="submit" class="convite__botao" data-rotulo="{{ botao | escape }}"><span class="convite__botao-texto">{{ botao }}</span> <span class="convite__seta" aria-hidden="true">→</span></button>
+      <p class="convite__erro" id="{{ id_email }}-erro" role="alert" data-erro{% unless form.errors %} hidden{% endunless %}>
+        {%- if form.errors -%}
+          {%- if form.errors.messages['email'] contains 'taken' -%}Esse e-mail já recebeu o convite.{%- else -%}Confira o e-mail e tente de novo.{%- endif -%}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+  {%- endform -%}
+
+  {%- form 'contact', id: id_zap, class: 'convite__form', data-canal: 'whatsapp', novalidate: 'novalidate', hidden: true -%}
+    {%- if form.posted_successfully? -%}
+      {{ confirmacao }}
+    {%- else -%}
+      <input type="hidden" name="contact[email]" value="{{ shop.email }}">
+      <input type="hidden" name="contact[assunto]" value="Convite Coleção {{ numero }} — WhatsApp">
+      <input type="hidden" name="contact[whatsapp]" value="" data-e164>
+      <input type="hidden" name="contact[consentimento]" value="{{ consentimento | escape }}">
+      <input type="hidden" name="contact[body]" value="" data-corpo>
+      <label class="sr-only" for="{{ id_zap }}-campo">Seu WhatsApp com DDD</label>
+      <input class="convite__campo" id="{{ id_zap }}-campo" type="tel" placeholder="(11) 91234-5678" autocomplete="tel-national" inputmode="tel" required aria-describedby="{{ id_zap }}-erro" data-telefone>
+      <button type="submit" class="convite__botao" data-rotulo="{{ botao | escape }}"><span class="convite__botao-texto">{{ botao }}</span> <span class="convite__seta" aria-hidden="true">→</span></button>
+      <p class="convite__erro" id="{{ id_zap }}-erro" role="alert" data-erro hidden></p>
+    {%- endif -%}
+  {%- endform -%}
+
+  {%- if nota != blank -%}<p class="convite__nota">{{ nota }}</p>{%- endif -%}
+  {%- if consentimento != blank -%}<p class="convite__consentimento">{{ consentimento }}</p>{%- endif -%}
+</div>
