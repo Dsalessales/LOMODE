@@ -486,14 +486,21 @@
     const marca = capa.querySelector('.capa__marca'), foto = capa.querySelector('.capa__foto img');
     const relogios = [], eventos = ['click', 'keydown', 'touchstart', 'wheel'];
     let fim = false;
-    const terminar = () => {
+    // pular = uma interação intencional: a capa inteira aparece de uma vez, sem transições,
+    // sem rolar a página, sem mexer no foco e sem abrir o teclado
+    const terminar = (pular) => {
       if (fim) return; fim = true;
       relogios.forEach(clearTimeout);
-      marca.style.transition = ''; marca.style.transform = '';
+      if (pular === true) doc.classList.add('capa-instantanea');
+      marca.style.transition = pular === true ? 'none' : ''; marca.style.transform = '';
       doc.classList.remove('capa-abrindo', 'capa-letras', 'capa-foto', 'capa-textos', 'capa-convite');
-      eventos.forEach((t) => window.removeEventListener(t, terminar, true));
+      eventos.forEach((t) => window.removeEventListener(t, pularAbertura, true));
+      if (pular === true) requestAnimationFrame(() => requestAnimationFrame(() => { doc.classList.remove('capa-instantanea'); marca.style.transition = ''; }));
       try { sessionStorage.setItem('lomode-capa', '1'); } catch (e) {}
     };
+    const pularAbertura = () => terminar(true);
+    // o script chegou tarde (rede lenta): não começa uma abertura atrasada — mostra a capa pronta
+    if (performance.now() > 2300) { terminar(true); return; }
     // começa com o logo no centro da tela, no tamanho da abertura do site
     const r = marca.getBoundingClientRect();
     const escala = Math.min(window.innerWidth * .64, 520) / r.width;
@@ -502,7 +509,7 @@
     marca.style.transform = `translateY(${dy}px) scale(${escala})`;
     void marca.offsetWidth;
     doc.classList.add('capa-letras');
-    eventos.forEach((t) => window.addEventListener(t, terminar, { capture: true, passive: true }));
+    eventos.forEach((t) => window.addEventListener(t, pularAbertura, { capture: true, passive: true }));
     const pronta = foto && foto.decode ? foto.decode().catch(() => {}) : Promise.resolve();
     const nome = new Promise((ok) => relogios.push(setTimeout(ok, 1350)));      // o nome termina de se formar em 1,3 s
     const limite = new Promise((ok) => relogios.push(setTimeout(ok, 3000)));    // foto lenta não segura a capa
@@ -513,7 +520,7 @@
       relogios.push(setTimeout(() => doc.classList.add('capa-foto'), 700));
       relogios.push(setTimeout(() => doc.classList.add('capa-textos'), 1450));
       relogios.push(setTimeout(() => doc.classList.add('capa-convite'), 1950));
-      relogios.push(setTimeout(terminar, 2600));
+      relogios.push(setTimeout(() => terminar(false), 2600));
     });
   })();
 
