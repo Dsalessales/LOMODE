@@ -596,6 +596,22 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .insta__grade--colagem > :nth-child(5) { grid-area: 3 / 3 / 4 / 5; }
   .insta__grade--colagem > :nth-child(6) { grid-area: 2 / 5 / 4 / 6; }
 }
+/* colagem no celular (até 749 px): dois blocos de três, espelhados; mesma ordem e calha, sem sobreposição.
+   Bloco 1: campanha grande à esquerda, croquis e tecidos à direita. Bloco 2: confecção e bastidores à esquerda, peça em destaque grande à direita. */
+@media (max-width: 749px) {
+  .insta__grade--colagem {
+    grid-template-columns: 41.4fr 14fr 41.4fr;
+    grid-template-rows: 21fr 26.4fr 26.4fr 22.9fr;
+    aspect-ratio: 375 / 560;
+  }
+  .insta__grade--colagem > .insta__item { aspect-ratio: auto; min-height: 0; }
+  .insta__grade--colagem > :nth-child(1) { grid-area: 1 / 3 / 2 / 4; }
+  .insta__grade--colagem > :nth-child(2) { grid-area: 1 / 1 / 3 / 3; }
+  .insta__grade--colagem > :nth-child(3) { grid-area: 2 / 3 / 3 / 4; }
+  .insta__grade--colagem > :nth-child(4) { grid-area: 3 / 2 / 5 / 4; }
+  .insta__grade--colagem > :nth-child(5) { grid-area: 3 / 1 / 4 / 2; }
+  .insta__grade--colagem > :nth-child(6) { grid-area: 4 / 1 / 5 / 2; }
+}
 
 /* =========================================================
    COLEÇÕES ANTERIORES — estante de revistas em cinza
@@ -890,6 +906,11 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .insta__grade > .surge:nth-child(6n + 4) { --coluna: 3; }
   .insta__grade > .surge:nth-child(6n + 5) { --coluna: 4; }
   .insta__grade > .surge:nth-child(6n + 6) { --coluna: 5; }
+}
+@media (max-width: 749px) { /* colagem no celular: em cada bloco, a foto da esquerda primeiro */
+  .insta__grade--colagem > .surge:nth-child(2), .insta__grade--colagem > .surge:nth-child(5) { --coluna: 0; }
+  .insta__grade--colagem > .surge:nth-child(1), .insta__grade--colagem > .surge:nth-child(4), .insta__grade--colagem > .surge:nth-child(6) { --coluna: 1; }
+  .insta__grade--colagem > .surge:nth-child(3) { --coluna: 2; }
 }
 @media (min-width: 750px) {
   .insta__grade--colagem > .surge:nth-child(3n + 1) { --coluna: 0; }
