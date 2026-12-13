@@ -17,7 +17,7 @@
     <input type="hidden" name="contact[tags]" value="newsletter,proxima-edicao">
     <input type="hidden" name="contact[accepts_marketing]" value="true">
     {%- if form.posted_successfully? -%}
-      {%- render 'carta-editor' -%}
+      {%- render 'carta-editor', colecao: colecao -%}
     {%- else -%}
       <label class="sr-only" for="{{ form_id_email }}-campo">Seu e-mail</label>
       <div class="form-edicao__campo">
@@ -34,7 +34,7 @@
 
   {%- form 'contact', id: form_id_zap, data-canal: 'whatsapp', hidden: true -%}
     {%- if form.posted_successfully? -%}
-      {%- render 'carta-editor' -%}
+      {%- render 'carta-editor', colecao: colecao -%}
     {%- else -%}
       <input type="hidden" name="contact[email]" value="{{ shop.email }}">
       <input type="hidden" name="contact[assunto]" value="Receba a próxima coleção — WhatsApp">
