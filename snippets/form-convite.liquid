@@ -4,7 +4,7 @@
              com aceite de marketing por e-mail. É o mesmo mecanismo do "Receba a próxima coleção" do site.
   WhatsApp → a Shopify não guarda cliente só com telefone pelo tema; o número chega como mensagem de contato
              no e-mail da loja (Configurações → Notificações / e-mail do remetente), já no formato +55 DDD número.
-  Uso: render 'form-convite', id, numero, botao, nota, consentimento, confirmacao_titulo, confirmacao_texto
+  Uso: render 'form-convite', id, numero, botao, consentimento, confirmacao_titulo, confirmacao_texto
 {%- endcomment -%}
 {%- liquid
   assign id_email = 'convite-email-' | append: id
@@ -50,12 +50,11 @@
       <input type="hidden" name="contact[consentimento]" value="{{ consentimento | escape }}">
       <input type="hidden" name="contact[body]" value="" data-corpo>
       <label class="sr-only" for="{{ id_zap }}-campo">Seu WhatsApp com DDD</label>
-      <input class="convite__campo" id="{{ id_zap }}-campo" type="tel" placeholder="(11) 91234-5678" autocomplete="tel-national" inputmode="tel" required aria-describedby="{{ id_zap }}-erro" data-telefone>
+      <input class="convite__campo" id="{{ id_zap }}-campo" type="tel" name="contact[telefone_digitado]" placeholder="(11) 91234-5678" autocomplete="tel-national" inputmode="tel" required aria-describedby="{{ id_zap }}-erro" data-telefone>
       <button type="submit" class="convite__botao" data-rotulo="{{ botao | escape }}"><span class="convite__botao-texto">{{ botao }}</span> <span class="convite__seta" aria-hidden="true">→</span></button>
       <p class="convite__erro" id="{{ id_zap }}-erro" role="alert" data-erro hidden></p>
     {%- endif -%}
   {%- endform -%}
 
-  {%- if nota != blank -%}<p class="convite__nota">{{ nota }}</p>{%- endif -%}
   {%- if consentimento != blank -%}<p class="convite__consentimento">{{ consentimento }}</p>{%- endif -%}
 </div>

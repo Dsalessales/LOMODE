@@ -31,7 +31,7 @@
   -%}
   {%- comment -%} o resto da página (ex.: "Entrar com senha") no mesmo tom da capa {%- endcomment -%}
   <style>body:has(#capa-edicao) { background-color: {{ section.settings.cor_fundo }}; }</style>
-  <section class="capa capa--{{ section.settings.estilo_cadastro }}{% if section.settings.texto_claro %} capa--clara{% endif %}" id="capa-edicao" data-capa style="--capa-fundo: {{ section.settings.cor_fundo }}; --capa-zoom-d: {{ zoom_d }}; --capa-x-d: {{ section.settings.deslocamento_desktop }}vw; --capa-zoom-m: {{ zoom_m }}; --capa-x-m: {{ section.settings.deslocamento_mobile }}vw;">
+  <section class="capa capa--{{ section.settings.estilo_cadastro }} capa--tablet-{{ section.settings.tablet }}{% if section.settings.texto_claro %} capa--clara{% endif %}" id="capa-edicao" data-capa style="--capa-fundo: {{ section.settings.cor_fundo }}; --capa-zoom-d: {{ zoom_d }}; --capa-x-d: {{ section.settings.deslocamento_desktop }}vw; --capa-zoom-m: {{ zoom_m }}; --capa-x-m: {{ section.settings.deslocamento_mobile }}vw;">
     <div class="capa__palco">
       <div class="capa__foto">
         {%- if provisoria -%}
@@ -60,15 +60,16 @@
         <p class="capa__data capa__surge"><span>{{ section.settings.disponivel }}</span> <span class="capa__data-dia">{{ section.settings.data }}</span></p>
       {%- endif -%}
 
-      <div class="capa__nome capa__surge">
-        <p class="capa__rotulo">Coleção {{ section.settings.numero }}</p>
-        <h2 class="capa__titulo">
-          <span class="capa__titulo-a">{{ titulo_a }}</span>
-          {%- if titulo_b != blank %} <span class="capa__titulo-b">{{ titulo_b }}</span>{%- endif -%}
-        </h2>
-        {%- if section.settings.subtitulo != blank -%}<p class="capa__sub">{{ section.settings.subtitulo }}</p>{%- endif -%}
-      </div>
       {%- if section.settings.credito != blank -%}<p class="capa__peca capa__surge">{{ section.settings.credito }}</p>{%- endif -%}
+    </div>
+
+    <div class="capa__nome capa__surge">
+      <p class="capa__rotulo">Coleção {{ section.settings.numero }}</p>
+      <h2 class="capa__titulo">
+        <span class="capa__titulo-a">{{ titulo_a }}</span>
+        {%- if titulo_b != blank %} <span class="capa__titulo-b">{{ titulo_b }}</span>{%- endif -%}
+      </h2>
+      {%- if section.settings.subtitulo != blank -%}<p class="capa__sub">{{ section.settings.subtitulo }}</p>{%- endif -%}
     </div>
 
     <div class="capa__convite capa__surge capa__surge--ultimo">
@@ -78,7 +79,6 @@
         id: section.id,
         numero: section.settings.numero,
         botao: section.settings.botao,
-        nota: section.settings.nota,
         consentimento: section.settings.consentimento,
         confirmacao_titulo: section.settings.confirmacao_titulo,
         confirmacao_texto: section.settings.confirmacao_texto
@@ -117,10 +117,10 @@
     { "type": "text", "id": "data", "label": "Data de lançamento", "default": "17 . 12" },
     { "type": "header", "content": "Convite (cadastro)" },
     { "type": "select", "id": "estilo_cadastro", "label": "Presença do cadastro", "options": [ { "value": "editorial", "label": "Editorial (B)" }, { "value": "destaque", "label": "Destaque (C)" } ], "default": "destaque" },
+    { "type": "select", "id": "tablet", "label": "Tablet em pé", "options": [ { "value": "colunas", "label": "Nome e convite em duas colunas (B)" }, { "value": "centro", "label": "Convite centralizado (A)" } ], "default": "colunas" },
     { "type": "text", "id": "convite_titulo", "label": "Título do convite", "default": "Receba seu convite." },
     { "type": "text", "id": "convite_texto", "label": "Texto do convite", "default": "Seja parte da primeira edição." },
     { "type": "text", "id": "botao", "label": "Botão", "default": "Receber convite" },
-    { "type": "text", "id": "nota", "label": "Nota abaixo do botão", "default": "Uma mensagem especial quando a coleção for revelada." },
     { "type": "text", "id": "consentimento", "label": "Consentimento", "default": "Ao receber o convite, você aceita receber comunicações da LOMODE sobre o lançamento. Você pode sair quando quiser." },
     { "type": "text", "id": "confirmacao_titulo", "label": "Confirmação — título", "default": "Você faz parte do início." },
     { "type": "text", "id": "confirmacao_texto", "label": "Confirmação — texto", "default": "Avisaremos você quando a primeira edição da LOMODE estiver disponível." }
