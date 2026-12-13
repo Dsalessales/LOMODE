@@ -92,13 +92,13 @@
         "foto-1": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/b04d81c6-4a85-47bc-94cd-802208ff1689.png"
+            "imagem": "shopify://shop_images/b04d81c6-4a85-47bc-94cd-802208ff1689.png", "enquadramento_celular": "10"
           }
         },
         "foto-2": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4963032635965902526_w.jpg"
+            "imagem": "shopify://shop_images/photo_4963032635965902526_w.jpg", "enquadramento_computador": "20"
           }
         },
         "foto-3": {
@@ -122,7 +122,7 @@
         "foto-6": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4963032635965902525_w.jpg"
+            "imagem": "shopify://shop_images/photo_4963032635965902525_w.jpg", "enquadramento_celular": "70"
           }
         }
       },
