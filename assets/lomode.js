@@ -474,6 +474,45 @@
     io.observe(el);
   });
 
+  /* ---------- capa de espera: abertura (o L, o nome, o logo sobe até o alto da capa, a foto e os textos chegam) ----------
+     Só quando o <head> marcou capa-abrindo (primeira visita da sessão, sem "reduzir movimento"). Qualquer toque, clique,
+     tecla ou rolagem pula direto para a capa pronta. */
+  (() => {
+    const capa = document.querySelector('[data-capa]');
+    if (!capa || !doc.classList.contains('capa-abrindo')) return;
+    const marca = capa.querySelector('.capa__marca'), foto = capa.querySelector('.capa__foto img');
+    const relogios = [], eventos = ['click', 'keydown', 'touchstart', 'wheel'];
+    let fim = false;
+    const terminar = () => {
+      if (fim) return; fim = true;
+      relogios.forEach(clearTimeout);
+      marca.style.transition = ''; marca.style.transform = '';
+      doc.classList.remove('capa-abrindo', 'capa-letras', 'capa-foto', 'capa-textos');
+      eventos.forEach((t) => window.removeEventListener(t, terminar, true));
+      try { sessionStorage.setItem('lomode-capa', '1'); } catch (e) {}
+    };
+    // começa com o logo no centro da tela, no tamanho da abertura do site
+    const r = marca.getBoundingClientRect();
+    const escala = Math.min(window.innerWidth * .64, 520) / r.width;
+    const dy = window.innerHeight / 2 - (r.top + r.height / 2);
+    marca.style.transition = 'none';
+    marca.style.transform = `translateY(${dy}px) scale(${escala})`;
+    void marca.offsetWidth;
+    doc.classList.add('capa-letras');
+    eventos.forEach((t) => window.addEventListener(t, terminar, { capture: true, passive: true }));
+    const pronta = foto && foto.decode ? foto.decode().catch(() => {}) : Promise.resolve();
+    const nome = new Promise((ok) => relogios.push(setTimeout(ok, 2000)));      // o nome termina de se formar em 1,9 s
+    const limite = new Promise((ok) => relogios.push(setTimeout(ok, 3600)));    // foto lenta não segura a capa
+    Promise.race([Promise.all([pronta, nome]), limite]).then(() => {
+      if (fim) return;
+      marca.style.transition = 'transform 1.1s cubic-bezier(.65, 0, .35, 1)';
+      marca.style.transform = '';
+      relogios.push(setTimeout(() => doc.classList.add('capa-foto'), 550));
+      relogios.push(setTimeout(() => doc.classList.add('capa-textos'), 1150));
+      relogios.push(setTimeout(terminar, 2300));
+    });
+  })();
+
   /* ---------- colagem do Instagram: no celular, a campanha vem primeiro na leitura e no teclado ----------
      No computador fica a ordem natural da composição (1 a 6). Só muda a posição no HTML: o lugar na grade vem da classe do espaço. */
   document.querySelectorAll('.insta__grade--colagem').forEach((grade) => {

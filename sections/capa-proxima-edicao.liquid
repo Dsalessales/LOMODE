@@ -1,32 +1,67 @@
 {%- comment -%}
-  Loja fechada: a home (ou a página de senha) vira a capa da próxima coleção.
-  Use a partir da Coleção 02. Ligue "Loja fechada" em Configurações do tema entre um drop e outro;
-  ou ative a senha da loja (Preferências → Senha) e esta capa aparece para todos.
+  Capa de espera (loja fechada): a página de senha — ou a home com "Loja fechada" ligado — vira uma capa de revista.
+  Logo grande no alto, a modelo na frente do logo, datação empilhada, chamada em itálico e maiúsculas,
+  disponibilidade e o formulário "Receba a coleção".
+  Camadas: foto (horizontal, modelo no centro) → logo → recorte da modelo (PNG/WebP transparente do MESMO tamanho da foto).
+  As duas imagens são recortadas igual (object-fit: cover, mesma posição), então a modelo fica exatamente por cima dela mesma.
+  Sem foto escolhida, usa a foto provisória do tema (assets/capa-provisoria.*).
 {%- endcomment -%}
 {%- if settings.loja_fechada or template.name == 'password' -%}
-  <section class="capa" id="capa-edicao">
+  {%- liquid
+    assign foto = section.settings.imagem
+    assign recorte = section.settings.recorte
+    assign provisoria = false
+    if foto == blank
+      assign provisoria = true
+    endif
+    assign posicao_y = section.settings.posicao_y | append: '%'
+    assign titulo = section.settings.titulo | escape
+    assign titulo_capa = titulo | replace: ' &amp; ', ' <br><em>&amp;</em>&nbsp;' | replace: ' e ', ' <br><em>e</em>&nbsp;'
+    assign datacao = section.settings.datacao | split: '/'
+  -%}
+  <section class="capa{% if section.settings.texto_claro %} capa--clara{% endif %}" id="capa-edicao" data-capa style="--capa-y: {{ posicao_y }};">
+    <div class="capa__palco">
     <div class="capa__foto">
-      {%- if section.settings.imagem != blank -%}
-        {{ section.settings.imagem | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '750, 1100, 1500, 2000, 2400', sizes: '100vw', alt: '' }}
+      {%- if provisoria -%}
+        <img src="{{ 'capa-provisoria.jpg' | asset_url }}" alt="" width="2560" height="1600" fetchpriority="high" decoding="async">
       {%- else -%}
-        {{ 'lifestyle-1' | placeholder_svg_tag }}
+        {{ foto | image_url: width: 2560 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '1100, 1600, 2000, 2560', sizes: '(max-width: 749px) 270vw, (orientation: portrait) 220vw, 100vw', alt: '' }}
       {%- endif -%}
     </div>
-    <div class="capa__conteudo">
-      <div class="capa__mancheteira">
-        <span class="rotulo">Coleção {{ section.settings.numero }}</span>
-        <span class="rotulo">{{ section.settings.data }}</span>
-      </div>
-      <div class="capa__marca">{%- render 'logo' -%}</div>
-      <div class="capa__base">
-        <div>
-          <p class="capa__edicao">{{ section.settings.numero }}</p>
-          {%- if section.settings.chamada != blank -%}<p class="capa__chamada" style="margin-top: 14px;">{{ section.settings.chamada }}</p>{%- endif -%}
-        </div>
-        <div style="display: grid; gap: 14px;">
-          <p class="rotulo">Receba a próxima coleção</p>
-          {%- render 'form-proxima-edicao', id: section.id -%}
-        </div>
+
+    <h1 class="capa__marca">
+      {%- render 'logo', classe: 'capa__logo' -%}
+      <span class="sr-only"> — Coleção {{ section.settings.numero }}{% if section.settings.titulo != blank %}, {{ section.settings.titulo }}{% endif %}</span>
+    </h1>
+
+    <div class="capa__recorte" aria-hidden="true">
+      {%- if provisoria -%}
+        <img src="{{ 'capa-provisoria-recorte.webp' | asset_url }}" alt="" width="2560" height="1600" decoding="async">
+      {%- elsif recorte != blank -%}
+        {{ recorte | image_url: width: 2560 | image_tag: loading: 'eager', widths: '1100, 1600, 2000, 2560', sizes: '(max-width: 749px) 270vw, (orientation: portrait) 220vw, 100vw', alt: '' }}
+      {%- endif -%}
+    </div>
+
+    <p class="capa__datacao capa__surge">
+      {%- for linha in datacao -%}<span>{{ linha | strip }}</span>{%- endfor -%}
+    </p>
+    {%- if section.settings.credito != blank -%}
+      <p class="capa__credito capa__surge">{{ section.settings.credito }}</p>
+    {%- endif -%}
+    </div>
+
+    <div class="capa__painel">
+      <p class="capa__disponivel capa__surge">
+        <span>{{ section.settings.disponivel }}</span>
+        <span class="capa__data">{{ section.settings.data }}</span>
+      </p>
+      <p class="capa__chamada capa__surge">
+        <em class="capa__colecao">Coleção {{ section.settings.numero }}</em>
+        <span class="capa__titulo">{{ titulo_capa }}</span>
+      </p>
+      <div class="capa__lista capa__surge">
+        <p class="rotulo">{{ section.settings.chamada_lista }}</p>
+        {%- render 'form-proxima-edicao', id: section.id, colecao: section.settings.numero -%}
       </div>
     </div>
   </section>
@@ -36,11 +71,20 @@
 {
   "name": "Capa da próxima coleção",
   "settings": [
-    { "type": "paragraph", "content": "Aparece quando \"Loja fechada\" está ligado em Configurações do tema → Coleção em cartaz, ou na página de senha da loja." },
-    { "type": "image_picker", "id": "imagem", "label": "Foto da campanha" },
-    { "type": "text", "id": "numero", "label": "Número da coleção", "default": "02" },
-    { "type": "text", "id": "data", "label": "Data do drop", "default": "15 . 02 . 2027" },
-    { "type": "text", "id": "chamada", "label": "Chamada", "default": "A próxima coleção chega com hora marcada." }
+    { "type": "paragraph", "content": "Aparece na página de senha da loja (antes de a coleção abrir) ou na home, quando \"Loja fechada\" está ligado em Configurações do tema → Coleção em cartaz." },
+    { "type": "header", "content": "Fotos" },
+    { "type": "image_picker", "id": "imagem", "label": "Foto da capa", "info": "Horizontal (de preferência 2560 × 1600), modelo no centro, fundo liso e claro. Sem foto, usa a provisória do tema." },
+    { "type": "image_picker", "id": "recorte", "label": "Recorte da modelo", "info": "A mesma foto, no mesmo tamanho, só com a modelo e o fundo transparente (PNG ou WebP). É o que deixa a cabeça na frente do logo. Sem recorte, o logo fica por cima da foto." },
+    { "type": "range", "id": "posicao_y", "label": "Posição vertical da foto", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50, "info": "Só muda algo quando a tela corta a foto em cima e embaixo." },
+    { "type": "checkbox", "id": "texto_claro", "label": "Texto claro", "info": "Use quando a foto for escura.", "default": false },
+    { "type": "header", "content": "Textos" },
+    { "type": "text", "id": "numero", "label": "Número da coleção", "default": "01" },
+    { "type": "text", "id": "titulo", "label": "Nome da coleção", "default": "Leveza & Elegância" },
+    { "type": "text", "id": "datacao", "label": "Datação", "info": "Separe as linhas com /", "default": "DEZ. / 2026 / Nº 01" },
+    { "type": "text", "id": "disponivel", "label": "Disponibilidade", "default": "Coleção disponível" },
+    { "type": "text", "id": "data", "label": "Data", "default": "17 . 12" },
+    { "type": "text", "id": "credito", "label": "Crédito da peça", "default": "Camisa Listrada Manga Longa" },
+    { "type": "text", "id": "chamada_lista", "label": "Chamada do formulário", "default": "Receba a coleção antes de todo mundo" }
   ],
   "presets": [{ "name": "Capa da próxima coleção" }]
 }

@@ -4,8 +4,9 @@
       "type": "capa-proxima-edicao",
       "settings": {
         "numero": "02",
+        "titulo": "",
         "data": "15 . 02 . 2027",
-        "chamada": "A próxima coleção chega com hora marcada."
+        "credito": ""
       }
     },
     "drop": {
