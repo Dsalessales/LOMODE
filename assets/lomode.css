@@ -498,24 +498,32 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .capa__lista .rotulo { margin: 0; }
 .capa--clara .form-edicao { --tinta: var(--fundo); }
 @media (max-width: 749px) {
-  /* celular: a capa (foto, logo, datação) em cima; embaixo, num painel claro, a chamada, a data e a lista — tudo na primeira tela */
-  .capa { --capa-topo: 58px; --logo-w: calc(100vw - 2 * var(--margem)); display: flex; flex-direction: column; height: auto; min-height: calc(100svh - var(--topo)); }
-  .capa__palco { position: relative; flex: 1 1 auto; min-height: 380px; }
-  .capa__painel { position: relative; inset: auto; z-index: 3; display: grid; gap: 14px; padding: 18px var(--margem) 22px; background: var(--fundo); color: var(--tinta); }
-  .capa__datacao { top: 18px; }
+  /* celular: a mesma capa de revista do computador, na tela inteira — tudo sobre a foto.
+     Datação no alto, logo com a modelo na frente, disponibilidade à direita sob o logo e, embaixo,
+     a chamada e a lista em claro sobre um véu escuro (legível com qualquer foto). */
+  .capa { --capa-topo: 60px; --logo-w: calc(100vw - 2 * var(--margem)); height: calc(100svh - var(--topo)); min-height: 560px; }
+  .capa__datacao { top: 22px; font-size: 10px; letter-spacing: .24em; }
   .capa__datacao span { display: inline; }
-  .capa__datacao span + span::before { content: '·'; margin: 0 .6em; }
+  .capa__datacao span + span::before { content: '·'; margin: 0 .55em; }
   .capa__credito { display: none; }
-  .capa__chamada, .capa__disponivel, .capa__lista { position: static; max-width: none; width: auto; }
-  .capa__chamada { order: 1; }
-  .capa__disponivel { order: 2; text-align: left; }
-  .capa__disponivel span { display: inline; }
-  .capa__data { font-size: 1.15rem; margin-left: .5em; }
-  .capa__lista { order: 3; }
-  .capa__colecao { font-size: 17px; margin-bottom: .2em; }
-  .capa__titulo { font-size: clamp(22px, 7vw, 30px); }
+  .capa__disponivel { top: calc(var(--capa-topo) + var(--logo-w) / 5 + 16px); font-size: 10px; letter-spacing: .2em; color: var(--tinta); }
+  .capa--clara .capa__disponivel { color: var(--fundo); }
+  .capa__disponivel span:first-child { max-width: 92px; margin-left: auto; } /* "Coleção / disponível" em duas linhas, longe do rosto */
+  .capa__data { font-size: 1.25rem; }
+  /* chamada e lista embaixo, em claro sobre o véu escuro, como as chamadas de pé de capa */
+  .capa__painel { display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 0 var(--margem) 20px; color: var(--fundo); }
+  .capa__chamada, .capa__lista { position: static; max-width: none; width: auto; }
+  .capa__colecao { font-size: 15px; margin-bottom: .2em; }
+  .capa__titulo { font-size: min(24px, 6.4vw); line-height: 1.05; }
   .capa__titulo br { display: none; }
-  .capa--clara .capa__painel .form-edicao { --tinta: var(--tinta); }
+  .capa__painel::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: max(42%, 300px); z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(27, 23, 20, 0), rgba(27, 23, 20, .5) 40%, rgba(27, 23, 20, .8)); }
+  .capa__lista { gap: 10px; }
+  .capa__lista .form-edicao { --tinta: var(--fundo); gap: 10px; }
+  .capa__lista .form-edicao__campo input { height: 46px; color: inherit; }
+  .capa__painel::after { transition: opacity .9s ease; }
+  .capa-abrindo .capa__painel::after { opacity: 0; }
+  .capa-abrindo.capa-foto .capa__painel::after { opacity: 1; }
 }
 @media (min-width: 750px) and (max-height: 500px) {
   /* celular deitado: logo menor, sem datação nem crédito; chamada embaixo à esquerda, data e lista à direita */

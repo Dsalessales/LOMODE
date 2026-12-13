@@ -16,7 +16,10 @@
     endif
     assign posicao_y = section.settings.posicao_y | append: '%'
     assign titulo = section.settings.titulo | escape
-    assign titulo_capa = titulo | replace: ' &amp; ', ' <br><em>&amp;</em>&nbsp;' | replace: ' e ', ' <br><em>e</em>&nbsp;'
+    assign titulo_capa = titulo | replace: ' &amp; ', ' <br><em>&amp;</em> <span class="capa__titulo-fim">' | replace: ' e ', ' <br><em>e</em> <span class="capa__titulo-fim">'
+    if titulo_capa contains 'capa__titulo-fim'
+      assign titulo_capa = titulo_capa | append: '</span>'
+    endif
     assign datacao = section.settings.datacao | split: '/'
   -%}
   <section class="capa{% if section.settings.texto_claro %} capa--clara{% endif %}" id="capa-edicao" data-capa style="--capa-y: {{ posicao_y }};">
