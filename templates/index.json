@@ -92,7 +92,7 @@
         "foto-1": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/b04d81c6-4a85-47bc-94cd-802208ff1689.png", "enquadramento_celular": "10"
+            "imagem": "shopify://shop_images/b04d81c6-4a85-47bc-94cd-802208ff1689.png", "enquadramento_computador": "10", "enquadramento_celular": "10"
           }
         },
         "foto-2": {
@@ -104,19 +104,19 @@
         "foto-3": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/7f939783-6ae3-4aa1-b249-fbbce675a355.png"
+            "imagem": "shopify://shop_images/7f939783-6ae3-4aa1-b249-fbbce675a355.png", "enquadramento_computador": "20"
           }
         },
         "foto-4": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4961257199564950695_w.jpg"
+            "imagem": "shopify://shop_images/photo_4961257199564950695_w.jpg", "enquadramento_computador": "20"
           }
         },
         "foto-5": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4961257199564950676_y.jpg"
+            "imagem": "shopify://shop_images/photo_4961257199564950676_y.jpg", "enquadramento_computador": "20"
           }
         },
         "foto-6": {
