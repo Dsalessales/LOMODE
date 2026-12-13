@@ -1,4 +1,9 @@
-{%- comment -%} Grade do Instagram com fotos escolhidas pela marca (sem puxar o feed, para não pesar o site) {%- endcomment -%}
+{%- comment -%}
+  Grade do Instagram com fotos escolhidas pela marca (sem puxar o feed, para não pesar o site).
+  Com exatamente 6 fotos vira colagem de ateliê, na ordem: 1 Croquis, 2 Campanha editorial (a maior),
+  3 Tecidos, 4 Peça em destaque, 5 Confecção, 6 Bastidores. Com outra quantidade, volta à grade simples.
+  Cada espaço tem um formato próprio: o ponto focal escolhido na foto (editor da Shopify) decide o recorte.
+{%- endcomment -%}
 {%- assign usuario = settings.instagram_usuario | remove: '@' -%}
 <section class="insta">
   <div class="recipiente">
@@ -9,11 +14,29 @@
       </div>
       <a class="link-linha" href="https://instagram.com/{{ usuario }}" target="_blank" rel="noopener">Siga @{{ usuario }} <span class="seta" aria-hidden="true">→</span></a>
     </div>
-    <div class="insta__grade">
+    <div class="insta__grade{% if section.blocks.size == 6 %} insta__grade--colagem{% endif %}">
       {%- for block in section.blocks -%}
         <a class="insta__item surge" href="{{ block.settings.link | default: 'https://instagram.com/' | append: '' }}{% if block.settings.link == blank %}{{ usuario }}{% endif %}" target="_blank" rel="noopener" aria-label="{% if block.settings.link != blank %}Abrir a publicação {{ forloop.index }} de {{ forloop.length }} de @{{ usuario }} no Instagram{% else %}Abrir @{{ usuario }} no Instagram, foto {{ forloop.index }} de {{ forloop.length }}{% endif %} (abre em nova aba)" {{ block.shopify_attributes }}>
           {%- if block.settings.imagem != blank -%}
-            {{ block.settings.imagem | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300, 450, 600', sizes: '(min-width: 990px) 16vw, 33vw', alt: block.settings.imagem.alt | default: 'Post da LOMODE no Instagram' }}
+            {%- liquid
+              assign foto = block.settings.imagem
+              assign foco = ''
+              if foto.presentation.focal_point != blank
+                assign foco = 'object-position: ' | append: foto.presentation.focal_point
+              endif
+              if section.blocks.size == 6
+                if forloop.index == 2 or forloop.index == 4
+                  assign tamanhos = '(min-width: 750px) 40vw, 58vw'
+                else
+                  assign tamanhos = '(min-width: 750px) 34vw, 42vw'
+                endif
+                assign larguras = '400, 600, 800, 1000, 1200'
+              else
+                assign tamanhos = '(min-width: 990px) 16vw, 33vw'
+                assign larguras = '300, 450, 600'
+              endif
+            -%}
+            {{ foto | image_url: width: 1200 | image_tag: loading: 'lazy', widths: larguras, sizes: tamanhos, style: foco, alt: foto.alt | default: 'Post da LOMODE no Instagram' }}
           {%- else -%}
             {{ 'lifestyle-2' | placeholder_svg_tag }}
           {%- endif -%}
@@ -34,7 +57,7 @@
       "type": "foto",
       "name": "Foto",
       "settings": [
-        { "type": "image_picker", "id": "imagem", "label": "Foto (4:5)" },
+        { "type": "image_picker", "id": "imagem", "label": "Foto", "info": "Com 6 fotos a grade vira colagem. Ordem: 1 Croquis, 2 Campanha editorial (maior), 3 Tecidos, 4 Peça em destaque, 5 Confecção, 6 Bastidores. Marque o ponto focal na foto para escolher o recorte." },
         { "type": "url", "id": "link", "label": "Link do post (opcional)" }
       ]
     }

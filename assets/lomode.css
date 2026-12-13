@@ -579,6 +579,23 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 @media (hover: hover) { .insta__item:hover::after { opacity: .04; } }
 @media (prefers-reduced-motion: reduce) { .insta__item::after { transition: none; } }
 @media (min-width: 990px) { .insta__grade { grid-template-columns: repeat(6, 1fr); } }
+/* colagem de ateliê (com exatamente 6 fotos), a partir de 750 px: proporções da referência aprovada.
+   Emendas desencontradas; a campanha (2ª) fica por cima e invade de leve o canto da peça em destaque (4ª),
+   separada por uma borda da cor do fundo da mesma largura da calha. */
+@media (min-width: 750px) {
+  .insta__grade--colagem {
+    grid-template-columns: 28fr 5.4fr 34.2fr 1.9fr 30.5fr;
+    grid-template-rows: 48fr 4.2fr 47.8fr;
+    aspect-ratio: 1232 / 910;
+  }
+  .insta__grade--colagem > .insta__item { aspect-ratio: auto; min-height: 0; }
+  .insta__grade--colagem > :nth-child(1) { grid-area: 1 / 1 / 2 / 2; }
+  .insta__grade--colagem > :nth-child(2) { grid-area: 1 / 2 / 3 / 4; z-index: 1; box-shadow: 0 0 0 6px var(--fundo); }
+  .insta__grade--colagem > :nth-child(3) { grid-area: 1 / 4 / 2 / 6; }
+  .insta__grade--colagem > :nth-child(4) { grid-area: 2 / 1 / 4 / 3; }
+  .insta__grade--colagem > :nth-child(5) { grid-area: 3 / 3 / 4 / 5; }
+  .insta__grade--colagem > :nth-child(6) { grid-area: 2 / 5 / 4 / 6; }
+}
 
 /* =========================================================
    COLEÇÕES ANTERIORES — estante de revistas em cinza
@@ -873,6 +890,11 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .insta__grade > .surge:nth-child(6n + 4) { --coluna: 3; }
   .insta__grade > .surge:nth-child(6n + 5) { --coluna: 4; }
   .insta__grade > .surge:nth-child(6n + 6) { --coluna: 5; }
+}
+@media (min-width: 750px) {
+  .insta__grade--colagem > .surge:nth-child(3n + 1) { --coluna: 0; }
+  .insta__grade--colagem > .surge:nth-child(3n + 2) { --coluna: 1; }
+  .insta__grade--colagem > .surge:nth-child(3n + 3) { --coluna: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js .surge, .js .peca__foto img.revelar { opacity: 1; transform: none; transition: none; }
