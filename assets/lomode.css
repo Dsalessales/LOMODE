@@ -600,6 +600,11 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .insta__grade--colagem > .insta__item--5 { grid-area: 3 / 3 / 4 / 5; }
   .insta__grade--colagem > .insta__item--6 { grid-area: 2 / 5 / 4 / 6; }
 }
+/* computador (1024 px ou mais, com mouse): colagem 25% mais baixa (opção C), para as seis fotos caberem juntas na tela.
+   Largura, assimetria, sobreposição central, distribuição e calha de 6 px são os mesmos; tablet e celular não mudam. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .insta__grade--colagem { aspect-ratio: 1232 / 682.5; }
+}
 /* colagem no celular (até 749 px): dois blocos de três, espelhados; mesma ordem e calha, sem sobreposição.
    Bloco 1: campanha grande à esquerda, croquis e tecidos à direita. Bloco 2: confecção e bastidores à esquerda, peça em destaque grande à direita. */
 @media (max-width: 749px) {
