@@ -268,7 +268,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* nome da coleção ("Alfaiataria") na Garamond, no estilo da serifada da Dior */
 /* Nome da coleção: EB Garamond 400 (único peso carregado), no acordeão, na coleção completa e no card.
    1.08em compensa a altura-x menor da Garamond ao lado da Bodoni. */
-.nome-colecao { font-family: 'EB Garamond', 'Garamond', 'Times New Roman', serif; font-weight: 400; font-style: normal; font-size: 1.08em; letter-spacing: 0; }
+.nome-colecao { font-family: 'EB Garamond', 'Garamond', 'Times New Roman', serif; font-weight: 400; font-style: normal; font-size: 1.08em; letter-spacing: 0; white-space: nowrap; } /* o nome da coleção nunca se parte ("Leveza &" / "Elegância"): se não couber, desce inteiro para a linha de baixo */
 .drop__rodape { display: flex; justify-content: center; padding-top: 32px; }
 
 .acordeao {
