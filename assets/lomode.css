@@ -526,6 +526,11 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 @media (min-width: 1800px) and (hover: hover) { .capa__convite { --k: 1.12; } }
 /* entre 1024 e 1599 px a modelo fica no centro (sem os 2% para a direita): abre ~40 px de respiro até o convite */
 @media (min-width: 1024px) and (max-width: 1599px) { .capa { --capa-x: 0vw; } }
+/* janelas baixas no computador (ex.: notebook 1366 × 768 com o navegador aberto): a capa nunca fica mais baixa que o
+   convite + o consentimento; abaixo disso a página rola um pouco, sem cortar texto. Em 1920 × 1080, 1440 × 900 e
+   1366 × 768 nada muda. Só computador (mouse): tablet e celular não mudam; celular deitado mantém o bloco compacto. */
+@media (min-width: 1024px) and (min-height: 521px) and (orientation: landscape) and (hover: hover) and (pointer: fine) { .capa { min-height: 760px; } }
+@media (min-width: 1024px) and (max-width: 1299px) and (min-height: 521px) and (orientation: landscape) and (hover: hover) and (pointer: fine) { .capa { min-height: 790px; } }
 .convite__abas { display: flex; gap: 26px; margin-bottom: 4px; }
 .convite__aba { font-family: var(--sans); font-size: calc(12px * var(--k, 1)); font-weight: 500; letter-spacing: .22em; text-transform: uppercase; padding: 6px 0 7px; border-bottom: 1px solid transparent; opacity: .78; transition: opacity .25s, border-color .25s; }
 .convite__aba[aria-pressed="true"] { opacity: 1; border-bottom-color: currentColor; }
