@@ -5,6 +5,8 @@
   WhatsApp → a Shopify não guarda cliente só com telefone pelo tema; o número chega como mensagem de contato
              no e-mail da loja (Configurações → Notificações / e-mail do remetente), já no formato +55 DDD número.
   Uso: render 'form-convite', id, numero, botao, consentimento, confirmacao_titulo, confirmacao_texto
+  O aviso do hCaptcha dentro de cada formulário é o que a Shopify pede para esconder o selo flutuante do hCaptcha
+  (o selo ficava por cima do botão no celular).
 {%- endcomment -%}
 {%- liquid
   assign id_email = 'convite-email-' | append: id
@@ -37,6 +39,7 @@
           {%- if form.errors.messages['email'] contains 'taken' -%}Esse e-mail já recebeu o convite.{%- else -%}Confira o e-mail e tente de novo.{%- endif -%}
         {%- endif -%}
       </p>
+      <p class="convite__captcha">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</p>
     {%- endif -%}
   {%- endform -%}
 
@@ -53,6 +56,7 @@
       <input class="convite__campo" id="{{ id_zap }}-campo" type="tel" name="contact[telefone_digitado]" placeholder="(11) 91234-5678" autocomplete="tel-national" inputmode="tel" required aria-describedby="{{ id_zap }}-erro" data-telefone>
       <button type="submit" class="convite__botao" data-rotulo="{{ botao | escape }}"><span class="convite__botao-texto">{{ botao }}</span> <span class="convite__seta" aria-hidden="true">→</span></button>
       <p class="convite__erro" id="{{ id_zap }}-erro" role="alert" data-erro hidden></p>
+      <p class="convite__captcha">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</p>
     {%- endif -%}
   {%- endform -%}
 

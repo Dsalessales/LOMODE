@@ -621,6 +621,8 @@
       const botao = form.querySelector('.convite__botao');
       botao.setAttribute('aria-busy', 'true'); botao.disabled = true;
       botao.querySelector('.convite__botao-texto').textContent = 'Enviando…';
+      // se a verificação anti-spam (hCaptcha) for fechada sem enviar, o botão volta a funcionar
+      setTimeout(() => { if (form.isConnected && document.visibilityState === 'visible') { delete form.dataset.enviando; botao.disabled = false; botao.removeAttribute('aria-busy'); botao.querySelector('.convite__botao-texto').textContent = botao.dataset.rotulo; } }, 12000);
       return true;
     };
     // se a pessoa voltar pelo histórico, o botão volta ao normal

@@ -550,6 +550,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .convite__botao[aria-busy="true"] { opacity: .75; cursor: progress; }
 .convite__erro { margin: 0; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: #8C2F1F; }
 .convite__consentimento { margin: 2px 0 0; font-family: var(--sans); font-size: calc(12.5px * var(--k, 1)); line-height: 1.55; opacity: .9; }
+.convite__captcha { margin: 0; font-family: var(--sans); font-size: 11px; line-height: 1.5; opacity: .8; order: 9; }
+.convite__captcha a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .convite__ok { display: grid; gap: 8px; padding: 6px 0 2px; outline: none; }
 .convite__ok-titulo { margin: 0; font-family: var(--serif); font-style: italic; font-size: 26px; line-height: 1.15; }
 .convite__ok-texto { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.5; }
