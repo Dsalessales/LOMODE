@@ -529,6 +529,12 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* janelas baixas no computador (ex.: notebook 1366 × 768 com o navegador aberto): a capa nunca fica mais baixa que o
    convite + o consentimento; abaixo disso a página rola um pouco, sem cortar texto. Em 1920 × 1080, 1440 × 900 e
    1366 × 768 nada muda. Só computador (mouse): tablet e celular não mudam; celular deitado mantém o bloco compacto. */
+/* faixa do fim da página da capa: "Entrar com senha" à esquerda e o crédito à direita (no celular, um abaixo do outro) */
+.capa-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 24px; padding-block: 18px; font-size: 13px; }
+.capa-rodape__senha[open] { flex-basis: 100%; }
+.capa-rodape__credito { margin-left: auto; text-decoration: none; }
+.capa-rodape__credito:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 749px) { .capa-rodape { flex-direction: column; align-items: flex-start; } .capa-rodape__credito { margin-left: 0; } }
 @media (min-width: 1024px) and (min-height: 521px) and (orientation: landscape) and (hover: hover) and (pointer: fine) { .capa { min-height: 760px; } }
 @media (min-width: 1024px) and (max-width: 1299px) and (min-height: 521px) and (orientation: landscape) and (hover: hover) and (pointer: fine) { .capa { min-height: 790px; } }
 .convite__abas { display: flex; gap: 26px; margin-bottom: 4px; }
