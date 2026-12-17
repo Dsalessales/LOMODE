@@ -16,6 +16,23 @@
         "credito_texto": "Desenvolvido por Studio Digi"
       },
       "blocks": {
+        "forms_whatsapp": {
+          "type": "shopify://apps/forms/blocks/inline/8744a304-fcb1-4347-b211-bb6b4759a76a",
+          "settings": {
+            "form_id": "1316343",
+            "text_color": "#1B1714",
+            "button_background_color": "#1B1714",
+            "button_label_color": "#F7F4EF",
+            "links_color": "#6F5C4D",
+            "errors_color": "#3A2E26",
+            "text_alignment": "left",
+            "form_alignment": "left",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_right": 0,
+            "padding_left": 0
+          }
+        },
         "col-lomode": {
           "type": "coluna",
           "settings": {
@@ -39,6 +56,7 @@
         }
       },
       "block_order": [
+        "forms_whatsapp",
         "col-lomode",
         "col-atend",
         "col-legal"
