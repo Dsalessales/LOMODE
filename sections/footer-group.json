@@ -5,8 +5,13 @@
     "footer": {
       "type": "footer",
       "settings": {
-        "titulo_news": "Receba a próxima coleção antes de todo mundo",
-        "pais": "Brasil (Português)",
+        "rotulo": "Correspondência LOMODE",
+        "titulo": "A próxima coleção",
+        "titulo_italico": "começa aqui.",
+        "apoio": "Receba nossas novidades e lançamentos em primeira mão.",
+        "consentimento": "Ao se cadastrar, você aceita receber comunicações da LOMODE. Você pode sair quando quiser.",
+        "titulo_redes": "Siga-nos",
+        "pais": "Brasil · Português",
         "credito_link": "https://studiodigi.com.br",
         "credito_texto": "Desenvolvido por Studio Digi"
       },

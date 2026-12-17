@@ -1,93 +1,197 @@
 {%- comment -%}
-  Rodapé no estilo Dior: um cartão claro sobre o fundo,
-  à esquerda o "Receba a próxima coleção" (e-mail ou WhatsApp), à direita as colunas de links;
-  embaixo, "Siga-nos" com as redes, o logo pequeno no centro e o país à direita.
-  No celular, cada coluna vira uma sanfona (abre e fecha no título).
-  Colunas: blocos "Coluna". Com um menu escolhido, mostra o menu; sem menu, mostra os links padrão do tipo.
+  Rodapé B2 — "Contracapa editorial refinada" (Etapa 4, aprovada pela direção de arte).
+  Uma superfície contínua depois do Instagram, separada só por linhas finas:
+  1. cadastro (protagonista): rótulo, título em duas linhas (a segunda em itálico) e apoio à esquerda;
+     abas E-mail / WhatsApp, campo, consentimento e privacidade à direita;
+  2. faixa institucional: logo discreto à esquerda e as colunas (só as que têm links reais);
+  3. linha final: país, direitos autorais e crédito.
+  E-mail: formulário de cliente da própria Shopify (tags newsletter + proxima-edicao, aceite de marketing).
+  WhatsApp: bloco de app do Shopify Forms (formulário configurado no app; telefone, consentimento de WhatsApp,
+  tags e confirmação vêm de lá). Sem o bloco de app, volta o formulário de contato antigo, para não perder o canal.
+  No celular, cada coluna vira uma sanfona (abre e fecha no título; script em lomode.js).
 {%- endcomment -%}
 {%- liquid
   assign zap = settings.whatsapp_numero | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  assign form_id_email = 'proxima-email-rodape'
+  assign form_id_zap = 'proxima-zap-rodape'
+  assign tem_app = false
+  for block in section.blocks
+    if block.type == '@app'
+      assign tem_app = true
+    endif
+  endfor
+
+  capture redes
+    if settings.instagram_usuario != blank
+      echo '<li><a href="https://instagram.com/' | append: settings.instagram_usuario | append: '" target="_blank" rel="noopener">Instagram<span class="sr-only"> (abre em nova aba)</span></a></li>'
+    endif
+    if settings.tiktok_usuario != blank
+      echo '<li><a href="https://www.tiktok.com/@' | append: settings.tiktok_usuario | append: '" target="_blank" rel="noopener">TikTok<span class="sr-only"> (abre em nova aba)</span></a></li>'
+    endif
+  endcapture
+
+  assign tem_atendimento = false
+  for block in section.blocks
+    if block.type == 'coluna' and block.settings.padrao == 'atendimento'
+      if block.settings.menu != blank or zap != blank or settings.email_contato != blank or settings.pagina_medidas != blank or shop.refund_policy != blank or shop.shipping_policy != blank
+        assign tem_atendimento = true
+      endif
+    endif
+  endfor
 -%}
 <footer class="rodape">
-  <div class="rodape__cartao">
-    <div class="rodape__topo">
-      <div class="rodape__news" id="rodape-lista">
-        <p class="rodape__titulo">{{ section.settings.titulo_news }}</p>
-        {%- render 'form-proxima-edicao', id: 'rodape' -%}
-      </div>
-
-      <nav class="rodape__colunas" aria-label="Rodapé">
-        {%- for block in section.blocks -%}
-          {%- capture links -%}
-              {%- if block.settings.menu != blank -%}
-                {%- for link in block.settings.menu.links -%}
-                  <li><a href="{{ link.url }}">{{ link.title }}</a></li>
-                {%- endfor -%}
-              {%- else -%}
-                {%- case block.settings.padrao -%}
-                  {%- when 'lomode' -%}
-                    <li><a href="{{ routes.root_url }}#sobre">Sobre a LOMODE</a></li>
-                    {%- if settings.colecao_edicao != blank -%}
-                      <li><a href="{{ settings.colecao_edicao.url }}">Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — {{ settings.edicao_titulo }}{% endif %}</a></li>
-                    {%- endif -%}
-                  {%- when 'atendimento' -%}
-                    {%- if zap != blank -%}<li><a href="https://wa.me/55{{ zap }}" target="_blank" rel="noopener">WhatsApp</a></li>{%- endif -%}
-                    {%- if settings.email_contato != blank -%}<li><a href="mailto:{{ settings.email_contato }}">{{ settings.email_contato }}</a></li>{%- endif -%}
-                    {%- if settings.pagina_medidas != blank -%}<li><a href="{{ settings.pagina_medidas.url }}">Guia de medidas</a></li>{%- endif -%}
-                    {%- if shop.refund_policy != blank -%}<li><a href="{{ shop.refund_policy.url }}">Trocas e devoluções</a></li>{%- endif -%}
-                    {%- if shop.shipping_policy != blank -%}<li><a href="{{ shop.shipping_policy.url }}">Entrega</a></li>{%- endif -%}
-                  {%- else -%}
-                    {%- for pol in shop.policies -%}
-                      <li><a href="{{ pol.url }}">{{ pol.title }}</a></li>
-                    {%- endfor -%}
-                {%- endcase -%}
-              {%- endif -%}
-          {%- endcapture -%}
-          {%- if links contains '<li>' -%}
-          <details class="rodape__coluna" data-rodape-coluna open {{ block.shopify_attributes }}>
-            <summary class="rodape__titulo">
-              {{ block.settings.titulo }}
-              <svg class="rodape__seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
-            </summary>
-            <ul class="rodape__links">{{ links }}</ul>
-          </details>
-          {%- endif -%}
-        {%- endfor -%}
-      </nav>
+  <div class="rodape__cadastro" id="rodape-lista">
+    <div class="rodape__chamada">
+      {%- if section.settings.rotulo != blank -%}<p class="rotulo rotulo--suave">{{ section.settings.rotulo }}</p>{%- endif -%}
+      <h2 class="rodape__titulo">
+        {%- if section.settings.titulo != blank -%}<span>{{ section.settings.titulo }}</span>{%- endif -%}
+        {%- if section.settings.titulo_italico != blank %} <em>{{ section.settings.titulo_italico }}</em>{%- endif -%}
+      </h2>
+      {%- if section.settings.apoio != blank -%}<p class="rodape__apoio">{{ section.settings.apoio }}</p>{%- endif -%}
     </div>
 
-    <div class="rodape__base">
-      <div class="rodape__redes">
-        <span class="rodape__suave">Siga-nos</span>
-        {%- if settings.instagram_usuario != blank -%}<a href="https://instagram.com/{{ settings.instagram_usuario }}" target="_blank" rel="noopener">Instagram</a>{%- endif -%}
-        {%- if settings.tiktok_usuario != blank -%}<a href="https://www.tiktok.com/@{{ settings.tiktok_usuario }}" target="_blank" rel="noopener">TikTok</a>{%- endif -%}
-        {%- if zap != blank -%}<a href="https://wa.me/55{{ zap }}" target="_blank" rel="noopener">WhatsApp</a>{%- endif -%}
+    <div class="rodape__form form-edicao" data-form-edicao>
+      <div class="form-edicao__opcoes" role="group" aria-label="Como prefere receber">
+        <button type="button" class="form-edicao__opcao" data-opcao="email" aria-pressed="true" aria-controls="{{ form_id_email }}">E-mail</button>
+        <button type="button" class="form-edicao__opcao" data-opcao="whatsapp" aria-pressed="false" aria-controls="rodape-zap">WhatsApp</button>
       </div>
-      <a class="rodape__marca" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">{%- render 'logo' -%}</a>
-      <div class="rodape__pais">
-        <span class="rodape__suave">País/Região</span>
-        <span>{{ section.settings.pais }}</span>
+
+      {%- form 'customer', id: form_id_email, data-canal: 'email' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter,proxima-edicao">
+        <input type="hidden" name="contact[accepts_marketing]" value="true">
+        {%- if form.posted_successfully? -%}
+          {%- render 'carta-editor' -%}
+        {%- else -%}
+          <label class="sr-only" for="{{ form_id_email }}-campo">Seu e-mail</label>
+          <div class="form-edicao__campo">
+            <input id="{{ form_id_email }}-campo" type="email" name="contact[email]" placeholder="seu@email.com" autocomplete="email" required{% if form.errors %} aria-invalid="true" aria-describedby="{{ form_id_email }}-erro"{% endif %}>
+            <button type="submit">Receber <span class="seta" aria-hidden="true">→</span></button>
+          </div>
+          {%- if form.errors -%}
+            <p class="form-edicao__erro" id="{{ form_id_email }}-erro" role="alert">
+              {%- if form.errors.messages['email'] contains 'taken' or form.errors contains 'email' -%}Esse e-mail já está na lista.{%- else -%}Confira o e-mail e tente de novo.{%- endif -%}
+            </p>
+          {%- endif -%}
+          {%- if section.settings.consentimento != blank -%}
+            <p class="rodape__consentimento">{{ section.settings.consentimento }}{% if shop.privacy_policy != blank %} <a href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title }}</a>{% endif %}</p>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endform -%}
+
+      <div class="rodape__zap" id="rodape-zap" data-canal="whatsapp" hidden>
+        {%- if tem_app -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == '@app' -%}{%- render block -%}{%- endif -%}
+          {%- endfor -%}
+          {%- if shop.privacy_policy != blank -%}<p class="rodape__consentimento"><a href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title }}</a></p>{%- endif -%}
+        {%- else -%}
+          {%- form 'contact', id: form_id_zap -%}
+            {%- if form.posted_successfully? -%}
+              {%- render 'carta-editor' -%}
+            {%- else -%}
+              <input type="hidden" name="contact[email]" value="{{ shop.email }}">
+              <input type="hidden" name="contact[assunto]" value="Receba a próxima coleção — WhatsApp">
+              <input type="hidden" name="contact[body]" value="" data-corpo>
+              <label class="sr-only" for="{{ form_id_zap }}-campo">Seu WhatsApp com DDD</label>
+              <div class="form-edicao__campo">
+                <input id="{{ form_id_zap }}-campo" type="tel" name="contact[whatsapp]" placeholder="(11) 90000-0000" autocomplete="tel-national" inputmode="numeric" required>
+                <button type="submit">Receber <span class="seta" aria-hidden="true">→</span></button>
+              </div>
+              <p class="form-edicao__erro" data-erro role="alert" hidden>Digite o número com DDD.</p>
+            {%- endif -%}
+          {%- endform -%}
+        {%- endif -%}
       </div>
     </div>
   </div>
-  <p class="rodape__copy">
-    &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}
+
+  <div class="rodape__inst">
+    <a class="rodape__marca" href="{{ routes.root_url }}" aria-label="{{ shop.name }}, início">{%- render 'logo' -%}</a>
+    <nav class="rodape__colunas" aria-label="Rodapé">
+      {%- for block in section.blocks -%}
+        {%- if block.type != 'coluna' -%}{%- continue -%}{%- endif -%}
+        {%- capture links -%}
+          {%- if block.settings.menu != blank -%}
+            {%- for link in block.settings.menu.links -%}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{%- endfor -%}
+          {%- else -%}
+            {%- case block.settings.padrao -%}
+              {%- when 'lomode' -%}
+                <li><a href="{{ routes.root_url }}#sobre">Sobre a LOMODE</a></li>
+                {%- if settings.colecao_edicao != blank -%}
+                  <li><a href="{{ settings.colecao_edicao.url }}">Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — {{ settings.edicao_titulo }}{% endif %}</a></li>
+                {%- endif -%}
+              {%- when 'atendimento' -%}
+                {%- if zap != blank -%}<li><a href="https://wa.me/55{{ zap }}" target="_blank" rel="noopener">WhatsApp</a></li>{%- endif -%}
+                {%- if settings.email_contato != blank -%}<li><a href="mailto:{{ settings.email_contato }}">{{ settings.email_contato }}</a></li>{%- endif -%}
+                {%- if settings.pagina_medidas != blank -%}<li><a href="{{ settings.pagina_medidas.url }}">Guia de medidas</a></li>{%- endif -%}
+                {%- if shop.refund_policy != blank -%}<li><a href="{{ shop.refund_policy.url }}">Trocas e devoluções</a></li>{%- endif -%}
+                {%- if shop.shipping_policy != blank -%}<li><a href="{{ shop.shipping_policy.url }}">Entrega</a></li>{%- endif -%}
+              {%- else -%}
+                {%- for pol in shop.policies -%}<li><a href="{{ pol.url }}">{{ pol.title }}</a></li>{%- endfor -%}
+            {%- endcase -%}
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- if links contains '<li>' -%}
+          {%- assign juntar_redes = false -%}
+          {%- if block.settings.padrao == 'legal' and tem_atendimento and redes contains '<li>' -%}{%- assign juntar_redes = true -%}{%- endif -%}
+          <details class="rodape__coluna" data-rodape-coluna open {{ block.shopify_attributes }}>
+            <summary class="rotulo rodape__coluna-titulo">
+              {{ block.settings.titulo }}
+              <svg class="rodape__seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+            </summary>
+            <div class="rodape__links">
+              <ul>{{ links }}</ul>
+              {%- if juntar_redes -%}<p class="rotulo rodape__coluna-sub">{{ section.settings.titulo_redes }}</p><ul>{{ redes }}</ul>{%- endif -%}
+            </div>
+          </details>
+        {%- endif -%}
+      {%- endfor -%}
+      {%- unless tem_atendimento -%}
+        {%- if redes contains '<li>' -%}
+          <details class="rodape__coluna" data-rodape-coluna open>
+            <summary class="rotulo rodape__coluna-titulo">
+              {{ section.settings.titulo_redes }}
+              <svg class="rodape__seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+            </summary>
+            <div class="rodape__links"><ul>{{ redes }}</ul></div>
+          </details>
+        {%- endif -%}
+      {%- endunless -%}
+    </nav>
+  </div>
+
+  <div class="rodape__fim">
+    {%- if section.settings.pais != blank -%}<span>{{ section.settings.pais }}</span>{%- endif -%}
+    <span class="rodape__copy">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</span>
     {%- if section.settings.credito_texto != blank -%}
-      <span class="rodape__credito"> · {% if section.settings.credito_link != blank %}<a href="{{ section.settings.credito_link }}" target="_blank" rel="noopener">{{ section.settings.credito_texto }}</a>{% else %}{{ section.settings.credito_texto }}{% endif %}</span>
+      {%- if section.settings.credito_link != blank -%}
+        <a class="rodape__credito" href="{{ section.settings.credito_link }}" target="_blank" rel="noopener">{{ section.settings.credito_texto }}<span class="sr-only"> (abre em nova aba)</span></a>
+      {%- else -%}
+        <span class="rodape__credito">{{ section.settings.credito_texto }}</span>
+      {%- endif -%}
     {%- endif -%}
-  </p>
+  </div>
 </footer>
 
 {% schema %}
 {
   "name": "Rodapé",
   "settings": [
-    { "type": "text", "id": "titulo_news", "label": "Título do formulário", "default": "Receba a próxima coleção antes de todo mundo" },
-    { "type": "text", "id": "pais", "label": "País/Região", "default": "Brasil (Português)" },
+    { "type": "header", "content": "Cadastro" },
+    { "type": "text", "id": "rotulo", "label": "Rótulo", "default": "Correspondência LOMODE" },
+    { "type": "text", "id": "titulo", "label": "Título — primeira linha", "default": "A próxima coleção" },
+    { "type": "text", "id": "titulo_italico", "label": "Título — segunda linha (itálico)", "default": "começa aqui." },
+    { "type": "text", "id": "apoio", "label": "Texto de apoio", "default": "Receba nossas novidades e lançamentos em primeira mão." },
+    { "type": "text", "id": "consentimento", "label": "Consentimento (aba E-mail)", "default": "Ao se cadastrar, você aceita receber comunicações da LOMODE. Você pode sair quando quiser.", "info": "O link da Política de privacidade entra sozinho no fim. Na aba WhatsApp vale o aviso configurado no Shopify Forms." },
+    { "type": "header", "content": "Faixa institucional" },
+    { "type": "text", "id": "titulo_redes", "label": "Título das redes", "default": "Siga-nos" },
+    { "type": "header", "content": "Linha final" },
+    { "type": "text", "id": "pais", "label": "País/Idioma", "default": "Brasil · Português" },
     { "type": "text", "id": "credito_texto", "label": "Crédito do site", "default": "Desenvolvido por Studio Digi" },
     { "type": "url", "id": "credito_link", "label": "Link do crédito" }
   ],
   "blocks": [
+    { "type": "@app" },
     {
       "type": "coluna",
       "name": "Coluna",
@@ -106,7 +210,7 @@
       ]
     }
   ],
-  "max_blocks": 4,
+  "max_blocks": 5,
   "presets": [{ "name": "Rodapé" }]
 }
 {% endschema %}
