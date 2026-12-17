@@ -98,6 +98,9 @@
                 <button type="submit">Receber <span class="seta" aria-hidden="true">→</span></button>
               </div>
               <p class="form-edicao__erro" data-erro role="alert" hidden>Digite o número com DDD.</p>
+              {%- if section.settings.consentimento != blank -%}
+                <p class="rodape__consentimento">{{ section.settings.consentimento }}{% if shop.privacy_policy != blank %} <a href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title }}</a>{% endif %}</p>
+              {%- endif -%}
             {%- endif -%}
           {%- endform -%}
         {%- endif -%}
@@ -182,7 +185,7 @@
     { "type": "text", "id": "titulo", "label": "Título — primeira linha", "default": "A próxima coleção" },
     { "type": "text", "id": "titulo_italico", "label": "Título — segunda linha (itálico)", "default": "começa aqui." },
     { "type": "text", "id": "apoio", "label": "Texto de apoio", "default": "Receba nossas novidades e lançamentos em primeira mão." },
-    { "type": "text", "id": "consentimento", "label": "Consentimento (aba E-mail)", "default": "Ao se cadastrar, você aceita receber comunicações da LOMODE. Você pode sair quando quiser.", "info": "O link da Política de privacidade entra sozinho no fim. Na aba WhatsApp vale o aviso configurado no Shopify Forms." },
+    { "type": "text", "id": "consentimento", "label": "Consentimento", "default": "Ao se cadastrar, você aceita receber comunicações da LOMODE. Você pode sair quando quiser.", "info": "Aparece nas abas E-mail e WhatsApp; o link da Política de privacidade entra sozinho no fim." },
     { "type": "header", "content": "Faixa institucional" },
     { "type": "text", "id": "titulo_redes", "label": "Título das redes", "default": "Siga-nos" },
     { "type": "header", "content": "Linha final" },
