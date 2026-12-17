@@ -1,18 +1,45 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "capa": {
       "type": "capa-proxima-edicao",
       "settings": {
+        "cor_fundo": "#d3c2ad",
+        "escala_desktop": 110,
+        "deslocamento_desktop": 2,
+        "escala_mobile": 100,
+        "deslocamento_mobile": 0,
+        "texto_claro": false,
         "numero": "02",
         "titulo": "",
-        "data": "15 . 02 . 2027",
+        "subtitulo": "Uma nova expressão da alfaiataria.",
+        "edicao_data": "Dezembro 2026",
         "credito": "",
-        "mostrar_data": false
+        "mostrar_data": false,
+        "disponivel": "Disponível em",
+        "data": "15 . 02 . 2027",
+        "estilo_cadastro": "destaque",
+        "tablet": "colunas",
+        "convite_titulo": "Receba seu convite.",
+        "convite_texto": "Seja parte da primeira edição.",
+        "botao": "Receber convite",
+        "consentimento": "Ao receber o convite, você aceita receber comunicações da LOMODE sobre o lançamento. Você pode sair quando quiser.",
+        "confirmacao_titulo": "Você faz parte do início.",
+        "confirmacao_texto": "Avisaremos você quando a primeira edição da LOMODE estiver disponível."
       }
     },
     "drop": {
       "type": "drop-acordeao",
       "settings": {
+        "colecao": "",
         "limite": 8,
         "mostrar_completa": true
       }
@@ -60,22 +87,24 @@
         "video-1": {
           "type": "video",
           "settings": {
-            "titulo": "A costureira",
             "video": "shopify://files/videos/lomode-costura.mp4",
+            "titulo": "A costureira",
             "foco": 50
           }
         },
         "video-2": {
           "type": "video",
           "settings": {
+            "video": "shopify://files/videos/lomode-em-movimento.mp4",
             "titulo": "Em movimento",
-            "video": "shopify://files/videos/lomode-corpo.mp4",
             "foco": 80
           }
         },
         "colecao-1": {
           "type": "colecao",
           "settings": {
+            "colecao": "",
+            "titulo": "",
             "intervalo": 3.5,
             "foco": 50
           }
@@ -94,37 +123,55 @@
         "foto-1": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/b04d81c6-4a85-47bc-94cd-802208ff1689.png", "enquadramento_computador": "10", "enquadramento_celular": "10"
+            "imagem": "shopify://shop_images/b04d81c6-4a85-47bc-94cd-802208ff1689.png",
+            "link": "",
+            "enquadramento_computador": "10",
+            "enquadramento_celular": "10"
           }
         },
         "foto-2": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4963032635965902526_w.jpg", "enquadramento_computador": "20"
+            "imagem": "shopify://shop_images/photo_4963032635965902526_w.jpg",
+            "link": "",
+            "enquadramento_computador": "20",
+            "enquadramento_celular": "auto"
           }
         },
         "foto-3": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/7f939783-6ae3-4aa1-b249-fbbce675a355.png", "enquadramento_computador": "20"
+            "imagem": "shopify://shop_images/7f939783-6ae3-4aa1-b249-fbbce675a355.png",
+            "link": "",
+            "enquadramento_computador": "20",
+            "enquadramento_celular": "auto"
           }
         },
         "foto-4": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4961257199564950695_w.jpg", "enquadramento_computador": "20"
+            "imagem": "shopify://shop_images/photo_4961257199564950695_w.jpg",
+            "link": "",
+            "enquadramento_computador": "20",
+            "enquadramento_celular": "auto"
           }
         },
         "foto-5": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4961257199564950676_y.jpg", "enquadramento_computador": "20"
+            "imagem": "shopify://shop_images/photo_4961257199564950676_y.jpg",
+            "link": "",
+            "enquadramento_computador": "20",
+            "enquadramento_celular": "auto"
           }
         },
         "foto-6": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4963032635965902525_w.jpg", "enquadramento_celular": "70"
+            "imagem": "shopify://shop_images/photo_4963032635965902525_w.jpg",
+            "link": "",
+            "enquadramento_computador": "auto",
+            "enquadramento_celular": "70"
           }
         }
       },
@@ -149,12 +196,12 @@
     },
     "proxima": {
       "type": "proxima-edicao",
+      "disabled": true,
       "settings": {
         "rotulo": "Lista da próxima coleção",
         "titulo": "Receba a próxima coleção",
         "texto": "<p>Avisamos quando a próxima coleção abrir. Escolha por onde prefere receber.</p>"
-      },
-      "disabled": true
+      }
     }
   },
   "order": [
@@ -167,4 +214,3 @@
     "proxima"
   ]
 }
-
