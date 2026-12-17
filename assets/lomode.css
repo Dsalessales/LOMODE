@@ -1104,8 +1104,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .rodape__coluna { flex: 1 1 0; min-width: 0; }
   .rodape__coluna:first-child { flex-grow: 1.15; }
 }
-/* tablet e computador: colunas sempre abertas, sem seta */
+/* tablet e computador: colunas sempre abertas, sem seta; a linha final deixa 64 px à direita para o botão do widget de acessibilidade */
 @media (min-width: 750px) {
+  .rodape__fim { padding-right: 64px; }
   .rodape__coluna summary { cursor: default; pointer-events: none; margin-bottom: 16px; }
   .rodape__seta { display: none; }
 }
