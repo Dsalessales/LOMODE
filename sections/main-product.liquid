@@ -115,7 +115,7 @@
             {%- if variante.compare_at_price > variante.price -%}<s>{{ variante.compare_at_price | money }}</s>{%- endif -%}
             {{- variante.price | money -}}
           </p>
-          <p class="peca__restantes" data-restantes>
+          <p class="peca__restantes" data-restantes aria-live="polite" aria-atomic="true">
             {%- if product.available -%}{%- render 'unidades', product: product -%}{%- else -%}Esgotado{%- endif -%}
           </p>
         </div>
@@ -227,13 +227,13 @@
                         {%- else -%}
                           {{ valor }}
                         {%- endif -%}
+                        <span class="sr-only" data-opcao-estado></span>
                       </label>
                     </div>
                   {%- endfor -%}
                 </div>
               </fieldset>
             {%- endfor -%}
-                        <span class="sr-only" data-opcao-estado></span>
             {%- endfor -%}
           {%- endunless -%}
 

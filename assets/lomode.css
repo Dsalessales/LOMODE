@@ -235,6 +235,12 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .cabecalho__marca { display: block; width: clamp(118px, 13vw, 168px); color: var(--tinta); }
 /* item 7.9: abaixo de 340 px o logotipo fica um pouco menor (mesma proporção, ainda centralizado) para não encostar em "Sacola" */
 @media (max-width: 339px) { .cabecalho__marca { width: 104px; } }
+/* refinamento da página da peça: em 320–359 px os rótulos do cabeçalho ficam um pouco mais compactos para não encostar no logotipo
+   (a home não muda) */
+@media (max-width: 359px) {
+  body:not(.template-index) .cabecalho__barra { column-gap: 12px; }
+  body:not(.template-index) .cabecalho__edicao, body:not(.template-index) .cabecalho__sacola { letter-spacing: .12em; }
+}
 .cabecalho__sacola { justify-self: end; white-space: nowrap; }
 /* links do cabeçalho: com o mouse, uma linha de 1 px aparece embaixo (sem mexer no layout) */
 .cabecalho__edicao, .cabecalho__sacola { position: relative; }
@@ -883,7 +889,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .galeria__miniatura img { display: block; width: 100%; height: auto; }
 .galeria__miniatura[aria-current="true"] { opacity: 1; outline-color: var(--tinta); }
 @media (hover: hover) { .galeria__miniatura:hover { opacity: 1; } }
-.galeria__miniatura:focus-visible { opacity: 1; outline: 1px solid var(--tinta); }
+.galeria__miniatura:focus-visible { opacity: 1; outline: 2px solid var(--tinta); }
 .galeria__lista { min-width: 0; outline: none; }
 .galeria__foto { margin: 0; background: var(--fundo-2); }
 .galeria__ampliar { display: block; width: 100%; padding: 0; cursor: zoom-in; }
@@ -919,7 +925,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 }
 @media (hover: hover) { .tamanho label:hover { border-color: var(--tinta); } }
 .tamanho input:checked + label { background: var(--tinta); color: var(--fundo); border-color: var(--tinta); }
-.tamanho input:focus-visible + label { outline: 1px solid var(--tinta); outline-offset: 2px; }
+.tamanho input:focus-visible + label { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .tamanho.indisponivel label { color: var(--tinta-2); background: var(--fundo-2); text-decoration: line-through; filter: grayscale(1); cursor: not-allowed; }
 /* cores: amostras redondas (preto e branco); cores sem amostra mostram o nome na mesma caixa dos tamanhos */
 .cores { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -988,8 +994,12 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .galeria__seta svg { width: 20px; height: 20px; }
   .galeria__seta--ant { left: 12px; } .galeria__seta--prox { right: 12px; }
   .galeria:hover .galeria__seta, .galeria__seta:focus-visible { opacity: 1; }
+  .galeria__seta:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
   .galeria__contador { display: none; }
   .peca__info { position: sticky; top: calc(var(--topo) + 28px); max-width: 480px; }
+}
+@media (min-width: 1600px) {
+  .peca__grade { grid-template-columns: auto minmax(0, 480px); justify-content: center; gap: 64px; }
 }
 /* tablet e celular: galeria horizontal por toque, informações embaixo */
 @media (max-width: 989px) {
@@ -999,9 +1009,6 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
     margin-inline: calc(var(--margem) * -1); padding-inline: var(--margem); scroll-padding-inline: var(--margem); scrollbar-width: none;
   }
   .galeria__lista::-webkit-scrollbar { display: none; }
-@media (min-width: 1600px) {
-  .peca__grade { grid-template-columns: auto minmax(0, 480px); justify-content: center; gap: 64px; }
-}
   .galeria__foto { scroll-snap-align: start; }
   .peca__barra-celular {
     display: grid; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
@@ -1010,6 +1017,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   }
   .peca__barra-celular.visivel { transform: none; }
 }
+/* tablet (750–989 px): foto e informações lado a lado, como uma página dupla; a foto passa por toque, uma de cada vez,
+   e as informações acompanham a rolagem, com o botão de compra sempre à vista (sem a barra fixa do celular) */
 @media (min-width: 750px) and (max-width: 989px) {
   .peca__grade { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
   .galeria__lista { grid-auto-columns: 100%; gap: 0; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
@@ -1030,8 +1039,6 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* guia de medidas */
 .janela { border: 0; padding: 0; max-width: min(640px, 92vw); width: 100%; background: var(--fundo); color: var(--tinta); }
 .janela::backdrop { background: rgba(20, 16, 12, .45); }
-/* tablet (750–989 px): foto e informações lado a lado, como uma página dupla; a foto passa por toque, uma de cada vez,
-   e as informações acompanham a rolagem, com o botão de compra sempre à vista (sem a barra fixa do celular) */
 .janela__topo { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--linha); }
 .janela__corpo { padding: 22px; max-height: 70vh; overflow: auto; }
 .janela__corpo table { width: 100%; border-collapse: collapse; font-size: 14px; }
