@@ -36,7 +36,8 @@
         "type": "text",
         "id": "edicao_titulo",
         "label": "Título da coleção",
-        "default": "Alfaiataria"
+        "default": "Leveza & Elegância",
+        "info": "Nome usado no acordeão, na coleção completa, no card da íris, na tela de entrada, no rodapé e na capa de pré-lançamento."
       },
       {
         "type": "text",

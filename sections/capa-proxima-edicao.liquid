@@ -15,6 +15,10 @@
       assign provisoria = true
     endif
     assign titulo = section.settings.titulo | strip
+    # em branco, a capa da coleção atual usa o nome central (Configurações do tema → Título da coleção)
+    if titulo == blank and section.settings.numero == settings.edicao_numero
+      assign titulo = settings.edicao_titulo | strip
+    endif
     assign titulo_a = titulo
     assign titulo_b = ''
     if titulo contains ' e '
@@ -108,7 +112,7 @@
     { "type": "checkbox", "id": "texto_claro", "label": "Texto claro", "info": "Use quando a foto for escura.", "default": false },
     { "type": "header", "content": "Coleção" },
     { "type": "text", "id": "numero", "label": "Número da edição", "default": "01" },
-    { "type": "text", "id": "titulo", "label": "Nome da coleção", "default": "Leveza & Elegância", "info": "O que vem depois de \" & \" (ou \" e \") fica em itálico." },
+    { "type": "text", "id": "titulo", "label": "Nome da coleção", "default": "Leveza & Elegância", "info": "Em branco, usa o Título da coleção das configurações do tema quando o número é o da coleção atual. O que vem depois de \" & \" (ou \" e \") fica em itálico." },
     { "type": "text", "id": "subtitulo", "label": "Texto complementar", "default": "Uma nova expressão da alfaiataria." },
     { "type": "text", "id": "edicao_data", "label": "Data da edição", "default": "Dezembro 2026" },
     { "type": "text", "id": "credito", "label": "Identificação da peça", "default": "Camisa listrada · Calça de linho" },
