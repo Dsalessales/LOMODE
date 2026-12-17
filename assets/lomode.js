@@ -868,9 +868,23 @@
       e.preventDefault(); ir(atual + (e.key === 'ArrowRight' ? 1 : -1));
     });
     // tablet e celular: o contador acompanha a foto encaixada no início da galeria
-    let rolando;
+    let rolando, ajustando = false, alvo = 0, relogioTela;
+    const posicao = (i) => fotos[i].offsetLeft - lista.offsetLeft - parseFloat(getComputedStyle(lista).paddingLeft);
+    /* redimensionar ou girar o aparelho: a foto que estava à vista continua à vista e o contador não se perde.
+       Durante o ajuste a rolagem não recalcula o contador; no fim, a galeria volta para a mesma foto, sem animação. */
+    const reencaixar = () => {
+      if (!ajustando) { ajustando = true; alvo = atual; }
+      clearTimeout(relogioTela);
+      relogioTela = setTimeout(() => {
+        if (!computador()) lista.scrollTo({ left: posicao(alvo), behavior: 'auto' });
+        marcar(alvo);
+        requestAnimationFrame(() => { ajustando = false; });
+      }, 160);
+    };
+    window.addEventListener('resize', reencaixar, { passive: true });
+    window.addEventListener('orientationchange', reencaixar);
     lista.addEventListener('scroll', () => {
-      if (computador()) return;
+      if (computador() || ajustando) return;
       cancelAnimationFrame(rolando);
       rolando = requestAnimationFrame(() => {
         const passo = fotos.length > 1 ? fotos[1].offsetLeft - fotos[0].offsetLeft : 1;
