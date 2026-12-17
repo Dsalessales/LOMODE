@@ -31,6 +31,17 @@
       assign total_fotos = total_fotos | plus: 1
     endif
   endfor
+  comment
+    Guia de medidas: o da própria peça (metacampo custom.guia_medidas, referência de página) tem preferência;
+    senão o desta seção (editor do tema → modelo de produto); senão o geral (Configurações do tema → Peça).
+  endcomment
+  assign guia = product.metafields.custom.guia_medidas.value
+  if guia == blank
+    assign guia = section.settings.pagina_medidas
+  endif
+  if guia == blank
+    assign guia = settings.pagina_medidas
+  endif
   assign tem_composicao = false
   if product.metafields.custom.tecido != blank or product.metafields.custom.cuidados != blank
     assign tem_composicao = true
@@ -144,7 +155,7 @@
               <fieldset class="peca__opcao{% if e_cor %} peca__opcao--cor{% endif %}" data-opcao-grupo data-posicao="{{ option.position }}">
                 <div class="peca__opcao-topo">
                   <legend class="rotulo">{{ option.name }}{% if e_cor %}<span class="peca__opcao-valor" data-opcao-valor>{% if valor_padrao != blank %}: {{ valor_padrao }}{% endif %}</span>{% endif %}</legend>
-                  {%- if settings.pagina_medidas != blank and nome_opcao contains 'tam' -%}
+                  {%- if guia != blank and nome_opcao contains 'tam' -%}
                     <button type="button" data-abre-janela="medidas-{{ section.id }}">Guia de medidas</button>
                   {%- endif -%}
                 </div>
@@ -280,13 +291,13 @@
     </div>
   {%- endif -%}
 
-  {%- if settings.pagina_medidas != blank -%}
+  {%- if guia != blank -%}
     <dialog class="janela" id="medidas-{{ section.id }}" aria-labelledby="medidas-titulo-{{ section.id }}">
       <div class="janela__topo">
-        <p class="rotulo" id="medidas-titulo-{{ section.id }}">{{ settings.pagina_medidas.title }}</p>
+        <p class="rotulo" id="medidas-titulo-{{ section.id }}">{{ guia.title }}</p>
         <form method="dialog"><button class="rotulo" aria-label="Fechar">Fechar</button></form>
       </div>
-      <div class="janela__corpo texto">{{ settings.pagina_medidas.content }}</div>
+      <div class="janela__corpo texto">{{ guia.content }}</div>
     </dialog>
   {%- endif -%}
 
@@ -353,6 +364,7 @@
   "tag": "div",
   "settings": [
     { "type": "text", "id": "condicoes", "label": "Condições de pagamento", "default": "Pix, boleto ou cartão de crédito em até 4x (com juros).", "info": "Texto curto embaixo do preço. Mantenha igual ao configurado no Mercado Pago." },
+    { "type": "page", "id": "pagina_medidas", "label": "Guia de medidas", "info": "Página com a tabela de medidas (Loja virtual → Páginas). O botão Guia de medidas aparece ao lado dos tamanhos. Uma peça pode ter o próprio guia no metacampo custom.guia_medidas (referência de página); em branco, vale o de Configurações do tema → Peça." },
     { "type": "checkbox", "id": "mostrar_outras", "label": "Mostrar outras páginas desta coleção", "default": true }
   ]
 }
