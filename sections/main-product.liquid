@@ -124,6 +124,7 @@
 
           {%- unless product.has_only_default_variant -%}
             {%- assign linhas_cores = settings.cores_amostras | newline_to_br | split: '<br />' -%}
+            {%- assign cores_categoria = product.metafields.shopify['color-pattern'].value -%}
             {%- comment -%} A cor vem sempre antes do tamanho, seja qual for a ordem cadastrada no painel. {%- endcomment -%}
             {%- for passo in (1..2) -%}
             {%- for option in product.options_with_values -%}
@@ -174,7 +175,24 @@
                         elsif valor.swatch.color
                           assign amostra = 'painel'
                           assign amostra_estilo = 'background-color: ' | append: valor.swatch.color | append: ';'
-                        else
+                        endif
+                        if amostra == blank
+                          for entrada in cores_categoria
+                            assign entrada_nome = entrada.label.value | default: entrada.label | strip | downcase
+                            if entrada_nome == v_lower
+                              if entrada.image.value
+                                assign amostra = 'imagem'
+                                assign amostra_img = entrada.image.value | image_url: width: 120
+                                assign amostra_estilo = 'background-image: url(' | append: amostra_img | append: ');'
+                              elsif entrada.color.value
+                                assign amostra = 'painel'
+                                assign amostra_estilo = 'background-color: ' | append: entrada.color.value | append: ';'
+                              endif
+                              break
+                            endif
+                          endfor
+                        endif
+                        if amostra == blank
                           for linha in linhas_cores
                             assign par = linha | split: ':'
                             assign par_nome = par.first | strip | downcase
@@ -185,17 +203,17 @@
                               break
                             endif
                           endfor
-                          if amostra == blank
-                            if v_lower contains 'preto' or v_lower contains 'black'
-                              assign amostra = 'preto'
-                            elsif v_lower contains 'branco' or v_lower contains 'white' or v_lower contains 'off'
-                              assign amostra = 'branco'
-                            endif
+                        endif
+                        if amostra == blank
+                          if v_lower contains 'preto' or v_lower contains 'black'
+                            assign amostra = 'preto'
+                          elsif v_lower contains 'branco' or v_lower contains 'white' or v_lower contains 'off'
+                            assign amostra = 'branco'
                           endif
                         endif
                       endif
                     -%}
-                    <div class="tamanho{% if e_cor %} cor{% endif %}"{% if e_cor %} data-dbg="{{ valor.swatch.color }}|{{ valor.swatch.image }}|{{ valor.swatch }}|{{ valor.id }}|{{ option.values.first.swatch.color }}"{% endif %}>
+                    <div class="tamanho{% if e_cor %} cor{% endif %}"{% if e_cor %} data-dbg="{{ cores_categoria | map: 'label' | join: ',' }}|{{ cores_categoria.first.color }}|{{ cores_categoria.first.color.value }}|{{ product.metafields.shopify['color-pattern'].type }}"{% endif %}>
                       <input type="radio" id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}" name="opcao-{{ option.position }}" value="{{ valor | escape }}"{% if marcado %} checked{% endif %}>
                       <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"{% if e_cor %} title="{{ valor | escape }}"{% endif %}>
                         {%- if e_cor and amostra != blank -%}
