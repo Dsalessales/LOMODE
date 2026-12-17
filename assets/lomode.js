@@ -559,10 +559,7 @@
     botoes.forEach((b) => b.addEventListener('click', () => {
       botoes.forEach((x) => x.setAttribute('aria-pressed', x === b));
       forms.forEach((f) => { f.hidden = f.dataset.canal !== b.dataset.opcao; });
-      // o campo do Shopify Forms (WhatsApp no rodapé) fica dentro do shadow DOM do app
-      const app = bloco.querySelector(`[data-canal="${b.dataset.opcao}"] shopify-forms-embed`);
-      const campo = bloco.querySelector(`[data-canal="${b.dataset.opcao}"] input:not([type=hidden])`)
-        || (app && app.shadowRoot && app.shadowRoot.querySelector('input[type=tel], input:not([type=hidden])'));
+      const campo = bloco.querySelector(`[data-canal="${b.dataset.opcao}"] input:not([type=hidden])`);
       campo && campo.focus({ preventScroll: true });
     }));
     // depois do envio, mostra a carta do editor no canal que foi usado
