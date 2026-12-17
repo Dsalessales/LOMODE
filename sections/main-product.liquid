@@ -14,6 +14,14 @@
 {%- liquid
   assign edicao = settings.colecao_edicao
   assign variante = product.selected_or_first_available_variant
+  assign nome_escolher = 'tamanho'
+  for o in product.options
+    assign o_min = o | downcase
+    unless o_min contains 'cor' or o_min contains 'color'
+      assign nome_escolher = o_min
+      break
+    endunless
+  endfor
   assign form_id = 'form-peca-' | append: section.id
   assign midia_inicial = variante.featured_media | default: product.featured_media
   assign total_fotos = 0
@@ -116,6 +124,8 @@
 
           {%- unless product.has_only_default_variant -%}
             {%- assign linhas_cores = settings.cores_amostras | newline_to_br | split: '<br />' -%}
+            {%- comment -%} A cor vem sempre antes do tamanho, seja qual for a ordem cadastrada no painel. {%- endcomment -%}
+            {%- for passo in (1..2) -%}
             {%- for option in product.options_with_values -%}
               {%- liquid
                 assign nome_opcao = option.name | downcase
@@ -123,13 +133,19 @@
                 if nome_opcao contains 'cor' or nome_opcao contains 'color' or nome_opcao contains 'colour'
                   assign e_cor = true
                 endif
+                if passo == 1 and e_cor == false
+                  continue
+                endif
+                if passo == 2 and e_cor
+                  continue
+                endif
                 assign valor_padrao = option.selected_value
                 if e_cor and valor_padrao == blank
                   assign indice_opcao = option.position | minus: 1
                   assign valor_padrao = variante.options[indice_opcao]
                 endif
               -%}
-              <fieldset class="peca__opcao{% if e_cor %} peca__opcao--cor{% endif %}" data-opcao-grupo>
+              <fieldset class="peca__opcao{% if e_cor %} peca__opcao--cor{% endif %}" data-opcao-grupo data-posicao="{{ option.position }}">
                 <div class="peca__opcao-topo">
                   <legend class="rotulo">{{ option.name }}{% if e_cor %}<span class="peca__opcao-valor" data-opcao-valor>{% if valor_padrao != blank %}: {{ valor_padrao }}{% endif %}</span>{% endif %}</legend>
                   {%- if settings.pagina_medidas != blank and nome_opcao contains 'tam' -%}
@@ -193,9 +209,10 @@
                 </div>
               </fieldset>
             {%- endfor -%}
+            {%- endfor -%}
           {%- endunless -%}
 
-          <button type="submit" class="botao" data-adicionar data-texto-adicionar="Adicionar à sacola" data-texto-escolher="Escolha o {{ product.options.last | downcase | default: 'tamanho' }}">
+          <button type="submit" class="botao" data-adicionar data-texto-adicionar="Adicionar à sacola" data-texto-escolher="Escolha o {{ nome_escolher }}">
             Adicionar à sacola
           </button>
           {{ form | payment_terms }}
@@ -245,7 +262,7 @@
 
   {%- if product.available -%}
     <div class="peca__barra-celular">
-      <button type="button" class="botao" data-adicionar data-texto-adicionar="Adicionar à sacola" data-texto-escolher="Escolha o {{ product.options.last | downcase | default: 'tamanho' }}">Adicionar à sacola</button>
+      <button type="button" class="botao" data-adicionar data-texto-adicionar="Adicionar à sacola" data-texto-escolher="Escolha o {{ nome_escolher }}">Adicionar à sacola</button>
     </div>
   {%- endif -%}
 

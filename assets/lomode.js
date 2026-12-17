@@ -713,7 +713,10 @@
     const preco = peca.querySelector('[data-preco]');
     const restantes = peca.querySelector('[data-restantes]');
 
-    const selecionadas = () => [...peca.querySelectorAll('[data-opcao-grupo]')].map((g) => {
+    // grupos na ordem das opções da Shopify (a cor pode aparecer antes do tamanho na tela)
+    const gruposEmOrdem = () => [...peca.querySelectorAll('[data-opcao-grupo]')]
+      .sort((a, b) => (+a.dataset.posicao || 0) - (+b.dataset.posicao || 0));
+    const selecionadas = () => gruposEmOrdem().map((g) => {
       const marcado = g.querySelector('input:checked');
       return marcado ? marcado.value : null;
     });
@@ -727,7 +730,7 @@
     };
     const marcarIndisponiveis = () => {
       // risca os tamanhos esgotados considerando as outras opções já escolhidas
-      const grupos = [...peca.querySelectorAll('[data-opcao-grupo]')];
+      const grupos = gruposEmOrdem();
       const opcoes = selecionadas();
       grupos.forEach((g, gi) => {
         g.querySelectorAll('.tamanho').forEach((t) => {
@@ -847,7 +850,11 @@
       if (valor) valor.textContent = `: ${e.target.value}`;
       const dados = peca.querySelector('[data-variantes]');
       if (!dados) return;
-      const escolhidas = [...peca.querySelectorAll('[data-opcao-grupo]')].map((g) => (g.querySelector('input:checked') || {}).value);
+      // com opção de cor, só a troca de cor muda a foto (escolher o tamanho não tira a cliente da foto que ela vê)
+      if (peca.querySelector('.peca__opcao--cor') && !grupo.classList.contains('peca__opcao--cor')) return;
+      const escolhidas = [...peca.querySelectorAll('[data-opcao-grupo]')]
+        .sort((a, b) => (+a.dataset.posicao || 0) - (+b.dataset.posicao || 0))
+        .map((g) => (g.querySelector('input:checked') || {}).value);
       const v = JSON.parse(dados.textContent).find((x) => x.options.every((o, i) => o === escolhidas[i] || escolhidas[i] === undefined));
       if (v && v.featured_media) {
         const k = fotos.findIndex((f) => f.dataset.foto === String(v.featured_media));
