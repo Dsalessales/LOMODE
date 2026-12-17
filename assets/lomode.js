@@ -827,14 +827,17 @@
       if (!computador() || !['ArrowLeft', 'ArrowRight'].includes(e.key) || e.target.closest('input')) return;
       e.preventDefault(); ir(atual + (e.key === 'ArrowRight' ? 1 : -1));
     });
-    // tablet e celular: o contador acompanha a foto que está à vista
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((itens) => {
-        if (computador()) return;
-        itens.forEach((it) => { if (it.isIntersecting) marcar(fotos.indexOf(it.target)); });
-      }, { root: lista, threshold: 0.6 });
-      fotos.forEach((f) => io.observe(f));
-    }
+    // tablet e celular: o contador acompanha a foto encaixada no início da galeria
+    let rolando;
+    lista.addEventListener('scroll', () => {
+      if (computador()) return;
+      cancelAnimationFrame(rolando);
+      rolando = requestAnimationFrame(() => {
+        const passo = fotos.length > 1 ? fotos[1].offsetLeft - fotos[0].offsetLeft : 1;
+        const fim = lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 2;
+        marcar(fim ? fotos.length - 1 : Math.min(fotos.length - 1, Math.max(0, Math.round(lista.scrollLeft / passo))));
+      });
+    }, { passive: true });
 
     // a variante com foto própria (ex.: cor) mostra essa foto
     peca && peca.addEventListener('change', (e) => {

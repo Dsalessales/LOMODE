@@ -15,9 +15,15 @@
   assign form_id = 'form-peca-' | append: section.id
   assign midia_inicial = variante.featured_media | default: product.featured_media
   assign total_fotos = 0
+  assign proporcao = 0.8
+  assign proporcao_lida = false
   for media in product.media
     if media.media_type == 'image'
       assign total_fotos = total_fotos | plus: 1
+      if proporcao_lida == false or media.aspect_ratio > proporcao
+        assign proporcao = media.aspect_ratio
+        assign proporcao_lida = true
+      endif
     endif
   endfor
   assign tem_composicao = false
@@ -30,7 +36,7 @@
   <div class="recipiente peca__grade">
 
     {%- comment -%} ---------- galeria ---------- {%- endcomment -%}
-    <div class="galeria" data-galeria aria-roledescription="galeria" aria-label="Fotos de {{ product.title | escape }}">
+    <div class="galeria" data-galeria style="--proporcao: {{ proporcao }};" aria-roledescription="galeria" aria-label="Fotos de {{ product.title | escape }}">
       {%- if total_fotos > 1 -%}
         <ul class="galeria__miniaturas" role="list">
           {%- assign i = 0 -%}

@@ -960,8 +960,8 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* computador: 60% galeria (miniaturas + foto) | 40% informações */
 @media (min-width: 990px) {
   .peca__grade { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(36px, 4.5vw, 80px); align-items: start; }
-  /* miniaturas e foto juntas, encostadas nas informações; a moldura da foto tem largura de retrato 4:5 na altura da tela */
-  .galeria { --foto-w: calc((100svh - var(--topo) - 56px) * .8); display: grid; grid-template-columns: 72px minmax(0, var(--foto-w)); justify-content: end; gap: 16px; align-items: start; }
+  /* miniaturas e foto juntas, encostadas nas informações; a moldura tem a largura da foto mais larga da peça na altura da tela */
+  .galeria { --foto-w: calc((100svh - var(--topo) - 56px) * var(--proporcao, .8)); display: grid; grid-template-columns: 72px minmax(0, var(--foto-w)); justify-content: end; gap: 16px; align-items: start; }
   .galeria:not(:has(.galeria__miniaturas)) { grid-template-columns: minmax(0, var(--foto-w)); }
   .galeria__miniaturas {
     display: grid; gap: 10px; align-content: start; position: sticky; top: calc(var(--topo) + 28px);
@@ -973,7 +973,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .galeria__foto.ativa { display: block; animation: foto-entra .35s ease; }
   @keyframes foto-entra { from { opacity: 0; } to { opacity: 1; } }
   /* a foto inteira cabe na tela, sem corte */
-  .galeria__foto img { width: auto; max-width: 100%; max-height: calc(100svh - var(--topo) - 56px); margin-inline: 0; } /* moldura de largura fixa (4:5) e foto encostada nas miniaturas: nada muda de lugar ao trocar de foto */
+  .galeria__foto img { width: auto; max-width: 100%; max-height: calc(100svh - var(--topo) - 56px); margin-inline: 0; } /* moldura de largura fixa e foto encostada nas miniaturas: nada muda de lugar ao trocar de foto */
   .galeria__seta {
     display: grid; place-items: center; position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px;
     color: var(--tinta); background: color-mix(in srgb, var(--fundo) 72%, transparent); opacity: 0; transition: opacity .25s ease, background .25s ease;
