@@ -30,7 +30,7 @@
 
           {%- when 'colecao' -%}
             {%- assign colecao = block.settings.colecao | default: settings.colecao_edicao -%}
-            {%- capture titulo -%}{% if block.settings.titulo != blank %}{{ block.settings.titulo }}{% else %}Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <span class="nome-colecao">{{ settings.edicao_titulo }}</span>{% endif %}{% endif %}{%- endcapture -%}
+            {%- capture titulo -%}{% if block.settings.titulo != blank %}{{ block.settings.titulo }}{% else %}Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — <span class="nome-colecao">{{ settings.edicao_titulo | replace: ' & ', ' &amp;&nbsp;' }}</span>{% endif %}{% endif %}{%- endcapture -%}
             <figure class="video video--colecao surge" style="--foco: {{ foco }}%;" data-iris data-iris-intervalo="{{ block.settings.intervalo | times: 1000 }}" {{ block.shopify_attributes }}>
               {%- if colecao != blank and colecao.products_count > 0 -%}
                 {%- comment -%}
