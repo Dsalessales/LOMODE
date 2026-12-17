@@ -70,10 +70,12 @@
         {%- else -%}
           <figure class="galeria__foto ativa">{{ 'product-apparel-1' | placeholder_svg_tag }}</figure>
         {%- endfor -%}
+        {%- if total_fotos > 1 -%}
+          <button type="button" class="galeria__seta galeria__seta--ant" data-galeria-ir="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+          <button type="button" class="galeria__seta galeria__seta--prox" data-galeria-ir="1" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        {%- endif -%}
       </div>
       {%- if total_fotos > 1 -%}
-        <button type="button" class="galeria__seta galeria__seta--ant" data-galeria-ir="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
-        <button type="button" class="galeria__seta galeria__seta--prox" data-galeria-ir="1" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
         <p class="galeria__contador" aria-hidden="true"><span data-galeria-atual>1</span> / {{ total_fotos }}</p>
       {%- endif -%}
     </div>

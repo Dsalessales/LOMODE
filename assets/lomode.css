@@ -960,8 +960,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 /* computador: 60% galeria (miniaturas + foto) | 40% informações */
 @media (min-width: 990px) {
   .peca__grade { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(36px, 4.5vw, 80px); align-items: start; }
-  .galeria { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: start; }
-  .galeria:not(:has(.galeria__miniaturas)) { grid-template-columns: minmax(0, 1fr); }
+  /* miniaturas e foto juntas, encostadas nas informações (a foto tem a largura que a proporção dela pede) */
+  .galeria { display: grid; grid-template-columns: 72px minmax(0, max-content); justify-content: end; gap: 16px; align-items: start; }
+  .galeria:not(:has(.galeria__miniaturas)) { grid-template-columns: minmax(0, max-content); }
   .galeria__miniaturas {
     display: grid; gap: 10px; align-content: start; position: sticky; top: calc(var(--topo) + 28px);
     max-height: calc(100svh - var(--topo) - 56px); overflow-y: auto; scrollbar-width: none; padding: 3px;
@@ -972,13 +973,13 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .galeria__foto.ativa { display: block; animation: foto-entra .35s ease; }
   @keyframes foto-entra { from { opacity: 0; } to { opacity: 1; } }
   /* a foto inteira cabe na tela, sem corte */
-  .galeria__foto img { width: auto; max-width: 100%; max-height: calc(100svh - var(--topo) - 56px); margin-inline: auto; }
+  .galeria__foto img { width: auto; max-width: 100%; max-height: calc(100svh - var(--topo) - 56px); }
   .galeria__seta {
     display: grid; place-items: center; position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px;
     color: var(--tinta); background: color-mix(in srgb, var(--fundo) 72%, transparent); opacity: 0; transition: opacity .25s ease, background .25s ease;
   }
   .galeria__seta svg { width: 20px; height: 20px; }
-  .galeria__seta--ant { left: calc(72px + 16px + 10px); } .galeria__seta--prox { right: 10px; }
+  .galeria__seta--ant { left: 10px; } .galeria__seta--prox { right: 10px; }
   .galeria:hover .galeria__seta, .galeria__seta:focus-visible { opacity: 1; }
   .galeria__contador { display: none; }
   .peca__info { position: sticky; top: calc(var(--topo) + 28px); max-width: 480px; }
