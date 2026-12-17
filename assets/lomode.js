@@ -796,6 +796,100 @@
     }
   });
 
+  /* ---------- página da peça: galeria, ampliação e cor escolhida ---------- */
+  document.querySelectorAll('[data-galeria]').forEach((galeria) => {
+    const peca = galeria.closest('[data-peca]');
+    const lista = galeria.querySelector('[data-galeria-lista]');
+    const fotos = [...galeria.querySelectorAll('.galeria__foto[data-indice]')];
+    const miniaturas = [...galeria.querySelectorAll('[data-miniatura]')];
+    const contador = galeria.querySelector('[data-galeria-atual]');
+    if (!fotos.length) return;
+    const computador = () => window.matchMedia('(min-width: 990px)').matches;
+    let atual = Math.max(0, fotos.findIndex((f) => f.classList.contains('ativa')));
+
+    const marcar = (i) => {
+      atual = i;
+      fotos.forEach((f, k) => f.classList.toggle('ativa', k === i));
+      miniaturas.forEach((m, k) => (k === i ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current')));
+      if (contador) contador.textContent = i + 1;
+      const m = miniaturas[i];
+      if (m && computador()) m.scrollIntoView({ block: 'nearest' });
+    };
+    // computador: troca a foto principal; tablet e celular: rola a galeria até a foto
+    const ir = (i) => {
+      i = (i + fotos.length) % fotos.length;
+      if (computador()) marcar(i);
+      else lista.scrollTo({ left: fotos[i].offsetLeft - lista.offsetLeft - parseFloat(getComputedStyle(lista).paddingLeft), behavior: reduzir ? 'auto' : 'smooth' });
+    };
+    miniaturas.forEach((m, k) => m.addEventListener('click', () => ir(k)));
+    galeria.querySelectorAll('[data-galeria-ir]').forEach((b) => b.addEventListener('click', () => ir(atual + Number(b.dataset.galeriaIr))));
+    galeria.addEventListener('keydown', (e) => {
+      if (!computador() || !['ArrowLeft', 'ArrowRight'].includes(e.key) || e.target.closest('input')) return;
+      e.preventDefault(); ir(atual + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    // tablet e celular: o contador acompanha a foto que está à vista
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((itens) => {
+        if (computador()) return;
+        itens.forEach((it) => { if (it.isIntersecting) marcar(fotos.indexOf(it.target)); });
+      }, { root: lista, threshold: 0.6 });
+      fotos.forEach((f) => io.observe(f));
+    }
+
+    // a variante com foto própria (ex.: cor) mostra essa foto
+    peca && peca.addEventListener('change', (e) => {
+      if (!e.target.closest('[data-opcao-grupo]')) return;
+      const grupo = e.target.closest('[data-opcao-grupo]');
+      const valor = grupo.querySelector('[data-opcao-valor]');
+      if (valor) valor.textContent = `: ${e.target.value}`;
+      const dados = peca.querySelector('[data-variantes]');
+      if (!dados) return;
+      const escolhidas = [...peca.querySelectorAll('[data-opcao-grupo]')].map((g) => (g.querySelector('input:checked') || {}).value);
+      const v = JSON.parse(dados.textContent).find((x) => x.options.every((o, i) => o === escolhidas[i] || escolhidas[i] === undefined));
+      if (v && v.featured_media) {
+        const k = fotos.findIndex((f) => f.dataset.foto === String(v.featured_media));
+        if (k >= 0) ir(k);
+      }
+    });
+
+    // ampliar: tela cheia na proporção original; um clique (ou toque) amplia para o tamanho real
+    const zoom = peca && peca.querySelector('[data-zoom]');
+    if (!zoom || typeof zoom.showModal !== 'function') return;
+    const area = zoom.querySelector('[data-zoom-area]');
+    const img = zoom.querySelector('[data-zoom-img]');
+    const zAtual = zoom.querySelector('[data-zoom-atual]');
+    let zi = 0;
+    const mostrar = (i) => {
+      zi = (i + fotos.length) % fotos.length;
+      const b = fotos[zi].querySelector('[data-ampliar]');
+      const pequena = fotos[zi].querySelector('img');
+      area.classList.remove('ampliada');
+      img.src = b.dataset.grande;
+      img.alt = pequena ? pequena.alt : '';
+      if (zAtual) zAtual.textContent = zi + 1;
+    };
+    fotos.forEach((f, k) => {
+      const b = f.querySelector('[data-ampliar]');
+      b && b.addEventListener('click', () => { mostrar(k); zoom.showModal(); });
+    });
+    zoom.querySelectorAll('[data-zoom-ir]').forEach((b) => b.addEventListener('click', () => mostrar(zi + Number(b.dataset.zoomIr))));
+    area.addEventListener('click', (e) => {
+      const r = img.getBoundingClientRect();
+      const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      const ampliando = !area.classList.contains('ampliada');
+      area.classList.toggle('ampliada', ampliando);
+      if (ampliando) requestAnimationFrame(() => {
+        area.scrollLeft = Math.max(0, img.offsetWidth * fx - area.clientWidth / 2);
+        area.scrollTop = Math.max(0, img.offsetHeight * fy - area.clientHeight / 2);
+      });
+    });
+    zoom.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') mostrar(zi + 1);
+      if (e.key === 'ArrowLeft') mostrar(zi - 1);
+    });
+    zoom.addEventListener('close', () => { area.classList.remove('ampliada'); if (computador()) marcar(zi); });
+  });
+
   /* ---------- guia de medidas ---------- */
   document.querySelectorAll('[data-abre-janela]').forEach((b) => {
     const janela = document.getElementById(b.dataset.abreJanela);

@@ -1,53 +1,90 @@
 {%- comment -%}
-  Página da peça: propositalmente simples. Fotos grandes, uma embaixo da outra;
-  ao lado, fixo: coleção e página, nome, preço, unidades, tamanho e o botão.
-  Metacampos opcionais da peça: custom.linha (texto curto), custom.tecido,
-  custom.cuidados, custom.tiragem (número), custom.cor_faixa (cor).
+  Página da peça — composição funcional inspirada na organização da Cotton, com a identidade LOMODE.
+  Computador (≥ 990 px): 60% galeria (miniaturas na vertical + foto principal na proporção original) | 40% informações.
+  Tablet e celular: galeria horizontal por toque (rolagem com encaixe), informações embaixo, barra fixa de compra.
+  Ordem das informações: coleção, nome da peça, preço e condições de pagamento, cor (se houver), tamanho,
+  guia de medidas (se cadastrado), ADICIONAR À SACOLA, informações da peça, composição e cuidados,
+  entrega e devoluções (se cadastradas).
+  Cores: qualquer opção chamada "Cor"/"Color" vira amostras redondas (preto e branco reconhecidos pelo nome;
+  outras cores mostram o nome). Tudo vem das variantes reais da Shopify — nada é inventado aqui.
+  Metacampos opcionais: custom.tecido (composição), custom.cuidados, custom.tiragem.
 {%- endcomment -%}
 {%- liquid
   assign edicao = settings.colecao_edicao
-  assign pagina = ''
-  if edicao != blank
-    for p in edicao.products limit: 50
-      if p.id == product.id
-        capture pagina
-          render 'numero-pagina', n: forloop.index
-        endcapture
-        break
-      endif
-    endfor
-  endif
   assign variante = product.selected_or_first_available_variant
   assign form_id = 'form-peca-' | append: section.id
-  assign linha = product.metafields.custom.linha.value | default: product.description | strip_html | truncatewords: 32
+  assign midia_inicial = variante.featured_media | default: product.featured_media
+  assign total_fotos = 0
+  for media in product.media
+    if media.media_type == 'image'
+      assign total_fotos = total_fotos | plus: 1
+    endif
+  endfor
+  assign tem_composicao = false
+  if product.metafields.custom.tecido != blank or product.metafields.custom.cuidados != blank
+    assign tem_composicao = true
+  endif
 -%}
 
 <section class="peca{% unless product.available %} esgotada{% endunless %}" data-peca data-nome="{{ product.title | escape }}">
   <div class="recipiente peca__grade">
-    <div class="peca__fotos">
-      {%- for media in product.media -%}
-        {%- if media.media_type == 'image' -%}
-          <figure class="peca__foto">
-            {%- if forloop.first -%}
-              {{ media | image_url: width: 1800 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '600, 900, 1200, 1500, 1800', sizes: '(min-width: 990px) 55vw, 86vw', alt: media.alt | default: product.title }}
-            {%- else -%}
-              {{ media | image_url: width: 1800 | image_tag: loading: 'lazy', class: 'revelar', widths: '600, 900, 1200, 1500, 1800', sizes: '(min-width: 990px) 55vw, 86vw', alt: media.alt | default: product.title }}
-            {%- endif -%}
-          </figure>
-        {%- elsif media.media_type == 'video' -%}
-          <figure class="peca__foto">{{ media | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, image_size: '1200x' }}</figure>
-        {%- endif -%}
-      {%- else -%}
-        <figure class="peca__foto">{{ 'product-apparel-1' | placeholder_svg_tag }}</figure>
-      {%- endfor -%}
+
+    {%- comment -%} ---------- galeria ---------- {%- endcomment -%}
+    <div class="galeria" data-galeria aria-roledescription="galeria" aria-label="Fotos de {{ product.title | escape }}">
+      {%- if total_fotos > 1 -%}
+        <ul class="galeria__miniaturas" role="list">
+          {%- assign i = 0 -%}
+          {%- for media in product.media -%}
+            {%- if media.media_type != 'image' -%}{%- continue -%}{%- endif -%}
+            {%- assign i = i | plus: 1 -%}
+            <li>
+              <button type="button" class="galeria__miniatura" data-miniatura="{{ media.id }}"
+                aria-label="Ver foto {{ i }} de {{ total_fotos }}"{% if media.id == midia_inicial.id %} aria-current="true"{% endif %}>
+                {{ media | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '72px', alt: '' }}
+              </button>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      <div class="galeria__lista" data-galeria-lista tabindex="-1">
+        {%- assign i = 0 -%}
+        {%- for media in product.media -%}
+          {%- if media.media_type == 'image' -%}
+            {%- assign i = i | plus: 1 -%}
+            {%- assign ativa = false -%}
+            {%- if media.id == midia_inicial.id -%}{%- assign ativa = true -%}{%- endif -%}
+            <figure class="galeria__foto{% if ativa %} ativa{% endif %}" data-foto="{{ media.id }}" data-indice="{{ i }}">
+              <button type="button" class="galeria__ampliar" data-ampliar aria-label="Ampliar foto {{ i }} de {{ total_fotos }}"
+                data-grande="{{ media | image_url: width: 2400 }}">
+                {%- if i == 1 -%}
+                  {{ media | image_url: width: 1800 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '600, 900, 1200, 1500, 1800', sizes: '(min-width: 990px) 52vw, (min-width: 750px) 58vw, 86vw', alt: media.alt | default: product.title }}
+                {%- else -%}
+                  {{ media | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '600, 900, 1200, 1500, 1800', sizes: '(min-width: 990px) 52vw, (min-width: 750px) 58vw, 86vw', alt: media.alt | default: product.title }}
+                {%- endif -%}
+              </button>
+            </figure>
+          {%- elsif media.media_type == 'video' -%}
+            <figure class="galeria__foto" data-foto="{{ media.id }}">{{ media | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, image_size: '1200x' }}</figure>
+          {%- endif -%}
+        {%- else -%}
+          <figure class="galeria__foto ativa">{{ 'product-apparel-1' | placeholder_svg_tag }}</figure>
+        {%- endfor -%}
+      </div>
+      {%- if total_fotos > 1 -%}
+        <button type="button" class="galeria__seta galeria__seta--ant" data-galeria-ir="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button type="button" class="galeria__seta galeria__seta--prox" data-galeria-ir="1" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <p class="galeria__contador" aria-hidden="true"><span data-galeria-atual>1</span> / {{ total_fotos }}</p>
+      {%- endif -%}
     </div>
 
+    {%- comment -%} ---------- informações ---------- {%- endcomment -%}
     <div class="peca__info">
       <p class="rotulo rotulo--suave">
-        LOMODE — Coleção {{ settings.edicao_numero }}{% if pagina != blank %} / Pág. {{ pagina }}{% endif %}
+        Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — {{ settings.edicao_titulo | replace: ' & ', ' &amp;&nbsp;' }}{% endif %}
       </p>
 
-      <div style="display: grid; gap: 14px;">
+      <div class="peca__cabeca">
         <h1 class="peca__nome">{{ product.title }}</h1>
         <div class="peca__preco-linha">
           <p class="peca__preco" data-preco>
@@ -58,9 +95,10 @@
             {%- if product.available -%}{%- render 'unidades', product: product -%}{%- else -%}Esgotado{%- endif -%}
           </p>
         </div>
+        {%- if section.settings.condicoes != blank -%}
+          <p class="peca__condicoes">{{ section.settings.condicoes }}</p>
+        {%- endif -%}
       </div>
-
-      {%- if linha != blank -%}<p class="peca__resumo">{{ linha }}</p>{%- endif -%}
 
       {%- if product.available -%}
         {%- form 'product', product, id: form_id, class: 'peca__acoes', novalidate: 'novalidate', data-form-peca: '' -%}
@@ -68,15 +106,21 @@
 
           {%- unless product.has_only_default_variant -%}
             {%- for option in product.options_with_values -%}
-              <fieldset class="peca__opcao" data-opcao-grupo>
+              {%- liquid
+                assign nome_opcao = option.name | downcase
+                assign e_cor = false
+                if nome_opcao contains 'cor' or nome_opcao contains 'color' or nome_opcao contains 'colour'
+                  assign e_cor = true
+                endif
+              -%}
+              <fieldset class="peca__opcao{% if e_cor %} peca__opcao--cor{% endif %}" data-opcao-grupo>
                 <div class="peca__opcao-topo">
-                  <legend class="rotulo">{{ option.name }}</legend>
-                  {%- assign nome_opcao = option.name | downcase -%}
+                  <legend class="rotulo">{{ option.name }}{% if e_cor %}<span class="peca__opcao-valor" data-opcao-valor>{% if option.selected_value %}: {{ option.selected_value }}{% endif %}</span>{% endif %}</legend>
                   {%- if settings.pagina_medidas != blank and nome_opcao contains 'tam' -%}
                     <button type="button" data-abre-janela="medidas-{{ section.id }}">Guia de medidas</button>
                   {%- endif -%}
                 </div>
-                <div class="tamanhos">
+                <div class="{% if e_cor %}cores{% else %}tamanhos{% endif %}">
                   {%- for valor in option.values -%}
                     {%- liquid
                       assign marcado = false
@@ -85,10 +129,23 @@
                       elsif product.selected_variant and option.selected_value == valor
                         assign marcado = true
                       endif
+                      assign v_lower = valor | downcase
+                      assign amostra = ''
+                      if v_lower contains 'preto' or v_lower contains 'black'
+                        assign amostra = 'preto'
+                      elsif v_lower contains 'branco' or v_lower contains 'white' or v_lower contains 'off'
+                        assign amostra = 'branco'
+                      endif
                     -%}
-                    <div class="tamanho">
+                    <div class="tamanho{% if e_cor %} cor{% endif %}">
                       <input type="radio" id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}" name="opcao-{{ option.position }}" value="{{ valor | escape }}"{% if marcado %} checked{% endif %}>
-                      <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}">{{ valor }}</label>
+                      <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"{% if e_cor %} title="{{ valor | escape }}"{% endif %}>
+                        {%- if e_cor and amostra != blank -%}
+                          <span class="cor__amostra cor__amostra--{{ amostra }}" aria-hidden="true"></span><span class="sr-only">{{ valor }}</span>
+                        {%- else -%}
+                          {{ valor }}
+                        {%- endif -%}
+                      </label>
                     </div>
                   {%- endfor -%}
                 </div>
@@ -96,7 +153,7 @@
             {%- endfor -%}
           {%- endunless -%}
 
-          <button type="submit" class="botao" data-adicionar data-texto-adicionar="Adicionar à sacola" data-texto-escolher="Escolha o {{ product.options.first | downcase | default: 'tamanho' }}">
+          <button type="submit" class="botao" data-adicionar data-texto-adicionar="Adicionar à sacola" data-texto-escolher="Escolha o {{ product.options.last | downcase | default: 'tamanho' }}">
             Adicionar à sacola
           </button>
           {{ form | payment_terms }}
@@ -111,27 +168,33 @@
 
       <div class="peca__detalhes">
         {%- if product.description != blank -%}
-          <details class="detalhe">
-            <summary>Sobre a peça</summary>
+          <details class="detalhe" open>
+            <summary>Informações da peça</summary>
             <div class="detalhe__corpo texto">{{ product.description }}</div>
           </details>
         {%- endif -%}
-        {%- if product.metafields.custom.tecido != blank -%}
+        {%- if tem_composicao -%}
           <details class="detalhe">
-            <summary>Tecido</summary>
-            <div class="detalhe__corpo">{{ product.metafields.custom.tecido | metafield_tag }}</div>
+            <summary>Composição e cuidados</summary>
+            <div class="detalhe__corpo">
+              {%- if product.metafields.custom.tecido != blank -%}<div class="detalhe__bloco">{{ product.metafields.custom.tecido | metafield_tag }}</div>{%- endif -%}
+              {%- if product.metafields.custom.cuidados != blank -%}<div class="detalhe__bloco">{{ product.metafields.custom.cuidados | metafield_tag }}</div>{%- endif -%}
+            </div>
           </details>
         {%- endif -%}
-        {%- if product.metafields.custom.cuidados != blank -%}
+        {%- if settings.texto_entrega != blank or shop.shipping_policy != blank or shop.refund_policy != blank -%}
           <details class="detalhe">
-            <summary>Cuidados</summary>
-            <div class="detalhe__corpo">{{ product.metafields.custom.cuidados | metafield_tag }}</div>
-          </details>
-        {%- endif -%}
-        {%- if settings.texto_entrega != blank -%}
-          <details class="detalhe">
-            <summary>Entrega e trocas</summary>
-            <div class="detalhe__corpo texto">{{ settings.texto_entrega }}</div>
+            <summary>Entrega e devoluções</summary>
+            <div class="detalhe__corpo texto">
+              {{ settings.texto_entrega }}
+              {%- if shop.shipping_policy != blank or shop.refund_policy != blank -%}
+                <p>
+                  {%- if shop.shipping_policy != blank -%}<a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title }}</a>{%- endif -%}
+                  {%- if shop.shipping_policy != blank and shop.refund_policy != blank %} · {% endif -%}
+                  {%- if shop.refund_policy != blank -%}<a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title }}</a>{%- endif -%}
+                </p>
+              {%- endif -%}
+            </div>
           </details>
         {%- endif -%}
       </div>
@@ -140,7 +203,7 @@
 
   {%- if product.available -%}
     <div class="peca__barra-celular">
-      <button type="button" class="botao" data-adicionar data-texto-adicionar="Adicionar à sacola" data-texto-escolher="Escolha o {{ product.options.first | downcase | default: 'tamanho' }}">Adicionar à sacola</button>
+      <button type="button" class="botao" data-adicionar data-texto-adicionar="Adicionar à sacola" data-texto-escolher="Escolha o {{ product.options.last | downcase | default: 'tamanho' }}">Adicionar à sacola</button>
     </div>
   {%- endif -%}
 
@@ -154,6 +217,22 @@
     </dialog>
   {%- endif -%}
 
+  {%- if total_fotos > 0 -%}
+    <dialog class="zoom" data-zoom aria-label="Foto ampliada de {{ product.title | escape }}">
+      <div class="zoom__topo">
+        <p class="rotulo" aria-live="polite"><span data-zoom-atual>1</span> / {{ total_fotos }}</p>
+        <form method="dialog"><button class="rotulo zoom__fechar">Fechar</button></form>
+      </div>
+      <div class="zoom__area" data-zoom-area>
+        <img data-zoom-img alt="" decoding="async">
+      </div>
+      {%- if total_fotos > 1 -%}
+        <button type="button" class="zoom__seta zoom__seta--ant" data-zoom-ir="-1" aria-label="Foto anterior">←</button>
+        <button type="button" class="zoom__seta zoom__seta--prox" data-zoom-ir="1" aria-label="Próxima foto">→</button>
+      {%- endif -%}
+    </dialog>
+  {%- endif -%}
+
   <script type="application/json" data-variantes>
     [
       {%- for v in product.variants -%}
@@ -164,7 +243,8 @@
           "price": {{ v.price | json }},
           "compare_at_price": {{ v.compare_at_price | default: 0 | json }},
           "inventory_management": {{ v.inventory_management | json }},
-          "inventory_quantity": {% if v.inventory_management == 'shopify' %}{{ v.inventory_quantity | json }}{% else %}null{% endif %}
+          "inventory_quantity": {% if v.inventory_management == 'shopify' %}{{ v.inventory_quantity | json }}{% else %}null{% endif %},
+          "featured_media": {% if v.featured_media %}{{ v.featured_media.id }}{% else %}null{% endif %}
         }{% unless forloop.last %},{% endunless %}
       {%- endfor -%}
     ]
@@ -199,6 +279,7 @@
   "name": "Peça",
   "tag": "div",
   "settings": [
+    { "type": "text", "id": "condicoes", "label": "Condições de pagamento", "default": "Pix, boleto ou cartão de crédito em até 4x (com juros).", "info": "Texto curto embaixo do preço. Mantenha igual ao configurado no Mercado Pago." },
     { "type": "checkbox", "id": "mostrar_outras", "label": "Mostrar outras páginas desta coleção", "default": true }
   ]
 }
