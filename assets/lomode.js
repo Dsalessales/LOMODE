@@ -178,8 +178,11 @@
     /* item 7.4: fotos das páginas. A da página aberta já vem carregando com prioridade alta; as outras guardam o
        endereço em data-src/data-srcset e entram numa fila, uma de cada vez, depois que ela está pronta.
        A página que a pessoa vai abrir (mouse em cima, foco ou toque) passa na frente da fila com prioridade alta.
-       Ao abrir, espera a foto: com o mouse até 1,5 s (a página só abre com a foto); com toque ou teclado até 450 ms.
-       Se ainda assim não chegou (conexão muito lenta), a página abre e a foto aparece suave quando chegar. */
+       Ao abrir, espera a foto: com o mouse até 1,5 s (a página só abre com a foto); com toque ou teclado até 150 ms.
+       Se ainda assim não chegou (conexão muito lenta), a página abre e a foto aparece suave quando chegar.
+       A fila anda pelo download (não pela decodificação, que no celular só termina quando a capa de entrada sai)
+       e baixa duas fotos por vez: começa assim que a primeira foto e as fontes chegaram, então as páginas
+       ficam prontas durante a própria abertura e o primeiro toque não espera. */
     const fotoDe = (f) => f.querySelector('.faixa__foto img');
     const prepararFoto = (f, urgente) => {
       const im = fotoDe(f);
@@ -204,9 +207,24 @@
         if (!reduzir && im.animate) im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease' });
       });
     };
+    const baixada = (im) => new Promise((r) => {
+      if (!im || (im.complete && im.naturalWidth > 0)) { r(); return; }
+      im.addEventListener('load', () => r(), { once: true });
+      im.addEventListener('error', () => r(), { once: true });
+    });
     const fila = faixas.filter((f) => !f.classList.contains('aberta'));
-    const proximaDaFila = () => { const f = fila.shift(); if (f) prepararFoto(f).then(proximaDaFila); };
-    prepararFoto(faixas.find((f) => f.classList.contains('aberta')) || faixas[0], true).then(proximaDaFila);
+    const proximaDaFila = () => {
+      const f = fila.shift();
+      if (!f) return;
+      prepararFoto(f);
+      baixada(fotoDe(f)).then(proximaDaFila);
+    };
+    const primeira = faixas.find((f) => f.classList.contains('aberta')) || faixas[0];
+    prepararFoto(primeira, true);
+    Promise.all([
+      baixada(fotoDe(primeira)),
+      Promise.race([document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]),
+    ]).then(() => { proximaDaFila(); proximaDaFila(); }); // duas por vez
     /* celular: a faixa tocada fica embaixo do dedo enquanto a de cima fecha e ela abre (sem puxão).
        Só se ela estiver no terço de baixo da tela é que desliza até o topo, junto com a abertura e na mesma curva. */
     const TOPO_LIVRE = 72;
@@ -270,7 +288,7 @@
       aba && aba.addEventListener('pointerdown', () => prepararFoto(f, true), { passive: true });
       aba && aba.addEventListener('click', async () => {
         const teclado = aba.matches(':focus-visible'); // aberta pelo teclado (Enter/Espaço)
-        if (!fotoPronta(f)) await garantirFoto(f, 450);
+        if (!fotoPronta(f)) await garantirFoto(f, 150);
         revelarQuandoChegar(f);
         const y0 = f.getBoundingClientRect().top;
         trocar(f);
