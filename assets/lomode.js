@@ -756,22 +756,41 @@
           const existe = variantes.some((v) => v.available && v.options[gi] === valor &&
             v.options.every((o, i) => i === gi || opcoes[i] === null || o === opcoes[i]));
           t.classList.toggle('indisponivel', !existe);
+          // leitores de tela ouvem o estado junto com o nome (a opção continua selecionável para ver a cor/foto)
+          const estado = t.querySelector('[data-opcao-estado]');
+          if (estado) estado.textContent = existe ? '' : ', esgotado';
         });
       });
+    };
+    // cor escolhida sem nenhum tamanho em estoque: dá para ver a cor e a foto, mas não comprar
+    const corEsgotada = () => {
+      const grupos = gruposEmOrdem();
+      const opcoes = selecionadas();
+      return grupos.some((g, gi) => g.classList.contains('peca__opcao--cor') && opcoes[gi] !== null &&
+        !variantes.some((v) => v.available && v.options[gi] === opcoes[gi]));
     };
     const atualizar = () => {
       marcarIndisponiveis();
       const v = atual();
+      const semCor = !semOpcoes && corEsgotada();
+      // nome da cor escolhida ao lado de "Cor", com o aviso quando ela está esgotada
+      gruposEmOrdem().forEach((g) => {
+        const rotulo = g.querySelector('[data-opcao-valor]');
+        const marcado = g.querySelector('input:checked');
+        if (rotulo) rotulo.textContent = marcado ? `: ${marcado.value}${semCor ? ' — esgotada' : ''}` : '';
+      });
       botoes.forEach((b) => {
         b.classList.remove('adicionado');
-        if (!v) { b.disabled = true; b.textContent = b.dataset.textoEscolher; }
+        if (semCor) { b.disabled = true; b.textContent = 'Esgotado nesta cor'; }
+        else if (!v) { b.disabled = true; b.textContent = b.dataset.textoEscolher; }
         else if (!v.available) { b.disabled = true; b.textContent = semOpcoes ? 'Esgotado' : 'Tamanho esgotado'; }
         else { b.disabled = false; b.textContent = b.dataset.textoAdicionar; }
       });
+      if (semCor && restantes) restantes.textContent = 'Esgotado nesta cor';
       if (!v) return;
       idInput.value = v.id;
       if (preco) preco.innerHTML = (v.compare_at_price > v.price ? `<s>${moeda(v.compare_at_price)}</s>` : '') + moeda(v.price);
-      if (restantes && v.inventory_management === 'shopify') {
+      if (restantes && v.inventory_management === 'shopify' && !semCor) {
         const onde = semOpcoes ? '' : ' neste tamanho';
         restantes.textContent = v.available ? `${v.inventory_quantity > 0 ? v.inventory_quantity : ''} ${v.inventory_quantity === 1 ? 'unidade' : 'unidades'}${onde}`.trim() : `Esgotado${onde}`;
       }
@@ -864,8 +883,6 @@
     peca && peca.addEventListener('change', (e) => {
       if (!e.target.closest('[data-opcao-grupo]')) return;
       const grupo = e.target.closest('[data-opcao-grupo]');
-      const valor = grupo.querySelector('[data-opcao-valor]');
-      if (valor) valor.textContent = `: ${e.target.value}`;
       const dados = peca.querySelector('[data-variantes]');
       if (!dados) return;
       // com opção de cor, só a troca de cor muda a foto (escolher o tamanho não tira a cliente da foto que ela vê)
