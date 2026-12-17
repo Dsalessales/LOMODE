@@ -951,7 +951,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .zoom__topo { display: flex; justify-content: space-between; align-items: center; padding: 12px var(--margem); border-bottom: 1px solid var(--linha); }
 .zoom__fechar { min-height: 44px; }
 .zoom__area { overflow: auto; display: grid; place-items: center; cursor: zoom-in; overscroll-behavior: contain; }
-.zoom__area img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.zoom__area img { display: block; max-width: 100%; max-height: calc(100dvh - 70px); width: auto; height: auto; }
 .zoom__area.ampliada { place-items: start; cursor: zoom-out; }
 .zoom__area.ampliada img { max-width: none; max-height: none; width: min(2400px, 200vw); }
 .zoom__seta { position: absolute; top: 50%; width: 48px; height: 48px; margin-top: -24px; font-size: 20px; color: var(--tinta); background: color-mix(in srgb, var(--fundo) 80%, transparent); }
@@ -973,7 +973,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .galeria__foto.ativa { display: block; animation: foto-entra .35s ease; }
   @keyframes foto-entra { from { opacity: 0; } to { opacity: 1; } }
   /* a foto inteira cabe na tela, sem corte */
-  .galeria__foto img { width: auto; max-width: 100%; max-height: calc(100svh - var(--topo) - 56px); margin-inline: auto; } /* largura fixa da moldura (4:5): as miniaturas não mudam de lugar ao trocar de foto */
+  .galeria__foto img { width: auto; max-width: 100%; max-height: calc(100svh - var(--topo) - 56px); margin-inline: 0; } /* moldura de largura fixa (4:5) e foto encostada nas miniaturas: nada muda de lugar ao trocar de foto */
   .galeria__seta {
     display: grid; place-items: center; position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px;
     color: var(--tinta); background: color-mix(in srgb, var(--fundo) 72%, transparent); opacity: 0; transition: opacity .25s ease, background .25s ease;
