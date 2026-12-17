@@ -998,6 +998,9 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
     margin-inline: calc(var(--margem) * -1); padding-inline: var(--margem); scroll-padding-inline: var(--margem); scrollbar-width: none;
   }
   .galeria__lista::-webkit-scrollbar { display: none; }
+@media (min-width: 1600px) {
+  .peca__grade { grid-template-columns: auto minmax(0, 480px); justify-content: center; gap: 64px; }
+}
   .galeria__foto { scroll-snap-align: start; }
   .peca__barra-celular {
     display: grid; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
@@ -1007,13 +1010,27 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
   .peca__barra-celular.visivel { transform: none; }
 }
 @media (min-width: 750px) and (max-width: 989px) {
-  .galeria__lista { grid-auto-columns: 58%; } /* duas fotos à vista, sem cortar nenhuma */
-  .peca__info { max-width: 620px; }
+  .peca__grade { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .galeria__lista { grid-auto-columns: 100%; gap: 0; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+  .peca__info { position: sticky; top: calc(var(--topo) + 20px); gap: 22px; }
+  .peca__nome { font-size: clamp(1.9rem, 3.9vw, 2.35rem); }
+  .peca__barra-celular { display: none; }
+}
+/* celular: blocos com ritmo próprio — identificação da peça junta, escolhas com respiro, depois os detalhes */
+@media (max-width: 749px) {
+  .peca__grade { gap: 22px; }
+  .galeria__contador { margin-top: 12px; }
+  .peca__info { gap: 28px; }
+  .peca__cabeca { gap: 10px; }
+  .peca__acoes { gap: 22px; }
+  .peca__opcao { gap: 10px; }
 }
 
 /* guia de medidas */
 .janela { border: 0; padding: 0; max-width: min(640px, 92vw); width: 100%; background: var(--fundo); color: var(--tinta); }
 .janela::backdrop { background: rgba(20, 16, 12, .45); }
+/* tablet (750–989 px): foto e informações lado a lado, como uma página dupla; a foto passa por toque, uma de cada vez,
+   e as informações acompanham a rolagem, com o botão de compra sempre à vista (sem a barra fixa do celular) */
 .janela__topo { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--linha); }
 .janela__corpo { padding: 22px; max-height: 70vh; overflow: auto; }
 .janela__corpo table { width: 100%; border-collapse: collapse; font-size: 14px; }
