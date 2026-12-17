@@ -1005,7 +1005,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .rodape__titulo { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 2.5vw, 44px); line-height: 1.08; letter-spacing: -.01em; }
 .rodape__titulo span, .rodape__titulo em { display: block; }
 .rodape__titulo em { font-style: italic; }
-.rodape__apoio { font-size: 15px; line-height: 1.7; font-weight: 300; color: var(--tinta-2); max-width: 40ch; }
+.rodape__apoio { font-size: 15px; line-height: 1.7; font-weight: 300; color: var(--tinta-2); max-width: 40ch; text-wrap: balance; } /* duas linhas equilibradas: "primeira mão" não fica com uma palavra sozinha */
 
 .rodape .form-edicao { gap: 10px; align-content: start; }
 .rodape .form-edicao > * { min-width: 0; }
@@ -1033,7 +1033,7 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .rodape .form-edicao__campo input::placeholder { color: var(--tinta-2); opacity: 1; }
 .rodape .form-edicao__campo button {
   display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding-left: 20px; white-space: nowrap;
-  font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--tinta);
+  font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--tinta);
 }
 .rodape .form-edicao__campo button .seta { display: inline-block; transition: transform .25s var(--ease-suave); }
 @media (hover: hover) { .rodape .form-edicao__campo button:hover .seta { transform: translateX(5px); } }
