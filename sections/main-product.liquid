@@ -213,7 +213,7 @@
                         endif
                       endif
                     -%}
-                    <div class="tamanho{% if e_cor %} cor{% endif %}"{% if e_cor %} data-dbg="{{ cores_categoria | map: 'label' | join: ',' }}|{{ cores_categoria.first.color }}|{{ cores_categoria.first.color.value }}|{{ product.metafields.shopify['color-pattern'].type }}"{% endif %}>
+                    <div class="tamanho{% if e_cor %} cor{% endif %}">
                       <input type="radio" id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}" name="opcao-{{ option.position }}" value="{{ valor | escape }}"{% if marcado %} checked{% endif %}>
                       <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"{% if e_cor %} title="{{ valor | escape }}"{% endif %}>
                         {%- if e_cor and amostra != blank -%}
