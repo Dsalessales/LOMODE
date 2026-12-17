@@ -157,6 +157,12 @@
         "id": "texto_entrega",
         "label": "Texto de entrega e devoluções",
         "info": "Em branco, a seção Entrega e devoluções só aparece se houver política de frete ou de reembolso em Configurações → Políticas."
+      },
+      {
+        "type": "textarea",
+        "id": "cores_amostras",
+        "label": "Amostras de cor (reserva)",
+        "info": "Só para cores sem amostra no produto. Uma por linha, no formato Nome: #hex (ex.: Azul-claro: #A9C1DC). O normal é definir a amostra no próprio produto, na opção Cor."
       }
     ]
   },

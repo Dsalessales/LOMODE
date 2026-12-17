@@ -5,8 +5,10 @@
   Ordem das informações: coleção, nome da peça, preço e condições de pagamento, cor (se houver), tamanho,
   guia de medidas (se cadastrado), ADICIONAR À SACOLA, informações da peça, composição e cuidados,
   entrega e devoluções (se cadastradas).
-  Cores: qualquer opção chamada "Cor"/"Color" vira amostras redondas (preto e branco reconhecidos pelo nome;
-  outras cores mostram o nome). Tudo vem das variantes reais da Shopify — nada é inventado aqui.
+  Cores: qualquer opção chamada "Cor"/"Color" vira amostras redondas. A cor da amostra vem do painel:
+  1) amostra nativa da Shopify (opção Cor ligada ao metacampo de categoria "Cor", com cor ou imagem);
+  2) senão, a lista "Amostras de cor (reserva)" em Configurações do tema → Peça ("Nome: #hex");
+  3) senão, preto e branco pelo nome; as demais mostram o nome. Tudo vem das variantes reais da Shopify.
   Metacampos opcionais: custom.tecido (composição), custom.cuidados, custom.tiragem.
 {%- endcomment -%}
 {%- liquid
@@ -113,6 +115,7 @@
           <input type="hidden" name="id" value="{{ variante.id }}">
 
           {%- unless product.has_only_default_variant -%}
+            {%- assign linhas_cores = settings.cores_amostras | newline_to_br | split: '<br />' -%}
             {%- for option in product.options_with_values -%}
               {%- liquid
                 assign nome_opcao = option.name | downcase
@@ -120,10 +123,15 @@
                 if nome_opcao contains 'cor' or nome_opcao contains 'color' or nome_opcao contains 'colour'
                   assign e_cor = true
                 endif
+                assign valor_padrao = option.selected_value
+                if e_cor and valor_padrao == blank
+                  assign indice_opcao = option.position | minus: 1
+                  assign valor_padrao = variante.options[indice_opcao]
+                endif
               -%}
               <fieldset class="peca__opcao{% if e_cor %} peca__opcao--cor{% endif %}" data-opcao-grupo>
                 <div class="peca__opcao-topo">
-                  <legend class="rotulo">{{ option.name }}{% if e_cor %}<span class="peca__opcao-valor" data-opcao-valor>{% if option.selected_value %}: {{ option.selected_value }}{% endif %}</span>{% endif %}</legend>
+                  <legend class="rotulo">{{ option.name }}{% if e_cor %}<span class="peca__opcao-valor" data-opcao-valor>{% if valor_padrao != blank %}: {{ valor_padrao }}{% endif %}</span>{% endif %}</legend>
                   {%- if settings.pagina_medidas != blank and nome_opcao contains 'tam' -%}
                     <button type="button" data-abre-janela="medidas-{{ section.id }}">Guia de medidas</button>
                   {%- endif -%}
@@ -136,20 +144,46 @@
                         assign marcado = true
                       elsif product.selected_variant and option.selected_value == valor
                         assign marcado = true
+                      elsif e_cor and valor_padrao == valor
+                        assign marcado = true
                       endif
                       assign v_lower = valor | downcase
                       assign amostra = ''
-                      if v_lower contains 'preto' or v_lower contains 'black'
-                        assign amostra = 'preto'
-                      elsif v_lower contains 'branco' or v_lower contains 'white' or v_lower contains 'off'
-                        assign amostra = 'branco'
+                      assign amostra_estilo = ''
+                      if e_cor
+                        if valor.swatch.image
+                          assign amostra = 'imagem'
+                          assign amostra_img = valor.swatch.image | image_url: width: 120
+                          assign amostra_estilo = 'background-image: url(' | append: amostra_img | append: ');'
+                        elsif valor.swatch.color
+                          assign amostra = 'painel'
+                          assign amostra_estilo = 'background-color: ' | append: valor.swatch.color | append: ';'
+                        else
+                          for linha in linhas_cores
+                            assign par = linha | split: ':'
+                            assign par_nome = par.first | strip | downcase
+                            if par.size > 1 and par_nome == v_lower
+                              assign par_cor = par.last | strip
+                              assign amostra = 'painel'
+                              assign amostra_estilo = 'background-color: ' | append: par_cor | append: ';'
+                              break
+                            endif
+                          endfor
+                          if amostra == blank
+                            if v_lower contains 'preto' or v_lower contains 'black'
+                              assign amostra = 'preto'
+                            elsif v_lower contains 'branco' or v_lower contains 'white' or v_lower contains 'off'
+                              assign amostra = 'branco'
+                            endif
+                          endif
+                        endif
                       endif
                     -%}
                     <div class="tamanho{% if e_cor %} cor{% endif %}">
                       <input type="radio" id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}" name="opcao-{{ option.position }}" value="{{ valor | escape }}"{% if marcado %} checked{% endif %}>
                       <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"{% if e_cor %} title="{{ valor | escape }}"{% endif %}>
                         {%- if e_cor and amostra != blank -%}
-                          <span class="cor__amostra cor__amostra--{{ amostra }}" aria-hidden="true"></span><span class="sr-only">{{ valor }}</span>
+                          <span class="cor__amostra cor__amostra--{{ amostra }}"{% if amostra_estilo != blank %} style="{{ amostra_estilo | escape }}"{% endif %} aria-hidden="true"></span><span class="sr-only">{{ valor }}</span>
                         {%- else -%}
                           {{ valor }}
                         {%- endif -%}
