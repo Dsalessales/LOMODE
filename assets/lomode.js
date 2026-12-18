@@ -708,15 +708,46 @@
       sai.addEventListener('animationend', () => sai.remove(), { once: true });
     });
   };
+  /* confirmação da sacola: fica aberta 20 s (o tempo para em quanto o mouse ou o foco estiver nela),
+     fecha no ×, com Esc ou ao trocar a cor/tamanho. Não move o foco ao abrir; ao fechar pelo teclado,
+     o foco volta para onde estava (o botão de adicionar). Erros aparecem sem as ações de compra. */
   const aviso = document.querySelector('[data-aviso-sacola]');
-  let avisoTempo;
-  const mostrarAviso = (texto) => {
-    if (!aviso) return;
-    aviso.querySelector('[data-aviso-texto]').textContent = texto;
-    aviso.hidden = false;
+  let avisoTempo, avisoDentro = false, avisoOrigem = null;
+  const fecharAviso = () => {
+    if (!aviso || aviso.hidden) return;
+    const focoDentro = aviso.contains(document.activeElement);
+    aviso.hidden = true;
+    document.body.classList.remove('aviso-aberto');
     clearTimeout(avisoTempo);
-    avisoTempo = setTimeout(() => { aviso.hidden = true; }, 4200);
+    avisoDentro = false;
+    if (focoDentro && avisoOrigem && document.contains(avisoOrigem)) avisoOrigem.focus({ preventScroll: true });
   };
+  const agendarAviso = (ms) => {
+    clearTimeout(avisoTempo);
+    avisoTempo = setTimeout(() => (avisoDentro ? agendarAviso(4000) : fecharAviso()), ms);
+  };
+  const mostrarAviso = (texto, detalhe = '', sucesso = false) => {
+    if (!aviso) return;
+    avisoOrigem = document.activeElement;
+    aviso.classList.toggle('erro', !sucesso);
+    aviso.querySelector('[data-aviso-peca]').textContent = detalhe;
+    const t = aviso.querySelector('[data-aviso-texto]');
+    t.textContent = '';
+    aviso.hidden = false;
+    document.body.classList.add('aviso-aberto');
+    setTimeout(() => { t.textContent = texto; }, 60); // a região já visível anuncia a frase
+    agendarAviso(sucesso ? 20000 : 7000);
+  };
+  if (aviso) {
+    aviso.querySelector('[data-aviso-fechar]').addEventListener('click', fecharAviso);
+    aviso.addEventListener('mouseenter', () => { avisoDentro = true; });
+    aviso.addEventListener('mouseleave', () => { avisoDentro = aviso.contains(document.activeElement); });
+    aviso.addEventListener('focusin', () => { avisoDentro = true; });
+    aviso.addEventListener('focusout', (e) => { if (!aviso.contains(e.relatedTarget)) avisoDentro = aviso.matches(':hover'); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !aviso.hidden && !document.querySelector('dialog[open]')) fecharAviso();
+    });
+  }
 
   /* ---------- página da peça: tamanho, preço e adicionar ---------- */
   const moeda = (centavos) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: window.LOMODE_MOEDA || 'BRL' });
@@ -802,9 +833,11 @@
     peca.querySelectorAll('[data-opcao-grupo] input').forEach((i) => i.addEventListener('change', atualizar));
     atualizar();
 
+    let enviando = false; // cliques repetidos durante o envio não geram adições duplicadas
     const adicionar = async (botao) => {
       const v = atual();
-      if (!v || !v.available) return;
+      if (!v || !v.available || enviando) return;
+      enviando = true;
       botoes.forEach((b) => { b.disabled = true; });
       try {
         const r = await fetch(`${window.Shopify && Shopify.routes ? Shopify.routes.root : '/'}cart/add.js`, {
@@ -816,13 +849,17 @@
         const sacola = await fetch(`${window.Shopify && Shopify.routes ? Shopify.routes.root : '/'}cart.js`).then((x) => x.json());
         atualizarSacola(sacola.item_count);
         botoes.forEach((b) => { b.classList.add('adicionado'); b.textContent = 'Adicionado ✓'; });
-        mostrarAviso(`${peca.dataset.nome} adicionado à sacola`);
-        setTimeout(atualizar, 2600);
+        const escolhas = [...peca.querySelectorAll('[data-opcao-grupo] input:checked')].map((i) => i.value).join(', ');
+        mostrarAviso('Peça adicionada à sacola.', `${peca.dataset.nome}${escolhas ? ` — ${escolhas}` : ''}`, true);
+        setTimeout(() => { enviando = false; atualizar(); }, 2600);
       } catch (e) {
+        enviando = false;
         mostrarAviso(e.message);
         atualizar();
       }
     };
+    // trocar cor ou tamanho é seguir explorando: a confirmação anterior sai de cena
+    peca.querySelectorAll('[data-opcao-grupo] input').forEach((i) => i.addEventListener('change', fecharAviso));
     form.addEventListener('submit', (ev) => { ev.preventDefault(); adicionar(); });
     const botaoCelular = peca.querySelector('.peca__barra-celular [data-adicionar]');
     botaoCelular && botaoCelular.addEventListener('click', () => adicionar());

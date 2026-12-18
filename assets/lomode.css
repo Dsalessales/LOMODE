@@ -1129,15 +1129,35 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 }
 @media (prefers-reduced-motion: reduce) { .sacola__barra { transition: none; } .sacola.atualizando .sacola__grade { transition: none; } }
 
+/* confirmação depois de adicionar: discreta, no canto, sobre o fundo da página; no celular ocupa a largura
+   e a barra de compra fixa sai de cena enquanto ela estiver aberta (nada fica por baixo) */
 .aviso-sacola {
-  position: fixed; z-index: 60; left: 50%; bottom: 22px; transform: translateX(-50%);
-  display: flex; gap: 18px; align-items: center; padding: 14px 20px;
-  background: var(--tinta); color: var(--fundo); font-size: 13px;
-  animation: aviso-entra .45s var(--ease);
+  position: fixed; z-index: 60; right: var(--margem); bottom: var(--margem);
+  width: min(380px, calc(100vw - 2 * var(--margem)));
+  display: grid; gap: 16px; padding: 20px 20px 16px;
+  background: var(--fundo); color: var(--tinta); border: 1px solid var(--tinta);
+  animation: aviso-entra .3s var(--ease);
 }
-.aviso-sacola a { text-decoration: underline; text-underline-offset: 3px; }
-@keyframes aviso-entra { from { opacity: 0; transform: translate(-50%, 12px); } }
-@media (max-width: 989px) { .template-product .aviso-sacola { bottom: 92px; } }
+.aviso-sacola.erro { border-color: var(--linha); }
+.aviso-sacola__corpo { display: grid; gap: 4px; padding-right: 32px; }
+.aviso-sacola__texto { font-family: var(--serif); font-size: 1.2rem; line-height: 1.25; }
+.aviso-sacola.erro .aviso-sacola__texto { font-family: var(--sans); font-size: 14px; }
+.aviso-sacola__peca { font-size: 13px; color: var(--tinta-2); }
+.aviso-sacola__peca:empty { display: none; }
+.aviso-sacola__acoes { display: grid; gap: 8px; justify-items: center; }
+.aviso-sacola.erro .aviso-sacola__acoes { display: none; }
+.aviso-sacola__acoes .botao { min-height: 48px; }
+.aviso-sacola__link { font-size: 12.5px; color: var(--tinta-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--linha); padding: 6px 0; }
+@media (hover: hover) { .aviso-sacola__link:hover { color: var(--tinta); text-decoration-color: currentColor; } }
+.aviso-sacola__fechar { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; font-size: 22px; line-height: 1; color: var(--tinta-2); }
+@media (hover: hover) { .aviso-sacola__fechar:hover { color: var(--tinta); } }
+.aviso-sacola__fechar:focus-visible, .aviso-sacola__link:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 749px) {
+  .aviso-sacola { left: var(--margem); right: var(--margem); width: auto; bottom: calc(var(--margem) + env(safe-area-inset-bottom)); }
+}
+body.aviso-aberto .peca__barra-celular { transform: translateY(110%); visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .aviso-sacola { animation: none; } }
 
 /* =========================================================
    PÁGINAS SIMPLES, BUSCA, 404

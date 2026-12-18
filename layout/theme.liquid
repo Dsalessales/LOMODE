@@ -68,9 +68,20 @@
 
     {% sections 'footer-group' %}
 
-    <div class="aviso-sacola" data-aviso-sacola role="status" aria-live="polite" hidden>
-      <span data-aviso-texto>Adicionado à sacola</span>
-      <a href="{{ routes.cart_url }}">Ver sacola</a>
+    {%- comment -%}
+      Confirmação depois de adicionar (só aparece com a resposta da Shopify): Finalizar compra vai direto ao checkout,
+      Ver sacola é a ação secundária e o × fecha para continuar na coleção. Não rouba o foco; o texto é anunciado.
+    {%- endcomment -%}
+    <div class="aviso-sacola" data-aviso-sacola role="region" aria-label="Confirmação da sacola" hidden>
+      <div class="aviso-sacola__corpo">
+        <p class="aviso-sacola__texto" data-aviso-texto role="status" aria-live="polite"></p>
+        <p class="aviso-sacola__peca" data-aviso-peca></p>
+      </div>
+      <div class="aviso-sacola__acoes">
+        <a class="botao" href="{{ routes.root_url }}checkout">Finalizar compra</a>
+        <a class="aviso-sacola__link" href="{{ routes.cart_url }}">Ver sacola</a>
+      </div>
+      <button type="button" class="aviso-sacola__fechar" data-aviso-fechar aria-label="Fechar e continuar na coleção"><span aria-hidden="true">×</span></button>
     </div>
   </body>
 </html>
