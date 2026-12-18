@@ -74,6 +74,7 @@ main:focus { outline: none; }
 }
 .botao--contorno { background: transparent; color: var(--tinta); }
 .botao[disabled] { opacity: .45; cursor: not-allowed; }
+.botao[aria-disabled="true"] { cursor: progress; }
 /* hover só em aparelhos com mouse: no toque o botão não fica "preso" invertido */
 @media (hover: hover) {
   .botao:hover { background: transparent; color: var(--tinta); }

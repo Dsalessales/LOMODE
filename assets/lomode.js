@@ -812,6 +812,7 @@
       });
       botoes.forEach((b) => {
         b.classList.remove('adicionado');
+        b.removeAttribute('aria-disabled');
         if (semCor) { b.disabled = true; b.textContent = 'Esgotado nesta cor'; }
         else if (!v) { b.disabled = true; b.textContent = b.dataset.textoEscolher; }
         else if (!v.available) { b.disabled = true; b.textContent = semOpcoes ? 'Esgotado' : 'Tamanho esgotado'; }
@@ -838,7 +839,8 @@
       const v = atual();
       if (!v || !v.available || enviando) return;
       enviando = true;
-      botoes.forEach((b) => { b.disabled = true; });
+      // bloqueado sem "disabled": o botão continua com o foco (desabilitar jogaria o foco para o início da página)
+      botoes.forEach((b) => { b.setAttribute('aria-disabled', 'true'); });
       try {
         const r = await fetch(`${window.Shopify && Shopify.routes ? Shopify.routes.root : '/'}cart/add.js`, {
           method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
