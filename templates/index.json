@@ -123,16 +123,16 @@
         "foto-1": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/b04d81c6-4a85-47bc-94cd-802208ff1689.png",
+            "imagem": "shopify://shop_images/WhatsApp_Image_2026-12-17_at_23.40.15_1.jpg",
             "link": "",
-            "enquadramento_computador": "10",
-            "enquadramento_celular": "10"
+            "enquadramento_computador": "80",
+            "enquadramento_celular": "60"
           }
         },
         "foto-2": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4963032635965902526_w.jpg",
+            "imagem": "shopify://shop_images/WhatsApp_Image_2026-12-17_at_23.40.15_2.jpg",
             "link": "",
             "enquadramento_computador": "20",
             "enquadramento_celular": "auto"
@@ -141,37 +141,37 @@
         "foto-3": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/7f939783-6ae3-4aa1-b249-fbbce675a355.png",
+            "imagem": "shopify://shop_images/WhatsApp_Image_2026-12-17_at_23.40.15.jpg",
             "link": "",
-            "enquadramento_computador": "20",
-            "enquadramento_celular": "auto"
+            "enquadramento_computador": "30",
+            "enquadramento_celular": "20"
           }
         },
         "foto-4": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4961257199564950695_w.jpg",
+            "imagem": "shopify://shop_images/WhatsApp_Image_2026-12-17_at_23.40.16_1.jpg",
             "link": "",
-            "enquadramento_computador": "20",
+            "enquadramento_computador": "70",
             "enquadramento_celular": "auto"
           }
         },
         "foto-5": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4961257199564950676_y.jpg",
+            "imagem": "shopify://shop_images/WhatsApp_Image_2026-12-17_at_23.40.16.jpg",
             "link": "",
             "enquadramento_computador": "20",
-            "enquadramento_celular": "auto"
+            "enquadramento_celular": "0"
           }
         },
         "foto-6": {
           "type": "foto",
           "settings": {
-            "imagem": "shopify://shop_images/photo_4963032635965902525_w.jpg",
+            "imagem": "shopify://shop_images/WhatsApp_Image_2026-12-17_at_23.40.49_1.jpg",
             "link": "",
-            "enquadramento_computador": "auto",
-            "enquadramento_celular": "70"
+            "enquadramento_computador": "0",
+            "enquadramento_celular": "0"
           }
         }
       },
