@@ -1,59 +1,144 @@
-{%- comment -%} Sacola: simples, e o pagamento segue para o checkout da Shopify (Mercado Pago) {%- endcomment -%}
-<section class="sacola">
+{%- comment -%}
+  Sacola: a cliente já decidiu comprar — peças à esquerda, resumo e "Finalizar compra" à direita (no celular, um embaixo do outro).
+  Quantidade e remoção sem recarregar a página (cart/change.js + Section Rendering API); se algo falhar, o formulário
+  envia do jeito tradicional. O limite de quantidade é o estoque disponível. Cálculos, descontos e frete são os da Shopify;
+  o checkout (Mercado Pago) não muda.
+{%- endcomment -%}
+{%- liquid
+  assign colecao_url = routes.root_url
+  if settings.colecao_edicao != blank
+    assign colecao_url = settings.colecao_edicao.url
+  endif
+  assign form_id = 'form-sacola-' | append: section.id
+-%}
+
+<section class="sacola" data-sacola data-secao="{{ section.id }}">
   <div class="recipiente">
-    <p class="rotulo rotulo--suave">Coleção {{ settings.edicao_numero }}</p>
-    <h1 class="titulo-serif titulo-1" style="margin-top: 10px;">Sacola</h1>
+    <header class="sacola__topo">
+      <p class="rotulo rotulo--suave">Coleção {{ settings.edicao_numero }}{% if settings.edicao_titulo != blank %} — {{ settings.edicao_titulo | replace: ' & ', ' &amp;&nbsp;' }}{% endif %}</p>
+      <h1 class="titulo-serif titulo-1">Sacola</h1>
+    </header>
 
     {%- if cart.item_count > 0 -%}
-      <form action="{{ routes.cart_url }}" method="post" class="sacola__grade" novalidate>
-        <div>
-          {%- for item in cart.items -%}
-            <div class="sacola__item">
-              <a href="{{ item.url }}">
-                {%- if item.image -%}
-                  {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', alt: item.product.title }}
-                {%- else -%}
-                  {{ 'product-apparel-1' | placeholder_svg_tag }}
-                {%- endif -%}
-              </a>
-              <div>
-                <p class="card__nome"><a href="{{ item.url }}">{{ item.product.title }}</a></p>
-                {%- unless item.product.has_only_default_variant -%}
-                  <p class="peca__restantes" style="margin-top: 4px;">
-                    {%- for o in item.options_with_values -%}{{ o.name }}: {{ o.value }}{% unless forloop.last %} · {% endunless %}{%- endfor -%}
-                  </p>
-                {%- endunless -%}
-                <div class="sacola__qtd" data-qtd>
-                  <button type="button" data-passo="-1" aria-label="Diminuir quantidade">−</button>
-                  <input type="number" name="updates[]" id="qtd-{{ item.index }}" value="{{ item.quantity }}" min="0" aria-label="Quantidade de {{ item.product.title | escape }}">
-                  <button type="button" data-passo="1" aria-label="Aumentar quantidade">+</button>
+      <form action="{{ routes.cart_url }}" method="post" class="sacola__grade" id="{{ form_id }}" novalidate data-sacola-form>
+        <div class="sacola__pecas">
+          <p class="rotulo sacola__contagem">{{ cart.item_count }} {% if cart.item_count == 1 %}peça{% else %}peças{% endif %}</p>
+          <ul class="sacola__lista" role="list">
+            {%- for item in cart.items -%}
+              {%- liquid
+                assign limite = ''
+                if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
+                  assign limite = item.variant.inventory_quantity
+                endif
+                assign no_limite = false
+                if limite != '' and item.quantity >= limite
+                  assign no_limite = true
+                endif
+                assign descricao = ''
+                for o in item.options_with_values
+                  assign o_min = o.name | downcase
+                  if o_min contains 'cor' or o_min contains 'color'
+                    assign descricao = o.value | append: ', ' | append: descricao
+                  else
+                    assign descricao = descricao | append: o.value | append: ', '
+                  endif
+                endfor
+                assign descricao = descricao | remove_last: ', '
+              -%}
+              <li class="sacola__item" data-linha="{{ forloop.index }}">
+                <a class="sacola__foto" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if item.image -%}
+                    {{ item.image | image_url: width: 360 | image_tag: loading: 'lazy', widths: '180, 240, 360', sizes: '(min-width: 750px) 120px, 92px', alt: '' }}
+                  {%- else -%}
+                    {{ 'product-apparel-1' | placeholder_svg_tag }}
+                  {%- endif -%}
+                </a>
+
+                <div class="sacola__dados">
+                  <h2 class="sacola__nome"><a href="{{ item.url }}">{{ item.product.title }}</a></h2>
+                  {%- unless item.product.has_only_default_variant -%}
+                    <p class="sacola__opcoes">
+                      {%- for o in item.options_with_values -%}
+                        {%- assign o_min = o.name | downcase -%}
+                        {%- if o_min contains 'cor' or o_min contains 'color' -%}<span>{{ o.name }}: {{ o.value }}</span>{%- endif -%}
+                      {%- endfor -%}
+                      {%- for o in item.options_with_values -%}
+                        {%- assign o_min = o.name | downcase -%}
+                        {%- unless o_min contains 'cor' or o_min contains 'color' -%}<span>{{ o.name }}: {{ o.value }}</span>{%- endunless -%}
+                      {%- endfor -%}
+                    </p>
+                  {%- endunless -%}
+                  {%- if item.quantity > 1 -%}
+                    <p class="sacola__unitario">{{ item.final_price | money }} cada</p>
+                  {%- endif -%}
+                  {%- for desconto in item.line_level_discount_allocations -%}
+                    <p class="sacola__desconto">{{ desconto.discount_application.title }} (−{{ desconto.amount | money }})</p>
+                  {%- endfor -%}
+
+                  <div class="sacola__acoes">
+                    <div class="sacola__qtd" data-qtd>
+                      <button type="button" data-passo="-1" aria-label="Diminuir quantidade de {{ item.product.title | escape }} ({{ descricao | escape }})">−</button>
+                      <input type="number" name="updates[]" id="qtd-{{ section.id }}-{{ forloop.index }}" value="{{ item.quantity }}" min="0"{% if limite != '' %} max="{{ limite }}"{% endif %} inputmode="numeric"
+                        aria-label="Quantidade de {{ item.product.title | escape }} ({{ descricao | escape }})">
+                      <button type="button" data-passo="1"{% if no_limite %} disabled{% endif %} aria-label="Aumentar quantidade de {{ item.product.title | escape }} ({{ descricao | escape }})">+</button>
+                    </div>
+                    <a class="sacola__remover" href="{{ item.url_to_remove }}" data-remover aria-label="Remover {{ item.product.title | escape }} ({{ descricao | escape }}) da sacola">Remover</a>
+                  </div>
+                  <p class="sacola__aviso" data-aviso-linha>{% if no_limite %}Quantidade máxima disponível.{% endif %}</p>
                 </div>
-                <div><a class="sacola__remover" href="{{ item.url_to_remove }}">Remover</a></div>
-              </div>
-              <p>{{ item.final_line_price | money }}</p>
-            </div>
-          {%- endfor -%}
+
+                <p class="sacola__preco">
+                  {%- if item.original_line_price > item.final_line_price -%}
+                    <s class="sacola__preco-antes">{{ item.original_line_price | money }}</s>
+                  {%- endif -%}
+                  <span>{{ item.final_line_price | money }}</span>
+                </p>
+              </li>
+            {%- endfor -%}
+          </ul>
         </div>
 
-        <div class="sacola__resumo">
-          <div class="sacola__total">
-            <span>Subtotal</span>
-            <span>{{ cart.total_price | money }}</span>
-          </div>
-          <p class="sacola__nota">Frete calculado na próxima etapa. Pagamento por Pix ou cartão.</p>
-          <button type="submit" name="checkout" class="botao">Finalizar compra</button>
-          <a class="link-linha" href="{% if settings.colecao_edicao != blank %}{{ settings.colecao_edicao.url }}{% else %}{{ routes.root_url }}{% endif %}" style="justify-self: center;">Continuar na coleção</a>
-        </div>
+        <aside class="sacola__resumo" aria-labelledby="resumo-{{ section.id }}">
+          <h2 class="rotulo" id="resumo-{{ section.id }}">Resumo</h2>
+          <dl class="sacola__linhas">
+            <div><dt>Subtotal</dt><dd>{{ cart.items_subtotal_price | money }}</dd></div>
+            {%- for desconto in cart.cart_level_discount_applications -%}
+              <div class="sacola__linha-desconto"><dt>{{ desconto.title }}</dt><dd>−{{ desconto.total_allocated_amount | money }}</dd></div>
+            {%- endfor -%}
+            <div><dt>Frete</dt><dd class="sacola__suave">Calculado na próxima etapa</dd></div>
+            {%- if cart.total_discount > 0 -%}
+              <div class="sacola__linha-total"><dt>Total sem frete</dt><dd>{{ cart.total_price | money }}</dd></div>
+            {%- endif -%}
+          </dl>
+          {%- if section.settings.pagamento != blank -%}
+            <p class="sacola__nota">{{ section.settings.pagamento }}</p>
+          {%- endif -%}
+          <button type="submit" name="checkout" class="botao" data-finalizar>Finalizar compra</button>
+          <a class="sacola__continuar" href="{{ colecao_url }}">Continuar na coleção</a>
+        </aside>
       </form>
+
+      {%- comment -%} celular: "Finalizar compra" à mão enquanto o resumo ainda está abaixo da tela {%- endcomment -%}
+      <div class="sacola__barra" data-sacola-barra>
+        <p><span class="rotulo rotulo--suave">{% if cart.total_discount > 0 %}Total sem frete{% else %}Subtotal{% endif %}</span> <span>{{ cart.total_price | money }}</span></p>
+        <button type="submit" form="{{ form_id }}" name="checkout" class="botao" tabindex="-1">Finalizar compra</button>
+      </div>
     {%- else -%}
       <div class="sacola__vazia">
-        <p class="texto">Sua sacola está vazia.</p>
-        <a class="link-linha" href="{{ routes.root_url }}">Ver a coleção <span class="seta" aria-hidden="true">→</span></a>
+        <p class="sacola__vazia-texto">Sua sacola está vazia.</p>
+        <a class="botao" href="{{ colecao_url }}">Explorar a coleção</a>
       </div>
     {%- endif -%}
+
+    <p class="sr-only" data-sacola-anuncio role="status" aria-live="polite"></p>
   </div>
 </section>
 
 {% schema %}
-{ "name": "Sacola", "settings": [] }
+{
+  "name": "Sacola",
+  "settings": [
+    { "type": "text", "id": "pagamento", "label": "Meios de pagamento", "default": "Pix, boleto ou cartão de crédito em até 4x (com juros).", "info": "Mantenha igual ao texto da página da peça e ao configurado no Mercado Pago." }
+  ]
+}
 {% endschema %}
