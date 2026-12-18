@@ -726,9 +726,11 @@
     clearTimeout(avisoTempo);
     avisoTempo = setTimeout(() => (avisoDentro ? agendarAviso(4000) : fecharAviso()), ms);
   };
-  const mostrarAviso = (texto, detalhe = '', sucesso = false) => {
+  const mostrarAviso = (texto, detalhe = '', sucesso = false, ancora = null) => {
     if (!aviso) return;
     avisoOrigem = document.activeElement;
+    // na ordem do teclado, a confirmação vem logo depois do formulário da peça (na tela continua fixa no canto)
+    if (ancora && ancora.nextElementSibling !== aviso) ancora.after(aviso);
     aviso.classList.toggle('erro', !sucesso);
     aviso.querySelector('[data-aviso-peca]').textContent = detalhe;
     const t = aviso.querySelector('[data-aviso-texto]');
@@ -852,7 +854,7 @@
         atualizarSacola(sacola.item_count);
         botoes.forEach((b) => { b.classList.add('adicionado'); b.textContent = 'Adicionado ✓'; });
         const escolhas = [...peca.querySelectorAll('[data-opcao-grupo] input:checked')].map((i) => i.value).join(', ');
-        mostrarAviso('Peça adicionada à sacola.', `${peca.dataset.nome}${escolhas ? ` — ${escolhas}` : ''}`, true);
+        mostrarAviso('Peça adicionada à sacola.', `${peca.dataset.nome}${escolhas ? ` — ${escolhas}` : ''}`, true, form);
         setTimeout(() => { enviando = false; atualizar(); }, 2600);
       } catch (e) {
         enviando = false;
