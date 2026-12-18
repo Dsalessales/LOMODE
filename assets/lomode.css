@@ -1153,10 +1153,13 @@ body > .cabecalho { position: sticky; top: 0; } /* caso a barra esteja fora de u
 .aviso-sacola__fechar { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; font-size: 22px; line-height: 1; color: var(--tinta-2); }
 @media (hover: hover) { .aviso-sacola__fechar:hover { color: var(--tinta); } }
 .aviso-sacola__fechar:focus-visible, .aviso-sacola__link:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+/* na camada superior (popover): desfaz o posicionamento padrão do navegador e esconde quando fechada */
+.aviso-sacola[popover] { inset: auto var(--margem) var(--margem) auto; margin: 0; height: auto; overflow: visible; }
+.aviso-sacola[popover]:not(:popover-open) { display: none; }
 @keyframes aviso-entra { from { opacity: 0; transform: translateY(8px); } }
 @media (max-width: 749px) {
   /* celular: mais baixa (ações lado a lado) para não cobrir o botão de compra nem as opções logo acima dele */
-  .aviso-sacola { left: var(--margem); right: var(--margem); width: auto; bottom: calc(var(--margem) + env(safe-area-inset-bottom)); gap: 12px; padding: 14px 14px 12px 16px; }
+  .aviso-sacola, .aviso-sacola[popover] { left: var(--margem); right: var(--margem); width: auto; bottom: calc(var(--margem) + env(safe-area-inset-bottom)); gap: 12px; padding: 14px 14px 12px 16px; }
   .aviso-sacola__corpo { gap: 2px; padding-right: 36px; }
   .aviso-sacola__texto { font-size: 1.05rem; }
   .aviso-sacola__peca { font-size: 12.5px; }

@@ -713,10 +713,17 @@
      o foco volta para onde estava (o botão de adicionar). Erros aparecem sem as ações de compra. */
   const aviso = document.querySelector('[data-aviso-sacola]');
   let avisoTempo, avisoDentro = false, avisoOrigem = null;
+  /* camada superior (popover) quando o navegador tem: fica por cima de tudo mesmo estando, na ordem do teclado,
+     logo depois do botão de adicionar (dentro da coluna que acompanha a rolagem). Sem popover: hidden de sempre. */
+  const comPopover = !!(aviso && typeof aviso.showPopover === 'function');
+  if (comPopover) { aviso.setAttribute('popover', 'manual'); aviso.hidden = false; }
+  const avisoAberto = () => !!aviso && (comPopover ? aviso.matches(':popover-open') : !aviso.hidden);
+  const abrirCaixa = () => { if (comPopover) { if (!avisoAberto()) aviso.showPopover(); } else aviso.hidden = false; };
+  const fecharCaixa = () => { if (comPopover) { if (avisoAberto()) aviso.hidePopover(); } else aviso.hidden = true; };
   const fecharAviso = () => {
-    if (!aviso || aviso.hidden) return;
+    if (!avisoAberto()) return;
     const focoDentro = aviso.contains(document.activeElement);
-    aviso.hidden = true;
+    fecharCaixa();
     document.body.classList.remove('aviso-aberto');
     clearTimeout(avisoTempo);
     avisoDentro = false;
@@ -729,13 +736,14 @@
   const mostrarAviso = (texto, detalhe = '', sucesso = false, ancora = null) => {
     if (!aviso) return;
     avisoOrigem = document.activeElement;
-    // na ordem do teclado, a confirmação vem logo depois do formulário da peça (na tela continua fixa no canto)
-    if (ancora && ancora.nextElementSibling !== aviso) ancora.after(aviso);
+    // na ordem do teclado, a confirmação vem logo depois do formulário da peça (na tela continua fixa no canto);
+    // sem popover ela fica no fim da página, para nunca ficar por baixo de outra seção
+    if (comPopover && ancora && ancora.nextElementSibling !== aviso) { fecharCaixa(); ancora.after(aviso); }
     aviso.classList.toggle('erro', !sucesso);
     aviso.querySelector('[data-aviso-peca]').textContent = detalhe;
     const t = aviso.querySelector('[data-aviso-texto]');
     t.textContent = '';
-    aviso.hidden = false;
+    abrirCaixa();
     document.body.classList.add('aviso-aberto');
     setTimeout(() => { t.textContent = texto; }, 60); // a região já visível anuncia a frase
     agendarAviso(sucesso ? 20000 : 7000);
@@ -747,7 +755,7 @@
     aviso.addEventListener('focusin', () => { avisoDentro = true; });
     aviso.addEventListener('focusout', (e) => { if (!aviso.contains(e.relatedTarget)) avisoDentro = aviso.matches(':hover'); });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !aviso.hidden && !document.querySelector('dialog[open]')) fecharAviso();
+      if (e.key === 'Escape' && avisoAberto() && !document.querySelector('dialog[open]')) fecharAviso();
     });
   }
 
