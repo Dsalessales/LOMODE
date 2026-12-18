@@ -957,12 +957,113 @@
     janela.addEventListener('click', (ev) => { if (ev.target === janela) janela.close(); });
   });
 
-  /* ---------- sacola: botões de quantidade ---------- */
-  document.querySelectorAll('[data-qtd]').forEach((box) => {
-    const input = box.querySelector('input');
-    box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-      input.value = Math.max(0, Number(input.value) + Number(b.dataset.passo));
-      input.form.requestSubmit ? input.form.requestSubmit() : input.form.submit();
-    }));
-  });
+  /* ---------- sacola: quantidade e remoção sem recarregar ----------
+     Cada mudança vai para cart/change.js pedindo a própria seção já renderizada (Section Rendering API):
+     a lista, os preços, o resumo e a barra do celular trocam juntos, com os números calculados pela Shopify.
+     A quantidade nunca passa do estoque (max do campo; a Shopify também recusa). Se a rede falhar,
+     o formulário envia do jeito tradicional (página recarrega) — a compra nunca trava. */
+  const raizSacola = () => document.querySelector('[data-sacola]');
+  if (raizSacola()) {
+    const rota = window.Shopify && Shopify.routes ? Shopify.routes.root : '/';
+    let fila = Promise.resolve();
+    const anunciar = (t) => { const a = document.querySelector('[data-sacola-anuncio]'); if (a) { a.textContent = ''; setTimeout(() => { a.textContent = t; }, 50); } };
+
+    const barraSacola = () => {
+      const barra = document.querySelector('[data-sacola-barra]');
+      const botao = document.querySelector('[data-finalizar]');
+      if (!barra || !botao || !('IntersectionObserver' in window)) return;
+      const obs = new IntersectionObserver(([e]) => {
+        // a barra aparece só enquanto o resumo está abaixo da tela (nunca cobre o resumo nem o rodapé)
+        barra.classList.toggle('visivel', !e.isIntersecting && e.boundingClientRect.top > 0);
+      });
+      obs.observe(botao);
+      raizSacola()._obs = obs;
+    };
+    barraSacola();
+
+    const mudar = (linha, quantidade, origem) => {
+      fila = fila.then(async () => {
+        const raiz = raizSacola();
+        const secao = raiz.dataset.secao;
+        const nome = (origem && origem.closest('.sacola__item')?.querySelector('.sacola__nome')?.textContent.trim()) || 'Peça';
+        const foco = origem ? { linha, papel: origem.matches('[data-remover]') ? 'remover' : (origem.dataset.passo || 'input') } : null;
+        raiz.classList.add('atualizando');
+        try {
+          const r = await fetch(`${rota}cart/change.js`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ line: linha, quantity: quantidade, sections: [secao], sections_url: window.location.pathname }),
+          });
+          const dados = await r.json();
+          if (!r.ok) {
+            // ex.: pediu mais do que o estoque — mostra o aviso na própria linha e volta ao número válido
+            raiz.classList.remove('atualizando');
+            const item = raiz.querySelector(`[data-linha="${linha}"]`);
+            const aviso = item && item.querySelector('[data-aviso-linha]');
+            const campo = item && item.querySelector('input');
+            if (campo) campo.value = campo.defaultValue;
+            if (aviso) aviso.textContent = 'Quantidade máxima disponível.';
+            anunciar(dados.description || 'Quantidade máxima disponível.');
+            return;
+          }
+          const html = dados.sections && dados.sections[secao];
+          if (!html) { window.location.reload(); return; }
+          const novo = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-sacola]');
+          if (raiz._obs) raiz._obs.disconnect();
+          raiz.replaceWith(novo);
+          barraSacola();
+          atualizarSacola(dados.item_count);
+          if (quantidade === 0) anunciar(`${nome} removido da sacola.`);
+          else anunciar(`Quantidade atualizada: ${quantidade}.`);
+          // o foco volta para o mesmo controle (ou para o título, se a peça saiu da sacola)
+          const item = novo.querySelector(`[data-linha="${foco ? foco.linha : 0}"]`);
+          let alvo = null;
+          if (item && foco) {
+            if (foco.papel === 'remover') alvo = item.querySelector('[data-remover]');
+            else if (foco.papel === 'input') alvo = item.querySelector('input');
+            else alvo = item.querySelector(`[data-passo="${foco.papel}"]:not([disabled])`) || item.querySelector('input');
+          }
+          if (!alvo && foco) { alvo = novo.querySelector('h1'); if (alvo) alvo.setAttribute('tabindex', '-1'); }
+          if (alvo) alvo.focus({ preventScroll: true });
+        } catch (erro) {
+          // sem rede ou resposta inesperada: envia o formulário do jeito tradicional
+          const form = raiz.querySelector('[data-sacola-form]');
+          const campo = raiz.querySelector(`[data-linha="${linha}"] input`);
+          if (form && campo) { campo.value = quantidade; form.submit(); } else window.location.reload();
+        }
+      });
+      return fila;
+    };
+
+    document.addEventListener('click', (e) => {
+      const passo = e.target.closest('[data-sacola] [data-qtd] button');
+      const remover = e.target.closest('[data-sacola] [data-remover]');
+      if (passo) {
+        const item = passo.closest('[data-linha]');
+        const campo = item.querySelector('input');
+        const max = campo.max ? Number(campo.max) : Infinity;
+        const alvo = Math.min(max, Math.max(0, Number(campo.value) + Number(passo.dataset.passo)));
+        if (alvo === Number(campo.value)) return;
+        campo.value = alvo;
+        mudar(Number(item.dataset.linha), alvo, passo);
+      } else if (remover) {
+        e.preventDefault();
+        mudar(Number(remover.closest('[data-linha]').dataset.linha), 0, remover);
+      }
+    });
+    // digitar a quantidade: vale ao sair do campo ou com Enter (Enter não envia para o checkout)
+    document.addEventListener('change', (e) => {
+      const campo = e.target.closest('[data-sacola] [data-qtd] input');
+      if (!campo) return;
+      const max = campo.max ? Number(campo.max) : Infinity;
+      let alvo = Math.floor(Number(campo.value));
+      if (!Number.isFinite(alvo) || alvo < 0) alvo = Number(campo.defaultValue);
+      if (alvo > max) { alvo = max; const aviso = campo.closest('[data-linha]').querySelector('[data-aviso-linha]'); if (aviso) aviso.textContent = 'Quantidade máxima disponível.'; }
+      campo.value = alvo;
+      if (alvo !== Number(campo.defaultValue)) mudar(Number(campo.closest('[data-linha]').dataset.linha), alvo, campo);
+    });
+    document.addEventListener('keydown', (e) => {
+      const campo = e.target.closest && e.target.closest('[data-sacola] [data-qtd] input');
+      if (campo && e.key === 'Enter') { e.preventDefault(); campo.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+  }
 })();
