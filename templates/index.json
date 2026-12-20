@@ -57,8 +57,8 @@
         "passo-2": {
           "type": "passo",
           "settings": {
-            "titulo": "Esgota e fecha",
-            "texto": "Quando acaba, acabou. A peça vai para o arquivo em cinza."
+            "titulo": "Esgotou? Não se preocupe!",
+            "texto": "Quando esgotar, iremos repor o estoque até a data da próxima edição."
           }
         },
         "passo-3": {
